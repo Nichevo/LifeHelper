@@ -5,7 +5,12 @@ plugins {
 
 android {
     namespace = "app.lifehelper"
-    compileSdk = 37
+    compileSdk {
+        // Compose 1.13 needs Android API 37.1 or newer to compile against.
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "app.lifehelper"
