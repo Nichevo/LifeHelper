@@ -1,0 +1,9 @@
+<resources>
+    <color name="ic_launcher_background">#1F6F6B</color>
+    <color name="lh_ground">#EEF2F4</color>
+    <color name="lh_night">#1F3A44</color>
+    <color name="lh_teal">#1F6F6B</color>
+    <color name="lh_mint">#9FD3CC</color>
+    <color name="lh_night_text">#F3F7F8</color>
+    <color name="lh_night_muted">#B9CCD1</color>
+</resources>

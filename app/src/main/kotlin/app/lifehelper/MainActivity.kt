@@ -1,5 +1,6 @@
 package app.lifehelper
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.WindowManager
@@ -12,6 +13,8 @@ import androidx.fragment.app.FragmentActivity
 import app.lifehelper.security.LockScreen
 import app.lifehelper.security.unlockWithBiometrics
 import app.lifehelper.ui.AppShell
+import app.lifehelper.ui.Navigation
+import app.lifehelper.widget.Widgets
 import app.lifehelper.ui.theme.LifeHelperTheme
 
 /**
@@ -29,6 +32,7 @@ class MainActivity : FragmentActivity() {
         // Keep entries out of screenshots and the recent-apps preview.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
+        handle(intent)
         setContent {
             LifeHelperTheme {
                 if (locked) {
@@ -37,6 +41,18 @@ class MainActivity : FragmentActivity() {
                     AppShell()
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    private fun handle(intent: Intent?) {
+        when (intent?.action) {
+            Widgets.ACTION_CHECK_IN -> Navigation.request.value = Navigation.CheckIn
+            Widgets.ACTION_RESET -> Navigation.request.value = Navigation.Practice("slow-breathing")
         }
     }
 

@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">LifeHelper</string>
+    <string name="widget_today_name">LifeHelper today</string>
+    <string name="widget_today_desc">Shows whether you\'ve checked in today, with quick buttons.</string>
+    <string name="widget_reset_name">2-minute reset</string>
+    <string name="widget_reset_desc">One tap opens the slow breathing practice.</string>
+    <string name="widget_not_checked_in">Ready when you are</string>
+    <string name="widget_checked_in">Checked in today</string>
+    <string name="widget_sub_default">One short check-in a day is enough.</string>
+    <string name="widget_check_in">Check in</string>
+    <string name="widget_reset_short">2-min reset</string>
+    <string name="widget_reset_label">2-minute reset</string>
 </resources>
