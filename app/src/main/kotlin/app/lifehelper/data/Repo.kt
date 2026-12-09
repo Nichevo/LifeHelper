@@ -2,6 +2,8 @@ package app.lifehelper.data
 
 import android.content.Context
 import android.util.Log
+import app.lifehelper.core.CardDeck
+import app.lifehelper.core.ConversationCards
 import app.lifehelper.core.Journal
 import app.lifehelper.core.JournalState
 import app.lifehelper.core.Library
@@ -26,6 +28,8 @@ object Repo {
         private set
     lateinit var byId: Map<String, LibraryItem>
         private set
+    lateinit var decks: List<CardDeck>
+        private set
 
     /** Set if the saved file could not be read; the app then refuses to overwrite it. */
     var loadError: String? = null
@@ -36,6 +40,7 @@ object Repo {
         store = SecureStore(context.applicationContext, "journal.bin")
         library = Library.parse(context.assets.open("library/library.json").bufferedReader().use { it.readText() })
         byId = library.associateBy { it.id }
+        decks = ConversationCards.parse(context.assets.open("library/cards.json").bufferedReader().use { it.readText() })
         try {
             store.read()?.let { _state.value = Journal.decode(it) }
         } catch (e: Exception) {

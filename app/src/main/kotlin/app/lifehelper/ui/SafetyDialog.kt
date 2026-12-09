@@ -18,7 +18,7 @@ import app.lifehelper.core.CrisisLines
 import app.lifehelper.core.Safety
 import java.util.Locale
 
-private fun countryCode(context: Context): String {
+internal fun countryCode(context: Context): String {
     val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
     val fromNetwork = tm?.networkCountryIso?.takeIf { it.isNotBlank() }
     val fromSim = tm?.simCountryIso?.takeIf { it.isNotBlank() }

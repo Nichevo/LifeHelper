@@ -1,0 +1,352 @@
+[
+  {
+    "id": "appreciation",
+    "title": "Appreciation",
+    "blurb": "Noticing what's good in each other.",
+    "cards": [
+      {
+        "text": "What is something small I do that you notice and like?",
+        "followUp": "When did you last notice it?"
+      },
+      {
+        "text": "What's a moment this month when you felt looked after by me?"
+      },
+      {
+        "text": "Which of my habits secretly makes your day easier?"
+      },
+      {
+        "text": "What's something I'm good at that I might not see in myself?"
+      },
+      {
+        "text": "When have you felt proud to be with me?",
+        "followUp": "What was happening?"
+      },
+      {
+        "text": "What's a kind thing I said that stuck with you?"
+      },
+      {
+        "text": "What do I do that makes home feel like home?"
+      },
+      {
+        "text": "What's a quality of mine you hope never changes?"
+      },
+      {
+        "text": "What's something I did recently that you didn't thank me for yet?",
+        "followUp": "Want to thank me now?"
+      },
+      {
+        "text": "When do you feel most relaxed around me?"
+      },
+      {
+        "text": "What's one way I've grown since we met?"
+      },
+      {
+        "text": "What's a tough time I helped you through?",
+        "followUp": "What helped most?"
+      },
+      {
+        "text": "What makes you laugh about me, in a good way?"
+      },
+      {
+        "text": "What's a favourite ordinary day we've had together?"
+      },
+      {
+        "text": "What do you appreciate about how I treat other people?"
+      },
+      {
+        "text": "What's something I taught you, even by accident?"
+      },
+      {
+        "text": "What's your favourite way I show care?"
+      },
+      {
+        "text": "Which memory of us do you come back to often?"
+      },
+      {
+        "text": "What would you want me to hear more often from you?"
+      },
+      {
+        "text": "Finish this: I'm glad you're the one who…"
+      }
+    ]
+  },
+  {
+    "id": "dreams",
+    "title": "Dreams and plans",
+    "blurb": "Where you're heading, together and apart.",
+    "cards": [
+      {
+        "text": "Where would you love to be living in five years?",
+        "followUp": "What would a normal day look like there?"
+      },
+      {
+        "text": "What's one thing you'd like us to learn together?"
+      },
+      {
+        "text": "If money didn't matter for a year, what would you do?"
+      },
+      {
+        "text": "What's a small adventure we could have this month?"
+      },
+      {
+        "text": "What's a dream you've quietly put on hold?",
+        "followUp": "What would a first step be?"
+      },
+      {
+        "text": "What would a perfect weekend look like a year from now?"
+      },
+      {
+        "text": "Which tradition would you like us to start?"
+      },
+      {
+        "text": "What's something you want to be known for?"
+      },
+      {
+        "text": "What's a skill you'd love to have by next year?"
+      },
+      {
+        "text": "What does a good life look like to you right now?"
+      },
+      {
+        "text": "Where's a place you'd love to show me?"
+      },
+      {
+        "text": "What would you like more of in our week?",
+        "followUp": "And less of?"
+      },
+      {
+        "text": "What do you want to be doing when you're much older?"
+      },
+      {
+        "text": "What's a goal of mine you'd like to help with?"
+      },
+      {
+        "text": "What's one thing you'd change about how we spend evenings?"
+      },
+      {
+        "text": "If we took a month off together, how would we spend it?"
+      },
+      {
+        "text": "What's something you've always wanted to try but felt silly about?"
+      },
+      {
+        "text": "What do you hope we're still doing in ten years?"
+      },
+      {
+        "text": "Which part of our future do you feel most excited about?"
+      },
+      {
+        "text": "What's a plan we keep talking about but never start?",
+        "followUp": "What's in the way?"
+      }
+    ]
+  },
+  {
+    "id": "repair",
+    "title": "Repair after a rough patch",
+    "blurb": "Gentle ways back to each other. Take turns and go slowly.",
+    "cards": [
+      {
+        "text": "What did you need from me that you didn't get?"
+      },
+      {
+        "text": "What part of the last disagreement do you wish had gone differently?"
+      },
+      {
+        "text": "What's something I said that landed harder than I meant?",
+        "followUp": "What would have been easier to hear?"
+      },
+      {
+        "text": "When we argue, what's the first sign you notice in yourself?"
+      },
+      {
+        "text": "What helps you calm down after a disagreement?"
+      },
+      {
+        "text": "What's one thing I could do next time that would help?"
+      },
+      {
+        "text": "What were you afraid of during our last disagreement?"
+      },
+      {
+        "text": "What do you think I was feeling underneath?",
+        "followUp": "Want to check?"
+      },
+      {
+        "text": "What's a softer way I could bring up something that bothers me?"
+      },
+      {
+        "text": "Is there something still sitting with you from a past argument?"
+      },
+      {
+        "text": "What would a good repair look like to you?"
+      },
+      {
+        "text": "What's something you appreciate about how we came back together last time?"
+      },
+      {
+        "text": "How can we tell each other we need a break?"
+      },
+      {
+        "text": "What do you want me to understand about where you were coming from?"
+      },
+      {
+        "text": "What's one small thing we could try this week to feel closer again?"
+      },
+      {
+        "text": "Is there something you'd like to apologise for?",
+        "followUp": "Is there something you'd like to hear an apology for?"
+      },
+      {
+        "text": "What do you need right now: to be heard, to be held, or space?"
+      },
+      {
+        "text": "What's a pattern we fall into that neither of us likes?"
+      }
+    ]
+  },
+  {
+    "id": "know-you",
+    "title": "Getting to know you again",
+    "blurb": "Questions to keep discovering each other.",
+    "cards": [
+      {
+        "text": "What's been on your mind most this week?"
+      },
+      {
+        "text": "What's something you've changed your mind about lately?"
+      },
+      {
+        "text": "What's a song that matches your mood right now?",
+        "followUp": "Why that one?"
+      },
+      {
+        "text": "What's a childhood memory that still makes you smile?"
+      },
+      {
+        "text": "Who's someone you've been thinking about lately?"
+      },
+      {
+        "text": "What are you looking forward to this month?"
+      },
+      {
+        "text": "What's something that's been harder than you let on?"
+      },
+      {
+        "text": "What's a small thing that would make tomorrow better?"
+      },
+      {
+        "text": "What were you like at fifteen?"
+      },
+      {
+        "text": "What do you wish people asked you about more?"
+      },
+      {
+        "text": "What's a smell that takes you somewhere?"
+      },
+      {
+        "text": "What's something you've been proud of recently but didn't mention?"
+      },
+      {
+        "text": "What do you need more of at the moment?"
+      },
+      {
+        "text": "What's a book, show or game that has stayed with you?"
+      },
+      {
+        "text": "What's a fear you've grown out of?"
+      },
+      {
+        "text": "What's your favourite way to spend a rainy day now?"
+      },
+      {
+        "text": "What have you learned about yourself this year?"
+      },
+      {
+        "text": "What's a question you'd love me to ask you?",
+        "followUp": "Ask it now."
+      },
+      {
+        "text": "What's a place where you feel most like yourself?"
+      },
+      {
+        "text": "What used to matter to you that doesn't anymore?"
+      },
+      {
+        "text": "What's something you're curious about right now?"
+      },
+      {
+        "text": "How do you know when you're really happy?"
+      }
+    ]
+  },
+  {
+    "id": "fun",
+    "title": "Just for fun",
+    "blurb": "Light and silly. No wrong answers.",
+    "cards": [
+      {
+        "text": "If we ran a tiny café, what would be on the menu?"
+      },
+      {
+        "text": "What's the most useless talent you have?"
+      },
+      {
+        "text": "If our household had a theme song, what would it be?"
+      },
+      {
+        "text": "Which animal is most like me in the morning?",
+        "followUp": "And at night?"
+      },
+      {
+        "text": "What would your superhero name be, and your weakness?"
+      },
+      {
+        "text": "What's the weirdest food combination you secretly like?"
+      },
+      {
+        "text": "If you could instantly master one silly skill, what would it be?"
+      },
+      {
+        "text": "Which fictional world would you want to live in for a week?"
+      },
+      {
+        "text": "What would be the title of a film about your week?"
+      },
+      {
+        "text": "If we swapped jobs for a day, what would go wrong first?"
+      },
+      {
+        "text": "What's a word you love the sound of?"
+      },
+      {
+        "text": "If you had to teach a class tomorrow, what would it be on?"
+      },
+      {
+        "text": "What's the best thing you've ever found by accident?"
+      },
+      {
+        "text": "Pick one: never-ending holiday or never-ending weekend?"
+      },
+      {
+        "text": "What's your go-to dance move?",
+        "followUp": "Show me."
+      },
+      {
+        "text": "If you could add one rule to every household, what would it be?"
+      },
+      {
+        "text": "What would you name a pet rock?"
+      },
+      {
+        "text": "Which era would you time-travel to just for the clothes?"
+      },
+      {
+        "text": "What's the silliest thing that made you laugh this week?"
+      },
+      {
+        "text": "If you wrote a cookbook, what would it be called?"
+      }
+    ]
+  }
+]

@@ -7763,5 +7763,509 @@
       "All at once",
       "Gently"
     ]
+  },
+  {
+    "id": "qq-spec-conflict-disagreeing",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "conflict",
+    "format": "spectrum",
+    "title": "Disagreeing",
+    "text": "When we disagree, I tend to…",
+    "choices": [
+      "Push to sort it now",
+      "Step back and go quiet"
+    ]
+  },
+  {
+    "id": "qq-spec-conflict-what-i-want-in-an-argument",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "conflict",
+    "format": "spectrum",
+    "title": "What I want in an argument",
+    "text": "In an argument, I mostly want to…",
+    "choices": [
+      "Be understood",
+      "Find a fix"
+    ]
+  },
+  {
+    "id": "qq-spec-recharge-after-a-hard-day",
+    "type": "quick_question",
+    "track": "stress",
+    "approach": "profile",
+    "area": "recharge",
+    "format": "spectrum",
+    "title": "After a hard day",
+    "text": "After a hard day, I would rather…",
+    "choices": [
+      "Talk it through",
+      "Have quiet time"
+    ]
+  },
+  {
+    "id": "qq-spec-recharge-recharging",
+    "type": "quick_question",
+    "track": "stress",
+    "approach": "profile",
+    "area": "recharge",
+    "format": "spectrum",
+    "title": "Recharging",
+    "text": "I recharge best…",
+    "choices": [
+      "On my own",
+      "With people I like"
+    ]
+  },
+  {
+    "id": "qq-spec-care-when-i-m-low",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "care",
+    "format": "spectrum",
+    "title": "When I'm low",
+    "text": "When I'm low, I would like people to…",
+    "choices": [
+      "Give me space",
+      "Check in on me"
+    ]
+  },
+  {
+    "id": "qq-spec-care-feeling-cared-for",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "care",
+    "format": "spectrum",
+    "title": "Feeling cared for",
+    "text": "Feeling cared for is more about…",
+    "choices": [
+      "What people say",
+      "What people do"
+    ]
+  },
+  {
+    "id": "qq-spec-stress-signals-noticing-stress",
+    "type": "quick_question",
+    "track": "stress",
+    "approach": "profile",
+    "area": "stress_signals",
+    "format": "spectrum",
+    "title": "Noticing stress",
+    "text": "I usually notice stress…",
+    "choices": [
+      "Early, in my body",
+      "Late, once it boils over"
+    ]
+  },
+  {
+    "id": "qq-spec-stress-signals-under-stress",
+    "type": "quick_question",
+    "track": "stress",
+    "approach": "profile",
+    "area": "stress_signals",
+    "format": "spectrum",
+    "title": "Under stress",
+    "text": "When stressed, I tend to…",
+    "choices": [
+      "Speed up",
+      "Shut down"
+    ]
+  },
+  {
+    "id": "qq-spec-sensory-busy-places",
+    "type": "quick_question",
+    "track": "neurodiversity",
+    "approach": "profile",
+    "area": "sensory",
+    "format": "spectrum",
+    "title": "Busy places",
+    "text": "Busy, noisy places…",
+    "choices": [
+      "Energise me",
+      "Drain me"
+    ]
+  },
+  {
+    "id": "qq-spec-sensory-last-minute-changes",
+    "type": "quick_question",
+    "track": "neurodiversity",
+    "approach": "profile",
+    "area": "sensory",
+    "format": "spectrum",
+    "title": "Last-minute changes",
+    "text": "Surprises and last-minute changes…",
+    "choices": [
+      "Are fine by me",
+      "Throw me off"
+    ]
+  },
+  {
+    "id": "qq-spec-values-where-my-energy-goes",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "values",
+    "format": "spectrum",
+    "title": "Where my energy goes",
+    "text": "Right now I'm putting more of myself into…",
+    "choices": [
+      "Getting things done",
+      "People and connection"
+    ]
+  },
+  {
+    "id": "qq-spec-values-most-like-myself",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "values",
+    "format": "spectrum",
+    "title": "Most like myself",
+    "text": "I feel most like myself when I'm…",
+    "choices": [
+      "Steady and reliable",
+      "Trying new things"
+    ]
+  },
+  {
+    "id": "qq-spec-family-feelings-growing-up",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "family",
+    "format": "spectrum",
+    "title": "Feelings growing up",
+    "text": "Growing up, feelings were…",
+    "choices": [
+      "Talked about openly",
+      "Kept to yourself"
+    ]
+  },
+  {
+    "id": "qq-spec-family-family-conflict",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "family",
+    "format": "spectrum",
+    "title": "Family conflict",
+    "text": "In my family, conflict was…",
+    "choices": [
+      "Out in the open",
+      "Swept under the rug"
+    ]
+  },
+  {
+    "id": "qq-grid-recharge-ideal-evening",
+    "type": "quick_question",
+    "track": "stress",
+    "approach": "profile",
+    "area": "recharge",
+    "format": "grid",
+    "title": "Ideal evening",
+    "text": "Where does your ideal evening sit?",
+    "choices": [
+      "Quiet",
+      "Lively",
+      "At home",
+      "Out"
+    ]
+  },
+  {
+    "id": "qq-grid-conflict-after-a-disagreement",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "conflict",
+    "format": "grid",
+    "title": "After a disagreement",
+    "text": "After a disagreement, where are you usually?",
+    "choices": [
+      "Want to talk",
+      "Want space",
+      "Settles fast",
+      "Lingers for hours"
+    ]
+  },
+  {
+    "id": "life-spec-weekends-saturday-mornings",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "format": "spectrum",
+    "title": "Saturday mornings",
+    "text": "My ideal Saturday morning…",
+    "choices": [
+      "Slow and lazy",
+      "Up and out early"
+    ]
+  },
+  {
+    "id": "life-spec-routines-days",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "routines",
+    "format": "spectrum",
+    "title": "Days",
+    "text": "My days work best when they are…",
+    "choices": [
+      "Planned",
+      "Open"
+    ]
+  },
+  {
+    "id": "life-spec-sleep-sleep-rhythm",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "sleep",
+    "format": "spectrum",
+    "title": "Sleep rhythm",
+    "text": "I am more of a…",
+    "choices": [
+      "Night owl",
+      "Early bird"
+    ]
+  },
+  {
+    "id": "life-spec-social-nights-out",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "format": "spectrum",
+    "title": "Nights out",
+    "text": "A good night out is…",
+    "choices": [
+      "A few close friends",
+      "A big group"
+    ]
+  },
+  {
+    "id": "life-spec-food-food",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "format": "spectrum",
+    "title": "Food",
+    "text": "When it comes to food, I like…",
+    "choices": [
+      "Old favourites",
+      "Trying new things"
+    ]
+  },
+  {
+    "id": "life-spec-movement-moving",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "movement",
+    "format": "spectrum",
+    "title": "Moving",
+    "text": "I like moving my body…",
+    "choices": [
+      "Gently",
+      "Hard and sweaty"
+    ]
+  },
+  {
+    "id": "life-spec-home-home",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "home",
+    "format": "spectrum",
+    "title": "Home",
+    "text": "At home I like things…",
+    "choices": [
+      "Tidy and in place",
+      "Lived-in"
+    ]
+  },
+  {
+    "id": "life-spec-screens-evening-screens",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "screens",
+    "format": "spectrum",
+    "title": "Evening screens",
+    "text": "Screens in the evening are…",
+    "choices": [
+      "Switching off",
+      "Winding down"
+    ]
+  },
+  {
+    "id": "life-spec-learning-learning",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "learning",
+    "format": "spectrum",
+    "title": "Learning",
+    "text": "I learn best by…",
+    "choices": [
+      "Reading or watching",
+      "Doing it"
+    ]
+  },
+  {
+    "id": "life-spec-communication-sorting-things-out",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "communication",
+    "format": "spectrum",
+    "title": "Sorting things out",
+    "text": "I would rather sort things out…",
+    "choices": [
+      "By message",
+      "In person"
+    ]
+  },
+  {
+    "id": "life-spec-interests-free-time",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "interests",
+    "format": "spectrum",
+    "title": "Free time",
+    "text": "My free time goes more into…",
+    "choices": [
+      "Making things",
+      "Taking things in"
+    ]
+  },
+  {
+    "id": "life-spec-energy-times-best-thinking",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "energy_times",
+    "format": "spectrum",
+    "title": "Best thinking",
+    "text": "My best thinking happens…",
+    "choices": [
+      "Morning",
+      "Night"
+    ]
+  },
+  {
+    "id": "life-spec-social-after-socialising",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "format": "spectrum",
+    "title": "After socialising",
+    "text": "After a busy social day I need…",
+    "choices": [
+      "A quick reset",
+      "A whole quiet day"
+    ]
+  },
+  {
+    "id": "life-spec-weekends-weekend-plans",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "format": "spectrum",
+    "title": "Weekend plans",
+    "text": "Plans for the weekend are…",
+    "choices": [
+      "Made ahead",
+      "Made on the day"
+    ]
+  },
+  {
+    "id": "life-grid-weekends-ideal-weekend",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "format": "grid",
+    "title": "Ideal weekend",
+    "text": "My ideal weekend",
+    "choices": [
+      "Restful",
+      "Adventurous",
+      "At home",
+      "Out and about"
+    ]
+  },
+  {
+    "id": "life-grid-food-weeknight-dinner",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "format": "grid",
+    "title": "Weeknight dinner",
+    "text": "Dinner on a weeknight",
+    "choices": [
+      "Quick",
+      "Slow-cooked",
+      "Familiar",
+      "Something new"
+    ]
+  },
+  {
+    "id": "life-grid-social-catching-up",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "format": "grid",
+    "title": "Catching up",
+    "text": "Catching up with friends",
+    "choices": [
+      "One on one",
+      "In a group",
+      "Quiet chat",
+      "Doing an activity"
+    ]
+  },
+  {
+    "id": "life-grid-movement-exercise",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "movement",
+    "format": "grid",
+    "title": "Exercise",
+    "text": "Exercise that suits me",
+    "choices": [
+      "Alone",
+      "With others",
+      "Indoors",
+      "Outdoors"
+    ]
+  },
+  {
+    "id": "life-grid-screens-screen-time",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "screens",
+    "format": "grid",
+    "title": "Screen time",
+    "text": "What I watch or play",
+    "choices": [
+      "Light and easy",
+      "Deep and absorbing",
+      "Short bits",
+      "Long stretches"
+    ]
   }
 ]

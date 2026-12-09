@@ -52,72 +52,55 @@
         android:layout_marginTop="6dp"
         android:orientation="horizontal">
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="8dp"
-            android:gravity="center_vertical"
-            android:text="@string/widget_mood"
-            android:textColor="@color/lh_char_muted"
-            android:textSize="12sp" />
-        <TextView
-            android:id="@+id/mood_1"
+            android:id="@+id/feel_wound"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            
             android:background="@drawable/widget_button_soft"
             android:gravity="center"
-            android:text="@string/mood_1"
+            android:text="@string/feel_wound"
             android:textColor="@color/lh_char_text"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
         <TextView
-            android:id="@+id/mood_2"
+            android:id="@+id/feel_lit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
             android:background="@drawable/widget_button_soft"
             android:gravity="center"
-            android:text="@string/mood_2"
+            android:text="@string/feel_lit"
             android:textColor="@color/lh_char_text"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
         <TextView
-            android:id="@+id/mood_3"
+            android:id="@+id/feel_low"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
             android:background="@drawable/widget_button_soft"
             android:gravity="center"
-            android:text="@string/mood_3"
+            android:text="@string/feel_low"
             android:textColor="@color/lh_char_text"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
         <TextView
-            android:id="@+id/mood_4"
+            android:id="@+id/feel_settled"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
             android:background="@drawable/widget_button_soft"
             android:gravity="center"
-            android:text="@string/mood_4"
+            android:text="@string/feel_settled"
             android:textColor="@color/lh_char_text"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/mood_5"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginStart="6dp"
-            android:background="@drawable/widget_button_soft"
-            android:gravity="center"
-            android:text="@string/mood_5"
-            android:textColor="@color/lh_char_text"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
     </LinearLayout>
 </LinearLayout>

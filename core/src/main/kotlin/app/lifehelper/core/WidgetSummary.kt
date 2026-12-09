@@ -14,6 +14,8 @@ data class WidgetSummary(
     val promptId: String?,
     val promptText: String?,
     val moodToday: Int?,
+    /** Where the latest feeling check-in today sits on the grid. */
+    val quadrantToday: Quadrant?,
     /** Average stress for each of the last 7 days, oldest first. Null where nothing was logged. */
     val weekStress: List<Double?>,
     val avgMood: Double?,
@@ -34,10 +36,11 @@ data class WidgetSummary(
             val checkedIn = Journal.entriesForDay(state, today).isNotEmpty()
             val prompt = if (checkedIn) null else todaysPrompt(state, library, today)
             val week = state.entries.filter { it.day in (today - 6)..today }
-            val weekStress = (today - 6..today).map { d ->
-                week.filter { it.day == d }.map { it.stress }.takeIf { it.isNotEmpty() }?.average()
-            }
-            val moods = week.map { it.mood } + state.moodLogs.filter { it.day in (today - 6)..today }.map { it.mood }
+            val weekStress = (today - 6..today).map { d -> Feelings.dayStress(state, d) }
+            val weekFeelings = state.feelings.filter { it.day in (today - 6)..today }
+            val moods = week.map { it.mood } + state.moodLogs.filter { it.day in (today - 6)..today }.map { it.mood } +
+                weekFeelings.map { it.mood }
+            val stresses = week.map { it.stress } + weekFeelings.map { it.stress }
             return WidgetSummary(
                 private = private,
                 checkedIn = checkedIn,
@@ -45,9 +48,10 @@ data class WidgetSummary(
                 promptId = prompt?.id,
                 promptText = prompt?.text,
                 moodToday = Journal.moodToday(state, today),
+                quadrantToday = Feelings.latestToday(state, today)?.quadrant,
                 weekStress = weekStress,
                 avgMood = moods.takeIf { it.isNotEmpty() }?.average(),
-                avgStress = week.takeIf { it.isNotEmpty() }?.map { it.stress }?.average(),
+                avgStress = stresses.takeIf { it.isNotEmpty() }?.average(),
                 intention = Journal.currentIntention(state, today),
             )
         }

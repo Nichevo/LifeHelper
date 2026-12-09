@@ -16,11 +16,16 @@ import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import app.lifehelper.MainActivity
 import app.lifehelper.R
+import app.lifehelper.core.FeelingCheck
+import app.lifehelper.core.Feelings
 import app.lifehelper.core.Journal
+import app.lifehelper.core.Quadrant
 import app.lifehelper.core.MoodLog
 import app.lifehelper.core.WidgetSummary
 import app.lifehelper.data.Repo
 import java.time.LocalDate
+import java.time.LocalTime
+import java.util.UUID
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -33,12 +38,20 @@ object Widgets {
     const val ACTION_RESET = "app.lifehelper.action.RESET"
     const val ACTION_WEEK = "app.lifehelper.action.WEEK"
     const val ACTION_LOG_MOOD = "app.lifehelper.action.LOG_MOOD"
+    const val ACTION_PANIC = "app.lifehelper.action.PANIC"
+    const val EXTRA_QUADRANT = "quadrant"
     const val EXTRA_MOOD = "mood"
     const val EXTRA_SOURCE = "source"
     const val EXTRA_PROMPT = "prompt"
     const val EXTRA_NOTIFICATION = "notification"
 
-    private val moodIds = intArrayOf(R.id.mood_1, R.id.mood_2, R.id.mood_3, R.id.mood_4, R.id.mood_5)
+    /** The four feeling-grid buttons, in the order of [Quadrant]. */
+    val feelIds = mapOf(
+        Quadrant.WOUND_UP to R.id.feel_wound,
+        Quadrant.LIT_UP to R.id.feel_lit,
+        Quadrant.LOW to R.id.feel_low,
+        Quadrant.SETTLED to R.id.feel_settled,
+    )
     @Volatile private var last: WidgetSummary? = null
 
     fun open(context: Context, action: String, code: Int, prompt: String? = null): PendingIntent =
@@ -46,6 +59,15 @@ object Widgets {
             context, code,
             Intent(context, MainActivity::class.java).setAction(action).putExtra(EXTRA_PROMPT, prompt)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    /** A tap that saves a feeling check-in in the middle of one area of the grid, without opening the app. */
+    fun logFeeling(context: Context, q: Quadrant, source: String, notificationId: Int = 0): PendingIntent =
+        PendingIntent.getBroadcast(
+            context, 200 + q.ordinal + notificationId * 10,
+            Intent(context, MoodReceiver::class.java).setAction(ACTION_LOG_MOOD)
+                .putExtra(EXTRA_QUADRANT, q.name).putExtra(EXTRA_SOURCE, source).putExtra(EXTRA_NOTIFICATION, notificationId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
@@ -74,11 +96,10 @@ object Widgets {
             setTextViewText(R.id.widget_prompt, prompt)
             setOnClickPendingIntent(R.id.widget_prompt, open(context, ACTION_CHECK_IN, 1, d.promptId))
             setOnClickPendingIntent(R.id.widget_date, open(context, ACTION_CHECK_IN, 1, d.promptId))
-            moodIds.forEachIndexed { i, id ->
-                val mood = i + 1
-                val selected = !d.private && d.moodToday == mood
+            feelIds.forEach { (q, id) ->
+                val selected = !d.private && d.quadrantToday == q
                 setInt(id, "setBackgroundResource", if (selected) R.drawable.widget_button else R.drawable.widget_button_soft)
-                setOnClickPendingIntent(id, logMood(context, mood, "widget"))
+                setOnClickPendingIntent(id, logFeeling(context, q, "widget"))
             }
         }
 
@@ -150,6 +171,11 @@ object Widgets {
             setOnClickPendingIntent(R.id.widget_root, open(context, ACTION_RESET, 2))
         }
 
+    fun panicViews(context: Context): RemoteViews =
+        RemoteViews(context.packageName, R.layout.widget_panic).apply {
+            setOnClickPendingIntent(R.id.widget_root, open(context, ACTION_PANIC, 4))
+        }
+
     /** Redraws the widgets if what they show has changed. */
     fun refresh(context: Context, force: Boolean = false) {
         val d = summary()
@@ -183,15 +209,36 @@ class ResetWidget : AppWidgetProvider() {
     }
 }
 
-/** Logs a one-tap mood from a widget or a reminder, without opening the app. */
+class PanicWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        manager.updateAppWidget(ids, Widgets.panicViews(context))
+    }
+}
+
+/** Logs a one-tap feeling check-in (or an older 1 to 5 mood) from a widget or a reminder, without opening the app. */
 class MoodReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Widgets.ACTION_LOG_MOOD) return
+        val quadrant = intent.getStringExtra(Widgets.EXTRA_QUADRANT)?.let { n -> Quadrant.entries.firstOrNull { it.name == n } }
         val mood = intent.getIntExtra(Widgets.EXTRA_MOOD, 0)
-        if (mood !in 1..5) return
+        if (quadrant == null && mood !in 1..5) return
         Repo.init(context)
         val source = intent.getStringExtra(Widgets.EXTRA_SOURCE) ?: "widget"
-        Repo.update { Journal.logMood(it, MoodLog(Repo.today(), System.currentTimeMillis(), mood, source)) }
+        val now = LocalTime.now()
+        if (quadrant != null) {
+            val check = FeelingCheck(
+                id = UUID.randomUUID().toString(),
+                day = Repo.today(),
+                minute = now.hour * 60 + now.minute,
+                createdAt = System.currentTimeMillis(),
+                energy = quadrant.energy,
+                pleasant = quadrant.pleasant,
+                source = source,
+            )
+            Repo.update { Feelings.add(it, check) }
+        } else {
+            Repo.update { Journal.logMood(it, MoodLog(Repo.today(), System.currentTimeMillis(), mood, source)) }
+        }
         Widgets.refresh(context, force = true)
         val notification = intent.getIntExtra(Widgets.EXTRA_NOTIFICATION, 0)
         if (notification != 0) {

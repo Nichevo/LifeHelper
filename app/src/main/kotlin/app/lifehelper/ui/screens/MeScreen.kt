@@ -58,6 +58,7 @@ import app.lifehelper.core.Track
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.ConnectionWebCard
+import app.lifehelper.ui.ReadingCards
 import app.lifehelper.ui.isWide
 import app.lifehelper.ui.Hint
 import app.lifehelper.ui.LhCard
@@ -81,6 +82,14 @@ private val roleLabels = listOf(
 
 @Composable
 fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
+    val state by Repo.state.collectAsState()
+    var reading by rememberSaveable { mutableStateOf(true) }
+    val toggle: @Composable () -> Unit = {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SelectChip("Reading", reading, { reading = true }, Modifier.weight(1f))
+            SelectChip("Details", !reading, { reading = false }, Modifier.weight(1f))
+        }
+    }
     if (isWide()) {
         Row(Modifier.fillMaxSize().padding(padding).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -88,7 +97,8 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
                 ConnectionWebCard(onOpenPractice, tall = true)
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                MeCards()
+                toggle()
+                if (reading) ReadingCards(state) else MeCards()
             }
         }
         return
@@ -98,8 +108,13 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         ScreenTitle("Me", "Everything here stays on this phone. You can change any of it.")
-        ConnectionWebCard(onOpenPractice)
-        MeCards()
+        toggle()
+        if (reading) {
+            ReadingCards(state)
+            ConnectionWebCard(onOpenPractice)
+        } else {
+            MeCards()
+        }
     }
 }
 

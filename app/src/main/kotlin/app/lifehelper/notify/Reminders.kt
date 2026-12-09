@@ -116,8 +116,8 @@ object Reminders {
             ReminderKind.MORNING -> {
                 val views = RemoteViews(context.packageName, R.layout.notification_mood).apply {
                     setTextViewText(R.id.notif_title, kind.title)
-                    listOf(R.id.mood_1, R.id.mood_2, R.id.mood_3, R.id.mood_4, R.id.mood_5).forEachIndexed { i, v ->
-                        setOnClickPendingIntent(v, Widgets.logMood(context, i + 1, "reminder", id))
+                    Widgets.feelIds.forEach { (q, v) ->
+                        setOnClickPendingIntent(v, Widgets.logFeeling(context, q, "reminder", id))
                     }
                 }
                 b.setStyle(Notification.DecoratedCustomViewStyle()).setCustomContentView(views).setCustomBigContentView(views)

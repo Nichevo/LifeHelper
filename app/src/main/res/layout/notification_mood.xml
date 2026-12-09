@@ -15,10 +15,9 @@
         android:layout_height="40dp"
         android:layout_marginTop="6dp"
         android:orientation="horizontal">
-        <TextView android:id="@+id/mood_1" style="@style/NotifMood" android:text="@string/mood_1" />
-        <TextView android:id="@+id/mood_2" style="@style/NotifMood" android:text="@string/mood_2" />
-        <TextView android:id="@+id/mood_3" style="@style/NotifMood" android:text="@string/mood_3" />
-        <TextView android:id="@+id/mood_4" style="@style/NotifMood" android:text="@string/mood_4" />
-        <TextView android:id="@+id/mood_5" style="@style/NotifMood" android:text="@string/mood_5" />
+        <TextView android:id="@+id/feel_wound" style="@style/NotifMood" android:text="@string/feel_wound" />
+        <TextView android:id="@+id/feel_lit" style="@style/NotifMood" android:text="@string/feel_lit" />
+        <TextView android:id="@+id/feel_low" style="@style/NotifMood" android:text="@string/feel_low" />
+        <TextView android:id="@+id/feel_settled" style="@style/NotifMood" android:text="@string/feel_settled" />
     </LinearLayout>
 </LinearLayout>
