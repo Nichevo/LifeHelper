@@ -171,6 +171,47 @@ class ConnectionWebTest {
         assertTrue("Partner" in g.text)
     }
 
+    @Test fun peopleAreGroupedAndCustomGroupsWin() {
+        var s = ProfileLogic.addPerson(JournalState(), Person("p", "Partner", PersonRole.PARTNER))
+        s = ProfileLogic.addPerson(s, Person("c", "Friend A", PersonRole.FRIEND, category = "Club"))
+        s = ProfileLogic.addCategory(s, "Neighbours")
+        s = ProfileLogic.addCategory(s, "family")
+        s = Journal.addEntry(s, e("1", 99, Tone.WARM, listOf("connection"), role = PersonRole.WORK))
+        val web = ConnectionWeb.build(s, byId, 100)
+        assertEquals("Partner", web.node("person:partner")?.group)
+        assertEquals("Club", web.node("person:friend a")?.group)
+        assertEquals("Work", web.node("role:work")?.group)
+        assertEquals(setOf("Partner", "Club", "Work"), web.groups().keys)
+        assertEquals(listOf("Partner", "Family", "Work", "Friends", "Neighbours", "Club"), ProfileLogic.categories(s))
+        val work = web.onlyGroup("Work")
+        assertEquals(setOf(ConnectionWeb.ME, "role:work", "topic:connection"), work.nodes.map { it.id }.toSet())
+    }
+
+    @Test fun manualItemsAndLinkEdits() {
+        var s = ProfileLogic.addPerson(JournalState(), Person("p", "Partner", PersonRole.PARTNER))
+        s = ProfileLogic.addWebItem(s, WebItem("n", WebItemKind.NEED, "Quiet time"))
+        s = ProfileLogic.addWebItem(s, WebItem("t", WebItemKind.TOPIC, "Holidays", personId = "p"))
+        s = Journal.addEntry(s, e("1", 99, Tone.TENSE, listOf("conflict"), name = "Partner"))
+        var web = ConnectionWeb.build(s, byId, 100)
+        assertTrue(web.node("need:quiet time")!!.manual)
+        assertNotNull(web.edges.firstOrNull { it.from == ConnectionWeb.ME && it.to == "need:quiet time" })
+        assertNotNull(web.edges.firstOrNull { it.from == "person:partner" && it.to == "topic:holidays" })
+
+        s = ProfileLogic.editLink(s, ConnectionWeb.ME, "person:partner", Tone.WARM, hidden = false)
+        s = ProfileLogic.editLink(s, "person:partner", "topic:conflict", null, hidden = true)
+        web = ConnectionWeb.build(s, byId, 100)
+        val me = web.edges.first { it.to == "person:partner" }
+        assertEquals(Tone.WARM, me.tone)
+        assertTrue(me.edited)
+        assertNull(web.edges.firstOrNull { it.to == "topic:conflict" })
+
+        s = ProfileLogic.editLink(s, ConnectionWeb.ME, "person:partner", null, hidden = false)
+        assertEquals(Tone.TENSE, ConnectionWeb.build(s, byId, 100).edges.first { it.to == "person:partner" }.tone)
+        s = ProfileLogic.removePerson(s, "p")
+        assertTrue(s.profile.webItems.none { it.personId == "p" })
+        assertEquals(s, Journal.decode(Journal.encode(s)))
+    }
+
     @Test fun emptyStateGivesJustMe() {
         val web = ConnectionWeb.build(JournalState(), byId, 10)
         assertEquals(listOf(ConnectionWeb.ME), web.nodes.map { it.id })

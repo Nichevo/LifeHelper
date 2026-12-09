@@ -8,9 +8,11 @@ package app.lifehelper.core
 object ConnectionWeb {
     enum class Kind { ME, PERSON, TOPIC, HELPER, NEED }
 
-    data class Node(val id: String, val label: String, val kind: Kind, val weight: Int)
+    /** [group] is the person's category (Partner, Family, Work, Friends or their own). */
+    data class Node(val id: String, val label: String, val kind: Kind, val weight: Int, val group: String? = null, val manual: Boolean = false)
 
-    data class Edge(val from: String, val to: String, val tone: Tone?, val count: Int)
+    /** [edited] means the person set the tone themselves. */
+    data class Edge(val from: String, val to: String, val tone: Tone?, val count: Int, val edited: Boolean = false)
 
     /** A tense or mixed link with something concrete to try. */
     data class Growth(val text: String, val practiceId: String?, val edgeFrom: String, val edgeTo: String)
@@ -18,7 +20,21 @@ object ConnectionWeb {
     data class Web(val nodes: List<Node>, val edges: List<Edge>, val growth: List<Growth>) {
         fun node(id: String) = nodes.firstOrNull { it.id == id }
         fun edgesOf(id: String) = edges.filter { it.from == id || it.to == id }
+
+        /** People by category, in a stable order. */
+        fun groups(): Map<String, List<Node>> =
+            nodes.filter { it.kind == Kind.PERSON }.groupBy { it.group ?: "Other" }
+
+        /** Only me, one group's people, and what links to them. */
+        fun onlyGroup(group: String): Web {
+            val people = nodes.filter { it.kind == Kind.PERSON && it.group == group }.map { it.id }.toSet()
+            val keep = edges.filter { it.from in people || it.to in people }
+            val ids = keep.flatMap { listOf(it.from, it.to) }.toSet() + people + ME
+            return Web(nodes.filter { it.id in ids }, keep, growth.filter { it.edgeFrom in people })
+        }
     }
+
+    fun personId(name: String) = "person:${name.lowercase()}"
 
     const val ME = "me"
     private const val WINDOW_DAYS = 60
@@ -49,7 +65,7 @@ object ConnectionWeb {
     }
 
     private fun personKey(e: Entry): Pair<String, String>? = when {
-        e.personName != null -> "person:${e.personName.lowercase()}" to e.personName
+        e.personName != null -> personId(e.personName) to e.personName
         e.personRole != null && e.personRole != PersonRole.SELF -> "role:${e.personRole.name.lowercase()}" to roleLabel(e.personRole)
         else -> null
     }
@@ -75,9 +91,10 @@ object ConnectionWeb {
         fun link(a: String, b: String, tone: Tone?) { edgeTones.getOrPut(a to b) { mutableListOf() } += tone }
 
         nodes[ME] = Node(ME, "Me", Kind.ME, recent.size)
+        val saved = state.profile.people.associateBy { it.name.lowercase() }
         state.profile.people.forEach { p ->
-            val id = "person:${p.name.lowercase()}"
-            nodes[id] = Node(id, p.name, Kind.PERSON, 0)
+            val id = personId(p.name)
+            nodes[id] = Node(id, p.name, Kind.PERSON, 0, ProfileLogic.categoryOf(p))
         }
 
         val topicCounts = recent.flatMap { e -> (e.tags?.themes ?: library[e.promptId]?.themes ?: emptyList()).distinct() }
@@ -91,7 +108,9 @@ object ConnectionWeb {
             if (who != null) {
                 val (id, label) = who
                 val old = nodes[id]
-                nodes[id] = Node(id, old?.label ?: label, Kind.PERSON, (old?.weight ?: 0) + 1)
+                val group = e.personName?.let { saved[it.lowercase()] }?.let { ProfileLogic.categoryOf(it) }
+                    ?: old?.group ?: e.personRole?.let { ProfileLogic.roleCategory(it) }
+                nodes[id] = Node(id, old?.label ?: label, Kind.PERSON, (old?.weight ?: 0) + 1, group)
                 link(ME, id, tone)
             }
             val themes = (e.tags?.themes ?: library[e.promptId]?.themes ?: emptyList()).filter { it in topics }.distinct()
@@ -117,7 +136,26 @@ object ConnectionWeb {
             link(ME, id, Tone.WARM)
         }
 
-        val edges = edgeTones.map { (k, tones) -> Edge(k.first, k.second, toneOf(tones.filterNotNull()), tones.size) }
+        // Added by hand: needs and topics, on me or on a person.
+        val peopleById = state.profile.people.associateBy { it.id }
+        state.profile.webItems.forEach { item ->
+            val prefix = if (item.kind == WebItemKind.NEED) "need" else "topic"
+            val id = "$prefix:${item.label.lowercase()}"
+            val kind = if (item.kind == WebItemKind.NEED) Kind.NEED else Kind.TOPIC
+            nodes[id] = nodes[id]?.copy(manual = true) ?: Node(id, item.label, kind, 1, manual = true)
+            val owner = item.personId?.let { peopleById[it] }?.let { personId(it.name) }?.takeIf { it in nodes } ?: ME
+            if (edgeTones[owner to id] == null) edgeTones[owner to id] = mutableListOf()
+        }
+
+        val edits = state.profile.linkEdits.associateBy { it.from to it.to }
+        val edges = edgeTones.mapNotNull { (k, tones) ->
+            val edit = edits[k]
+            when {
+                edit?.hidden == true -> null
+                edit?.tone != null -> Edge(k.first, k.second, edit.tone, tones.size.coerceAtLeast(1), edited = true)
+                else -> Edge(k.first, k.second, toneOf(tones.filterNotNull()), tones.size.coerceAtLeast(1))
+            }
+        }
         return Web(nodes.values.toList(), edges, growth(edges, nodes, state))
     }
 

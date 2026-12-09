@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -59,7 +61,7 @@ private fun toneWord(t: Tone?): String = when (t) {
 private fun layout(web: ConnectionWeb.Web, w: Float, h: Float): Map<String, Offset> {
     val c = Offset(w / 2, h / 2)
     val r = min(w, h) / 2
-    val people = web.nodes.filter { it.kind == Kind.PERSON }
+    val people = web.nodes.filter { it.kind == Kind.PERSON }.sortedBy { it.group ?: "~" }
     val outer = web.nodes.filter { it.kind != Kind.PERSON && it.kind != Kind.ME }
     val pos = mutableMapOf(ConnectionWeb.ME to c)
     fun ring(list: List<ConnectionWeb.Node>, radius: Float, start: Double) {
@@ -73,21 +75,32 @@ private fun layout(web: ConnectionWeb.Web, w: Float, h: Float): Map<String, Offs
     return pos
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ConnectionWebCard(onOpenPractice: (String) -> Unit, tall: Boolean = false) {
     val state by Repo.state.collectAsState()
     val today = Repo.today()
-    val web = remember(state, today) { ConnectionWeb.build(state, Repo.byId, today) }
+    val full = remember(state, today) { ConnectionWeb.build(state, Repo.byId, today) }
+    var group by rememberSaveable { mutableStateOf<String?>(null) }
+    val web = remember(full, group) { group?.takeIf { it in full.groups() }?.let { full.onlyGroup(it) } ?: full }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val measurer = rememberTextMeasurer()
     val labelStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
 
     LhCard {
         CardTitle("My connection web")
-        Hint("You in the middle, people around you, then topics and what helps. Line colour is the usual tone. Tap anything for details.")
+        Hint("You in the middle, people around you, then topics and what helps. Line colour is the usual tone. Tap anything to see or correct its links.")
         if (web.nodes.size <= 1) {
-            Hint("This fills in as you answer prompts and say who they're about.")
+            Hint("This fills in as you answer prompts and say who they're about. You can also add people, needs and topics yourself.")
+            WebAddForm()
             return@LhCard
+        }
+        val groups = full.groups()
+        if (groups.size > 1) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SelectChip("All", group == null, { group = null; selected = null })
+                groups.keys.forEach { g -> SelectChip(g, group == g, { group = g; selected = null }) }
+            }
         }
         val positions = remember { mutableMapOf<String, Offset>() }
         Canvas(
@@ -145,13 +158,22 @@ fun ConnectionWebCard(onOpenPractice: (String) -> Unit, tall: Boolean = false) {
         }
 
         val focus = selected?.let { web.node(it) }
-        val listed = if (focus != null) web.edgesOf(focus.id) else web.edges.sortedByDescending { it.count }.take(6)
-        if (focus != null) CardTitle(focus.label)
-        listed.forEach { e ->
-            val a = web.node(e.from)?.label ?: e.from
-            val b = web.node(e.to)?.label ?: e.to
-            Hint("$a – $b: ${toneWord(e.tone)}, ${e.count} time${if (e.count == 1) "" else "s"}")
+        if (focus != null) {
+            CardTitle(focus.label + (focus.group?.let { " · $it" } ?: ""))
+            web.edgesOf(focus.id).forEach { e -> LinkEditor(web, e) }
+        } else {
+            web.groups().forEach { (g, people) ->
+                Hint("$g: " + people.joinToString(", ") { it.label })
+            }
+            web.edges.sortedByDescending { it.count }.take(6).forEach { e ->
+                val a = web.node(e.from)?.label ?: e.from
+                val b = web.node(e.to)?.label ?: e.to
+                Hint("$a – $b: ${toneWord(e.tone)}" + if (e.edited) " (set by you)" else ", ${e.count} time${if (e.count == 1) "" else "s"}")
+            }
         }
+
+        WebAddForm()
+        ManualItemsList()
 
         if (web.growth.isNotEmpty()) {
             CardTitle("Growth edges")
