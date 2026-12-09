@@ -9,7 +9,10 @@ import kotlin.random.Random
 data class WidgetSummary(
     val private: Boolean,
     val checkedIn: Boolean,
+    /** Days in the last 7 with a feeling check-in or an answered prompt. */
     val daysThisWeek: Int,
+    val checkInsToday: Int,
+    val checkInsWeek: Int,
     /** Today's suggested prompt id and text from the library. Null once answered. */
     val promptId: String?,
     val promptText: String?,
@@ -44,7 +47,9 @@ data class WidgetSummary(
             return WidgetSummary(
                 private = private,
                 checkedIn = checkedIn,
-                daysThisWeek = Journal.daysAnsweredThisWeek(state, today),
+                daysThisWeek = (week.map { it.day } + weekFeelings.map { it.day }).toSet().size,
+                checkInsToday = weekFeelings.count { it.day == today },
+                checkInsWeek = weekFeelings.size,
                 promptId = prompt?.id,
                 promptText = prompt?.text,
                 moodToday = Journal.moodToday(state, today),
