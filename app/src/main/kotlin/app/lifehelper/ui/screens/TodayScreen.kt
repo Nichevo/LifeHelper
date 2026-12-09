@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.core.Entry
+import app.lifehelper.core.Feelings
+import app.lifehelper.core.ItemType
 import app.lifehelper.core.Journal
 import app.lifehelper.core.LibraryItem
 import app.lifehelper.core.Matcher
@@ -42,13 +44,14 @@ import app.lifehelper.core.Safety
 import app.lifehelper.ai.Assistant
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
+import app.lifehelper.ui.FeelingCheckInCard
+import app.lifehelper.ui.ScaledQuestionBody
 import app.lifehelper.ui.Hint
 import app.lifehelper.ui.TagsView
 import app.lifehelper.ui.TodayLearnCard
 import app.lifehelper.ui.LhCard
 import app.lifehelper.ui.PrimaryButton
 import app.lifehelper.ui.SafetyDialog
-import app.lifehelper.ui.ScaleRow
 import app.lifehelper.ui.ScreenTitle
 import app.lifehelper.ui.SecondaryButton
 import app.lifehelper.ui.SelectChip
@@ -69,15 +72,17 @@ private val roles = listOf(
 private data class Who(val role: PersonRole, val name: String?)
 
 @Composable
-fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) -> Unit) {
+fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) -> Unit, onPanic: () -> Unit) {
     val state by Repo.state.collectAsState()
     val today = Repo.today()
     val todays = Journal.entriesForDay(state, today).filter { it.followUpOf == null }.sortedBy { it.createdAt }
     val latest = todays.lastOrNull()
 
     var answeringAnother by rememberSaveable { mutableStateOf(false) }
-    var mood by rememberSaveable { mutableIntStateOf(Journal.moodToday(state, today) ?: 3) }
-    var stress by rememberSaveable { mutableIntStateOf(latest?.stress ?: 3) }
+    // Mood and stress saved with an answer come from the latest check-in on the feeling grid.
+    val lastCheck = Feelings.latestToday(state, today)
+    val mood = lastCheck?.mood ?: Journal.moodToday(state, today) ?: 3
+    val stress = lastCheck?.stress ?: latest?.stress ?: 3
     var whoRole by rememberSaveable { mutableStateOf<PersonRole?>(null) }
     var whoName by rememberSaveable { mutableStateOf<String?>(null) }
     var skips by rememberSaveable { mutableIntStateOf(0) }
@@ -93,7 +98,9 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
             .filter { s -> todays.none { it.promptId == s.item.id } }
             .sortedByDescending { it.item.id == preferred }
     }
-    val current = ranked.getOrNull(skips % ranked.size.coerceAtLeast(1))
+    // Once you start answering, the prompt stays put even if a new check-in changes the ranking.
+    var pinned by rememberSaveable { mutableStateOf<String?>(null) }
+    val current = pinned?.let { id -> ranked.firstOrNull { it.item.id == id } } ?: ranked.getOrNull(skips % ranked.size.coerceAtLeast(1))
     val variant = current?.let { Variety.wordingIndex(state, it.item) } ?: 0
     val quickQuestion = ProfileLogic.nextQuickQuestion(state, Repo.library, today)
     val lifestyleQuestion = ProfileLogic.nextQuickQuestion(state, Repo.library, today, lifestyle = true)
@@ -120,6 +127,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
         Assistant.afterSave(entry.id, safety)
         answer = ""
         choice = null
+        pinned = null
         skips = 0
         answeringAnother = false
         Navigation.preferredPrompt.value = null
@@ -135,6 +143,9 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
             }
         }
     }
+    val feelings: @Composable () -> Unit = {
+        FeelingCheckInCard(state, today, onPanic = onPanic, onUnpack = { id -> onOpenPractice("tool:unpack:$id") })
+    }
     val quick: @Composable () -> Unit = {
         if (followUp != null) FollowUpCard(followUp.first, followUp.second, today, mood, stress)
         if (quickQuestion != null) QuickQuestionCard(quickQuestion, today)
@@ -145,22 +156,30 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     }
     val left: @Composable () -> Unit
     val right: @Composable () -> Unit
-    if (composing) {
-        left = {
-            CheckInCard(
-                mood, { mood = it }, stress, { stress = it },
-                who = whoRole?.let { Who(it, whoName) },
-                people = state.profile.people.map { Who(it.role, it.name) },
-                onWho = { w -> whoRole = w?.role; whoName = w?.name; skips = 0 },
+    val who: @Composable () -> Unit = {
+        WhoCard(
+            who = whoRole?.let { Who(it, whoName) },
+            people = state.profile.people.map { Who(it.role, it.name) },
+            onWho = { w -> whoRole = w?.role; whoName = w?.name; skips = 0 },
+        )
+    }
+    val prompt: @Composable () -> Unit = {
+        if (current != null) PromptCard(current.item, variant, current.reasons) { skips++; choice = null; pinned = null }
+    }
+    val answerCard: @Composable () -> Unit = {
+        if (current != null) {
+            AnswerCard(
+                current.item,
+                answer, { answer = it; pinned = current.item.id },
+                choice, { choice = it; pinned = current.item.id },
+                onSave = ::save,
             )
-            if (current != null) PromptCard(current.item, variant, current.reasons) { skips++; choice = null }
+            if (latest != null) SecondaryButton("Cancel", { answeringAnother = false }, Modifier.fillMaxWidth())
         }
-        right = {
-            if (current != null) {
-                AnswerCard(current.item, answer, { answer = it }, choice, { choice = it }, onSave = ::save)
-                if (latest != null) SecondaryButton("Cancel", { answeringAnother = false }, Modifier.fillMaxWidth())
-            }
-        }
+    }
+    if (composing) {
+        left = { who(); prompt() }
+        right = { answerCard() }
     } else {
         left = { ReflectionCard(latest!!, onOpenPractice) }
         right = {
@@ -174,19 +193,23 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     }
 
     if (wide) {
+        // Unfolded: the prompt and your answer on the left; the check-in and what sits beside your answer on the right.
         Row(Modifier.fillMaxSize().padding(padding).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                header(); quick(); left()
+                header()
+                if (composing) { who(); prompt(); answerCard() } else { left(); right() }
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                right(); stressNow()
+                feelings()
+                if (composing && current != null) BesideYourAnswer(state, current.item)
+                quick(); stressNow()
             }
         }
     } else {
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) { header(); quick(); left(); right(); stressNow() }
+        ) { header(); feelings(); quick(); left(); right(); stressNow() }
     }
 
     if (safety != Safety.Level.NONE) SafetyDialog(safety) { safety = Safety.Level.NONE }
@@ -194,15 +217,8 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CheckInCard(
-    mood: Int, onMood: (Int) -> Unit,
-    stress: Int, onStress: (Int) -> Unit,
-    who: Who?, people: List<Who>, onWho: (Who?) -> Unit,
-) {
+private fun WhoCard(who: Who?, people: List<Who>, onWho: (Who?) -> Unit) {
     LhCard {
-        CardTitle("How are you arriving?")
-        ScaleRow("Mood (1 low, 5 great)", mood, onMood)
-        ScaleRow("Stress (1 calm, 5 very stressed)", stress, onStress)
         Text("Who's on your mind?", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             people.forEach { p -> SelectChip(p.name ?: "", who == p, { onWho(if (who == p) null else p) }) }
@@ -304,6 +320,10 @@ private fun QuickQuestionCard(item: LibraryItem, today: Long) {
                 PrimaryButton("Answer", { open = true }, Modifier.weight(1f))
                 SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.weight(1f))
             }
+        } else if (item.format == Format.SPECTRUM || item.format == Format.GRID) {
+            Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
+            ScaledQuestionBody(item, today)
+            SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
         } else {
             Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
             Hint("Pick any that fit.")
@@ -381,6 +401,7 @@ private fun LifestyleQuestionCard(item: LibraryItem, today: Long) {
                     SecondaryButton("Both", { answer(listOf("Both")) }, Modifier.weight(1f))
                 }
             }
+            Format.SPECTRUM, Format.GRID -> ScaledQuestionBody(item, today)
             Format.PICK_ANY -> {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     item.choices.forEach { c -> SelectChip(c, c in picked, { if (c in picked) picked.remove(c) else picked.add(c) }, pill = false) }
@@ -393,5 +414,41 @@ private fun LifestyleQuestionCard(item: LibraryItem, today: Long) {
         }
         SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
         Hint("Builds up the lifestyle part of your profile. You can see and change it under Me.")
+    }
+}
+
+/** Unfolded only: earlier answers to similar prompts, and a learn card that fits. */
+@Composable
+private fun BesideYourAnswer(state: app.lifehelper.core.JournalState, item: LibraryItem) {
+    val similar = Journal.history(state).filter { e ->
+        val p = Repo.byId[e.promptId] ?: return@filter false
+        e.followUpOf == null &&
+            (p.id == item.id || (item.skill != null && p.skill == item.skill) || p.themes.any { it in item.themes })
+    }.take(3)
+    val learn = Repo.library.firstOrNull { it.type == ItemType.LEARN && ((item.skill != null && it.skill == item.skill) || it.themes.any { t -> t in item.themes }) }
+    if (similar.isEmpty() && learn == null) return
+    LhCard {
+        CardTitle("Beside your answer")
+        if (similar.isNotEmpty()) {
+            Hint("Your past answers to similar prompts")
+            similar.forEach { e ->
+                Column {
+                    Hint(
+                        listOfNotNull(
+                            LocalDate.ofEpochDay(e.day).format(DateTimeFormatter.ofPattern("d MMM")),
+                            e.tags?.emotions?.firstOrNull()?.replaceFirstChar { it.uppercase() },
+                        ).joinToString(" · "),
+                        Palette.TealDeep,
+                    )
+                    val said = listOfNotNull(e.choice, e.text.takeIf { it.isNotBlank() }).joinToString(" · ")
+                    Text(if (said.length > 180) said.take(179) + "…" else said, fontSize = 14.sp, color = Palette.Ink)
+                }
+            }
+        }
+        learn?.let {
+            Hint("Learn card")
+            Text(it.title ?: "", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Palette.Ink)
+            Text(it.text, fontSize = 13.5.sp, color = Palette.Ink, lineHeight = 19.sp)
+        }
     }
 }

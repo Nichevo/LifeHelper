@@ -8,9 +8,13 @@ object Navigation {
     data object CheckIn : Target
     data object Week : Target
     data class Practice(val id: String) : Target
+    data object Panic : Target
 
     val request = MutableStateFlow<Target?>(null)
 
     /** The prompt the Today widget showed, so the app opens on the same one. */
     val preferredPrompt = MutableStateFlow<String?>(null)
+
+    /** Where Panic help was opened from ("app" or "widget"), or null when it is closed. */
+    val panic = MutableStateFlow<String?>(null)
 }

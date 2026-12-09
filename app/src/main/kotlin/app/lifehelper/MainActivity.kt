@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,6 +15,7 @@ import app.lifehelper.security.LockScreen
 import app.lifehelper.security.unlockWithBiometrics
 import app.lifehelper.ui.AppShell
 import app.lifehelper.ui.Navigation
+import app.lifehelper.ui.PanicHelpScreen
 import app.lifehelper.widget.Widgets
 import app.lifehelper.ui.theme.LifeHelperTheme
 
@@ -35,7 +37,12 @@ class MainActivity : FragmentActivity() {
         handle(intent)
         setContent {
             LifeHelperTheme {
-                if (locked) {
+                val panic by Navigation.panic.collectAsState()
+                val panicSource = panic
+                if (locked && panicSource != null) {
+                    // Panic help shows nothing personal, so it opens straight away, even when locked.
+                    PanicHelpScreen(panicSource) { Navigation.panic.value = null }
+                } else if (locked) {
                     LockScreen(message = lockMessage, onUnlock = ::requestUnlock)
                 } else {
                     AppShell()
@@ -57,6 +64,7 @@ class MainActivity : FragmentActivity() {
             }
             Widgets.ACTION_WEEK -> Navigation.request.value = Navigation.Week
             Widgets.ACTION_RESET -> Navigation.request.value = Navigation.Practice("slow-breathing")
+            Widgets.ACTION_PANIC -> Navigation.panic.value = "widget"
         }
     }
 
@@ -65,7 +73,8 @@ class MainActivity : FragmentActivity() {
         if (backgroundedAt != 0L && SystemClock.elapsedRealtime() - backgroundedAt > RELOCK_AFTER_MS) {
             locked = true
         }
-        if (locked) requestUnlock()
+        // Don't put the fingerprint prompt over Panic help; it asks once that is closed.
+        if (locked && Navigation.panic.value == null) requestUnlock()
     }
 
     override fun onStop() {

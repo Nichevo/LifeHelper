@@ -25,6 +25,12 @@ object Library {
             if (item.type == ItemType.QUICK_QUESTION && item.area == null) {
                 problems += "${item.id}: quick question needs an area"
             }
+            if (item.format == Format.SPECTRUM && item.choices.size != 2) {
+                problems += "${item.id}: a spectrum needs exactly two poles"
+            }
+            if (item.format == Format.GRID && item.choices.size != 4) {
+                problems += "${item.id}: a grid needs four labels (left, right, bottom, top)"
+            }
             if (item.type == ItemType.PROMPT && item.choices.isEmpty()) {
                 problems += "${item.id}: prompt needs tap choices for low-word days"
             }

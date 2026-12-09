@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">LifeHelper</string>
     <string name="widget_today_name">Today</string>
-    <string name="widget_today_desc">Today\'s question and one-tap mood.</string>
+    <string name="widget_today_desc">Today\'s question and a one-tap feeling check-in.</string>
     <string name="widget_week_name">My week</string>
     <string name="widget_week_desc">Stress over the last 7 days, averages and your intention.</string>
     <string name="widget_reset_name">2-minute reset</string>
@@ -19,6 +19,13 @@
     <string name="mood_3">3</string>
     <string name="mood_4">4</string>
     <string name="mood_5">5</string>
+    <string name="feel_wound">Wound up</string>
+    <string name="feel_lit">Lit up</string>
+    <string name="feel_low">Low</string>
+    <string name="feel_settled">Settled</string>
+    <string name="widget_panic_name">Panic help</string>
+    <string name="widget_panic_desc">One tap opens Panic help, without unlocking.</string>
+    <string name="widget_panic_label">Panic help</string>
     <string name="reminder_channel">Check-in reminders</string>
     <string name="reminder_channel_desc">Gentle nudges to check in. They never show anything you wrote.</string>
 </resources>

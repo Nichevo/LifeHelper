@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class ReminderKind(val title: String, val text: String) {
-    MORNING("How's today going?", "Tap a number to log your mood."),
+    MORNING("How's today going?", "Tap where you are to check in."),
     MIDDAY("Quick stress check", "Shoulders, jaw, breathing: how are they?"),
     EVENING("Today's question is ready", "One short answer is enough."),
     WEEKLY("Time for your weekly review", "Look back at the week and pick one thing for next week."),
@@ -66,7 +66,7 @@ object ReminderPlan {
         val s = state.settings.reminders
         if (!s.skipIfCheckedIn) return true
         val answered = Journal.entriesForDay(state, today).isNotEmpty()
-        val moodLogged = state.moodLogs.any { it.day == today }
+        val moodLogged = state.moodLogs.any { it.day == today } || state.feelings.any { it.day == today }
         return when (kind) {
             ReminderKind.MORNING -> !answered && !moodLogged
             ReminderKind.EVENING -> !answered

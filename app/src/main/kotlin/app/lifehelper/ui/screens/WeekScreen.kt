@@ -27,7 +27,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.core.Entry
 import app.lifehelper.core.Variety
+import app.lifehelper.core.Feelings
 import app.lifehelper.core.Journal
+import app.lifehelper.ui.FeelingsWeekTab
+import app.lifehelper.ui.PatternsTab
+import app.lifehelper.ui.SelectChip
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.Hint
@@ -45,18 +49,33 @@ import java.util.Locale
 fun WeekScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
     val state by Repo.state.collectAsState()
     val today = Repo.today()
-    val week = state.entries.filter { it.day in (today - 6)..today }
+    var tab by rememberSaveable { mutableStateOf(0) }
     Column(
         Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         ScreenTitle("This week", "Last 7 days")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Review", "Patterns", "Feelings").forEachIndexed { i, label ->
+                SelectChip(label, tab == i, { tab = i }, Modifier.weight(1f))
+            }
+        }
+        when (tab) {
+            1 -> PatternsTab(state)
+            2 -> FeelingsWeekTab(state)
+            else -> ReviewTab(state, today, onOpenPractice)
+        }
+    }
+}
+
+@Composable
+private fun ReviewTab(state: app.lifehelper.core.JournalState, today: Long, onOpenPractice: (String) -> Unit) {
+    run {
         LhCard(dark = true) {
             CardTitle("${Journal.daysAnsweredThisWeek(state, today)} of 7 days answered", Palette.NightText)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (d in (today - 6)..today) {
-                    val dayEntries = week.filter { it.day == d }
-                    val stress = dayEntries.map { it.stress }.average().takeIf { dayEntries.isNotEmpty() }
+                    val stress = Feelings.dayStress(state, d)
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         StressBar(stress)
                         Text(
@@ -66,11 +85,11 @@ fun WeekScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
                     }
                 }
             }
-            Hint("Bar height is stress (taller is more). Empty days have no bar.", Palette.NightMuted)
-            if (week.isNotEmpty()) {
-                val m = week.map { it.mood }.average()
-                val s = week.map { it.stress }.average()
-                Hint("Average mood ${"%.1f".format(m)} · average stress ${"%.1f".format(s)}", Palette.NightText)
+            Hint("Bar height is stress (taller is more), from check-ins and answers. Empty days have no bar.", Palette.NightMuted)
+            val moods = ((today - 6)..today).mapNotNull { Feelings.dayMood(state, it) }
+            val stresses = ((today - 6)..today).mapNotNull { Feelings.dayStress(state, it) }
+            if (moods.isNotEmpty() && stresses.isNotEmpty()) {
+                Hint("Average mood ${"%.1f".format(moods.average())} · average stress ${"%.1f".format(stresses.average())}", Palette.NightText)
             }
             val practices = state.practiceLogs.count { it.day in (today - 6)..today }
             if (practices > 0) Hint("Practices done: $practices", Palette.NightText)

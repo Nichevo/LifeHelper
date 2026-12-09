@@ -21,6 +21,16 @@ object Palette {
     val NightMuted = Color(0xFFB9CCD1)
     val Tense = Color(0xFFC25B3F)
     val Mixed = Color(0xFFC9962B)
+
+    // Feeling grid areas
+    val WoundUp = Color(0xFFF6DDD3)
+    val LitUp = Color(0xFFF7E9C6)
+    val Low = Color(0xFFDDE5EE)
+    val Settled = Color(0xFFD6ECE6)
+    val WoundUpInk = Color(0xFF8A3B22)
+    val LitUpInk = Color(0xFF7A5A12)
+    val LowInk = Color(0xFF3B4F66)
+    val SettledInk = Color(0xFF1D5A52)
 }
 
 private val colors = lightColorScheme(

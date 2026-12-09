@@ -60,6 +60,13 @@ data class JournalState(
     val weeklyNotes: List<WeeklyNote> = emptyList(),
     /** One-tap mood logs from widgets and notifications. */
     val moodLogs: List<MoodLog> = emptyList(),
+    /** Check-ins on the feeling grid, as many a day as wanted. */
+    val feelings: List<FeelingCheck> = emptyList(),
+    val panics: List<PanicLog> = emptyList(),
+    val thoughtRecords: List<ThoughtRecord> = emptyList(),
+    val unpacks: List<Unpack> = emptyList(),
+    /** Conversation cards starred with "Save to my list", as deck:index. */
+    val savedCards: List<String> = emptyList(),
 )
 
 @Serializable
@@ -91,16 +98,13 @@ object Journal {
     fun logMood(state: JournalState, log: MoodLog): JournalState =
         state.copy(moodLogs = state.moodLogs + log)
 
-    /** Latest mood for a day from entries or one-tap logs. */
-    fun moodToday(state: JournalState, today: Long): Int? {
-        val e = state.entries.filter { it.day == today }.maxByOrNull { it.createdAt }
-        val m = state.moodLogs.filter { it.day == today }.maxByOrNull { it.createdAt }
-        return when {
-            e == null -> m?.mood
-            m == null -> e.mood
-            else -> if (m.createdAt > e.createdAt) m.mood else e.mood
-        }
-    }
+    /** Latest mood for a day from feeling check-ins, entries or one-tap logs. */
+    fun moodToday(state: JournalState, today: Long): Int? =
+        listOfNotNull(
+            state.entries.filter { it.day == today }.maxByOrNull { it.createdAt }?.let { it.createdAt to it.mood },
+            state.moodLogs.filter { it.day == today }.maxByOrNull { it.createdAt }?.let { it.createdAt to it.mood },
+            state.feelings.filter { it.day == today }.maxByOrNull { it.createdAt }?.let { it.createdAt to it.mood },
+        ).maxByOrNull { it.first }?.second
 
     /** Saves or replaces the note for that week. */
     fun saveWeeklyNote(state: JournalState, note: WeeklyNote): JournalState =

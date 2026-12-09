@@ -56,6 +56,10 @@ enum class Format(val label: String?) {
     @SerialName("this_or_that") THIS_OR_THAT("This or that"),
     @SerialName("pick_any") PICK_ANY("Pick any"),
     @SerialName("pick_one") PICK_ONE("Pick one"),
+    /** Two poles: a dot for "usually" and a band for "it depends". Choices are the left and right poles. */
+    @SerialName("spectrum") SPECTRUM("Where do you sit?"),
+    /** Two axes: choices are left, right, bottom, top. */
+    @SerialName("grid") GRID("Place yourself"),
 }
 
 /** Who an entry or prompt is about. */

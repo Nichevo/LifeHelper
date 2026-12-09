@@ -49,9 +49,17 @@ fun AppShell() {
             Navigation.CheckIn -> tab = Tab.TODAY
             Navigation.Week -> tab = Tab.WEEK
             is Navigation.Practice -> { openPractice = n.id; tab = Tab.PRACTICES }
+            Navigation.Panic -> if (Navigation.panic.value == null) Navigation.panic.value = "widget"
             null -> {}
         }
         Navigation.request.value = null
+    }
+    val panic by Navigation.panic.collectAsState()
+    val openPanic = { Navigation.panic.value = "app" }
+    val panicSource = panic
+    if (panicSource != null) {
+        PanicHelpScreen(panicSource) { Navigation.panic.value = null }
+        return
     }
     val modelSafety by Assistant.safety.collectAsState()
     if (modelSafety != Safety.Level.NONE) SafetyDialog(modelSafety) { Assistant.dismissSafety() }
@@ -60,12 +68,12 @@ fun AppShell() {
             Tab.TODAY -> TodayScreen(wide = wide, padding = padding, onOpenPractice = { id ->
                 openPractice = id
                 tab = Tab.PRACTICES
-            })
+            }, onPanic = openPanic)
             Tab.WEEK -> WeekScreen(padding, onOpenPractice = { id ->
                 openPractice = id
                 tab = Tab.PRACTICES
             })
-            Tab.PRACTICES -> PracticesScreen(padding, openId = openPractice, onOpen = { openPractice = it })
+            Tab.PRACTICES -> PracticesScreen(padding, openId = openPractice, onOpen = { openPractice = it }, onPanic = openPanic)
             Tab.ME -> MeScreen(padding, onOpenPractice = { id ->
                 openPractice = id
                 tab = Tab.PRACTICES

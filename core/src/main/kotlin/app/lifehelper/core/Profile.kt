@@ -40,6 +40,13 @@ data class ProfileAnswer(
     val area: ProfileArea,
     val day: Long,
     val choices: List<String>,
+    /** Spectrum and grid answers, 0 to 100: where you usually sit (left to right). */
+    val usual: Int? = null,
+    /** Spectrums: the "it depends" band. Equal to usual when it doesn't depend. */
+    val low: Int? = null,
+    val high: Int? = null,
+    /** Grids: bottom (0) to top (100). */
+    val y: Int? = null,
 )
 
 @Serializable
@@ -73,6 +80,10 @@ data class Profile(
     val linkEdits: List<LinkEdit> = emptyList(),
     /** Groups made by the person, kept even while empty. */
     val categories: List<String> = emptyList(),
+    /** Earlier answers to questions answered again, to show how answers drift. */
+    val answerHistory: List<ProfileAnswer> = emptyList(),
+    /** The person's own wording for lines of the Reading; an empty text hides a line. */
+    val readingEdits: Map<String, String> = emptyMap(),
 ) {
     fun focusThemes(): Set<String> = focus.flatMap { it.themes }.toSet()
     fun activeFacts(): List<ProfileFact> = facts.filter { it.status != FactStatus.REMOVED }
@@ -140,8 +151,12 @@ object ProfileLogic {
         // Once every lifestyle question is answered, they rest instead of repeating.
         if (lifestyle && fresh.isEmpty()) return null
         val pool = fresh.ifEmpty { questions }
+        // Rotate formats so two days in a row don't feel the same: this-or-that, spectrum, grid, pick.
+        val lastFormat = state.profile.answers.filter { it.area.lifestyle == lifestyle }
+            .maxByOrNull { it.day }?.let { a -> library.firstOrNull { it.id == a.questionId }?.format }
         return pool.minWithOrNull(
-            compareBy<LibraryItem> { countByArea[it.area] ?: 0 }
+            compareBy<LibraryItem> { if (lastFormat != null && it.format == lastFormat) 1 else 0 }
+                .thenBy { countByArea[it.area] ?: 0 }
                 .thenBy { state.shown[it.id] ?: Long.MIN_VALUE }
                 .thenBy { it.id },
         )
@@ -153,6 +168,71 @@ object ProfileLogic {
             .groupBy { it.area!! }
             .toList()
             .sortedBy { it.first.ordinal }
+
+    /** Words for where a spectrum answer sits. */
+    fun spectrumPhrase(left: String, right: String, usual: Int): String = when {
+        usual <= 20 -> left.lowercase()
+        usual < 42 -> "closer to ${left.lowercase()}"
+        usual <= 58 -> "in between"
+        usual < 80 -> "closer to ${right.lowercase()}"
+        else -> right.lowercase()
+    }
+
+    /** Saves a spectrum answer: a dot for usually, and an optional band for "it depends". */
+    fun answerSpectrum(state: JournalState, item: LibraryItem, usual: Int, low: Int, high: Int, today: Long): JournalState {
+        require(item.choices.size >= 2) { "spectrum ${item.id} needs two poles" }
+        val u = usual.coerceIn(0, 100)
+        val lo = low.coerceIn(0, u)
+        val hi = high.coerceIn(u, 100)
+        val phrase = spectrumPhrase(item.choices[0], item.choices[1], u)
+        val depends = if (hi - lo >= 30) ", depends on the day" else ""
+        val label = item.title ?: item.text.trimEnd('…', '.', ' ')
+        val value = when {
+            u < 42 -> item.choices[0]
+            u > 58 -> item.choices[1]
+            else -> "In between"
+        }
+        return saveScaled(state, item, ProfileAnswer(item.id, item.area!!, today, listOf(value), u, lo, hi), "$label: usually $phrase$depends", value, today)
+    }
+
+    /** Saves a grid answer. Choices are left, right, bottom, top. */
+    fun answerGrid(state: JournalState, item: LibraryItem, x: Int, y: Int, today: Long): JournalState {
+        require(item.choices.size >= 4) { "grid ${item.id} needs four labels" }
+        val gx = x.coerceIn(0, 100)
+        val gy = y.coerceIn(0, 100)
+        val across = spectrumPhrase(item.choices[0], item.choices[1], gx)
+        val up = spectrumPhrase(item.choices[2], item.choices[3], gy)
+        val label = item.title ?: item.text.trimEnd('…', '.', ' ')
+        val value = listOf(
+            if (gx < 50) item.choices[0] else item.choices[1],
+            if (gy < 50) item.choices[2] else item.choices[3],
+        ).joinToString(", ")
+        return saveScaled(state, item, ProfileAnswer(item.id, item.area!!, today, listOf(value), gx, null, null, gy), "$label: $across, and $up", value, today)
+    }
+
+    private fun saveScaled(state: JournalState, item: LibraryItem, answer: ProfileAnswer, text: String, value: String, today: Long): JournalState {
+        val previous = state.profile.answers.firstOrNull { it.questionId == item.id }
+        val fact = ProfileFact(
+            id = "qq:${item.id}",
+            text = text,
+            source = FactSource.QUICK_QUESTION,
+            day = today,
+            status = FactStatus.CONFIRMED,
+            area = answer.area,
+            value = value,
+            questionId = item.id,
+        )
+        val profile = state.profile.copy(
+            answers = state.profile.answers.filterNot { it.questionId == item.id } + answer,
+            answerHistory = state.profile.answerHistory + listOfNotNull(previous),
+            facts = state.profile.facts.filterNot { it.questionId == item.id } + fact,
+        )
+        return Journal.markShown(state.copy(profile = profile), item.id, today)
+    }
+
+    /** The most recent earlier answer to a question, for "last time you were further left". */
+    fun previousAnswer(state: JournalState, questionId: String): ProfileAnswer? =
+        (state.profile.answerHistory + state.profile.answers).filter { it.questionId == questionId }.maxByOrNull { it.day }
 
     fun skipQuickQuestion(state: JournalState, item: LibraryItem, today: Long): JournalState =
         Journal.markShown(Journal.markShown(state, item.id, today), SKIP_PREFIX + item.id, today)
@@ -173,8 +253,10 @@ object ProfileLogic {
                 questionId = item.id,
             )
         }
+        val previous = state.profile.answers.firstOrNull { it.questionId == item.id }
         val profile = state.profile.copy(
             answers = state.profile.answers.filterNot { it.questionId == item.id } + answer,
+            answerHistory = state.profile.answerHistory + listOfNotNull(previous),
             facts = kept + newFacts,
         )
         return Journal.markShown(state.copy(profile = profile), item.id, today)

@@ -38,26 +38,48 @@ import app.lifehelper.ui.SecondaryButton
 import app.lifehelper.ui.theme.Palette
 
 @Composable
-fun PracticesScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -> Unit) {
+fun PracticesScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -> Unit, onPanic: () -> Unit) {
     val practices = Repo.library.filter { it.type == ItemType.PRACTICE }
     val open = openId?.let { Repo.byId[it] }
     Column(
         Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        if (open != null) {
-            BackHandler { onOpen(null) }
-            PracticeDetail(open, onBack = { onOpen(null) })
-        } else {
-            PracticeList(practices, onOpen)
+        if (openId != null) BackHandler { onOpen(null) }
+        when {
+            openId == TOOL_THOUGHT -> ThoughtRecordScreen(onBack = { onOpen(null) })
+            openId == TOOL_CARDS -> ConversationCardsScreen(onBack = { onOpen(null) })
+            openId != null && openId.startsWith(TOOL_UNPACK) ->
+                UnpackScreen(openId.removePrefix(TOOL_UNPACK).removePrefix(":").ifEmpty { null }, onBack = { onOpen(null) })
+            open != null -> PracticeDetail(open, onBack = { onOpen(null) })
+            else -> PracticeList(practices, onOpen, onPanic)
         }
     }
 }
 
+const val TOOL_THOUGHT = "tool:thought"
+const val TOOL_UNPACK = "tool:unpack"
+const val TOOL_CARDS = "tool:cards"
+
 @Composable
-private fun PracticeList(practices: List<LibraryItem>, onOpen: (String?) -> Unit) {
+private fun ToolCard(title: String, text: String, onClick: () -> Unit) {
+    LhCard(Modifier.clickable(onClick = onClick)) {
+        CardTitle(title)
+        Hint(text)
+    }
+}
+
+@Composable
+private fun PracticeList(practices: List<LibraryItem>, onOpen: (String?) -> Unit, onPanic: () -> Unit) {
     val state by Repo.state.collectAsState()
     ScreenTitle("Practices", "Short skills to try, and short ideas to learn.")
+    CardTitle("Tools")
+    ToolCard("Thought record", "Catch a thought, spot the thinking trap, and find a fairer one. About 5 minutes.") { onOpen(TOOL_THOUGHT) }
+    ToolCard("Unpack a feeling", "What happened, the story, the body and the urge. Does it fit the facts?") { onOpen(TOOL_UNPACK) }
+    ToolCard("Conversation cards", "Card decks for talking together. Best unfolded and propped up between you.") { onOpen(TOOL_CARDS) }
+    ToolCard("Panic help", "A calm guide through a panic wave. Also on the home-screen widget.", onPanic)
+    PastUnpacks()
+    CardTitle("Skills")
     practices.forEach { p ->
         val logs = state.practiceLogs.filter { it.practiceId == p.id }
         val rated = logs.mapNotNull { it.helped }
