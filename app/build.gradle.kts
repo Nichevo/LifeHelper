@@ -20,9 +20,28 @@ android {
         versionName = "0.1.0"
     }
 
+    // One fixed key for every build, so a new APK installs over the old one and keeps its data.
+    // The key lives only in GitHub secrets; CI writes it to a temp file and passes its path in.
+    val keystorePath = System.getenv("LH_KEYSTORE_PATH")
+    val keystorePassword = System.getenv("LH_KEYSTORE_PASSWORD")
+    val sharedSigning = if (keystorePath != null && keystorePassword != null) {
+        signingConfigs.create("shared") {
+            storeFile = file(keystorePath)
+            storePassword = keystorePassword
+            keyAlias = "lifehelper"
+            keyPassword = keystorePassword
+        }
+    } else {
+        null
+    }
+
     buildTypes {
+        debug {
+            if (sharedSigning != null) signingConfig = sharedSigning
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = sharedSigning ?: signingConfigs.getByName("debug")
         }
     }
 
