@@ -46,6 +46,7 @@ object Repo {
 
     fun today(): Long = LocalDate.now().toEpochDay()
 
+    @Synchronized
     fun update(change: (JournalState) -> JournalState) {
         val next = change(_state.value)
         _state.value = next
@@ -61,6 +62,7 @@ object Repo {
     }
 
     /** Deletes every entry, log and profile detail, on the phone. */
+    @Synchronized
     fun eraseEverything() {
         _state.value = JournalState()
         loadError = null

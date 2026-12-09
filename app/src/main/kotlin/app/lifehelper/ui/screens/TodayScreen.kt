@@ -35,9 +35,11 @@ import app.lifehelper.core.PersonRole
 import app.lifehelper.core.ProfileLogic
 import app.lifehelper.core.Reflections
 import app.lifehelper.core.Safety
+import app.lifehelper.ai.Assistant
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.Hint
+import app.lifehelper.ui.TagsView
 import app.lifehelper.ui.LhCard
 import app.lifehelper.ui.PrimaryButton
 import app.lifehelper.ui.SafetyDialog
@@ -103,6 +105,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
         )
         Repo.update { Journal.addEntry(it, entry) }
         safety = Safety.check(listOfNotNull(entry.text, entry.choice).joinToString(" "))
+        Assistant.afterSave(entry.id, safety)
         answer = ""
         choice = null
         skips = 0
@@ -235,6 +238,9 @@ private fun ReflectionCard(entry: Entry, onOpenPractice: (String) -> Unit) {
         Hint(item?.text ?: "")
         CardTitle("Reflection")
         Text(entry.reflection ?: "", fontSize = 14.sp, color = Palette.Ink, lineHeight = 21.sp)
+        val working by Assistant.working.collectAsState()
+        if (working) Hint("Thinking it over on your phone…", Palette.TealDeep)
+        TagsView(entry)
         Text("Did this prompt land?", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectChip("This landed", entry.landed == true, {
