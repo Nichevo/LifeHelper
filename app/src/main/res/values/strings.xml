@@ -3,12 +3,12 @@
     <string name="widget_today_name">Today</string>
     <string name="widget_today_desc">Today\'s question and a one-tap feeling check-in.</string>
     <string name="widget_week_name">My week</string>
-    <string name="widget_week_desc">Stress over the last 7 days, averages and your intention.</string>
+    <string name="widget_week_desc">Stress over the last 7 days from check-ins and answers, averages and your intention.</string>
     <string name="widget_reset_name">2-minute reset</string>
     <string name="widget_reset_desc">One tap opens the slow breathing practice.</string>
     <string name="widget_today_label">Today</string>
     <string name="widget_prompt_ready">Today\'s question is ready. Tap to open.</string>
-    <string name="widget_checked_in">Checked in today. Tap to open.</string>
+    <string name="widget_checked_in">Today\'s question is answered. Tap to open.</string>
     <string name="widget_mood">Mood</string>
     <string name="widget_week_title">My week</string>
     <string name="widget_bars_desc">Stress for each of the last 7 days</string>

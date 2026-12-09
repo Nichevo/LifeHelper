@@ -81,6 +81,9 @@ class FeelingsTest {
         val w = WidgetSummary.build(s, emptyList(), 10)
         assertEquals(Quadrant.WOUND_UP, w.quadrantToday)
         assertNotNull(w.weekStress.last())
+        assertEquals(1, w.checkInsToday)
+        assertEquals(1, w.checkInsWeek)
+        assertEquals(1, w.daysThisWeek)
         assertEquals(s, Journal.decode(Journal.encode(s)))
     }
 

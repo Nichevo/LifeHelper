@@ -87,7 +87,12 @@ object Widgets {
     fun todayViews(context: Context, d: WidgetSummary = summary()): RemoteViews =
         RemoteViews(context.packageName, R.layout.widget_today).apply {
             setTextViewText(R.id.widget_date, LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())))
-            setTextViewText(R.id.widget_days, if (d.private) "" else days(d))
+            val top = when {
+                d.private -> ""
+                d.checkInsToday > 0 -> "${d.checkInsToday} check-in${if (d.checkInsToday == 1) "" else "s"} today"
+                else -> days(d)
+            }
+            setTextViewText(R.id.widget_days, top)
             val prompt = when {
                 d.checkedIn -> context.getString(R.string.widget_checked_in)
                 d.private || d.promptText == null -> context.getString(R.string.widget_prompt_ready)
@@ -121,7 +126,8 @@ object Widgets {
             val avgs = listOfNotNull(
                 d.avgMood?.let { "Mood %.1f".format(it) },
                 d.avgStress?.let { "Stress %.1f".format(it) },
-            ).joinToString("  ·  ").ifEmpty { "Check in to see your week" }
+                d.checkInsWeek.takeIf { it > 0 }?.let { "$it check-in${if (it == 1) "" else "s"}" },
+            ).joinToString("  ·  ").ifEmpty { "Tap a feeling on the Today widget to start" }
             setViewVisibility(R.id.widget_avgs, View.VISIBLE)
             setTextViewText(R.id.widget_avgs, avgs)
             setViewVisibility(R.id.widget_intention, if (d.intention != null) View.VISIBLE else View.GONE)
