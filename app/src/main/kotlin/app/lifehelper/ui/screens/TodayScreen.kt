@@ -206,7 +206,8 @@ private fun CheckInCard(
         Text("Who's on your mind?", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             people.forEach { p -> SelectChip(p.name ?: "", who == p, { onWho(if (who == p) null else p) }) }
-            roles.forEach { (role, label) ->
+            // A role with exactly one saved person shows only that person's name.
+            roles.filter { (role, _) -> people.count { it.role == role } != 1 }.forEach { (role, label) ->
                 val w = Who(role, null)
                 SelectChip(label, who == w, { onWho(if (who == w) null else w) })
             }

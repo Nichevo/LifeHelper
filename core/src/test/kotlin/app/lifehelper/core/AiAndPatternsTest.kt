@@ -212,6 +212,18 @@ class ConnectionWebTest {
         assertEquals(s, Journal.decode(Journal.encode(s)))
     }
 
+    @Test fun roleOnlyAnswersJoinTheOnlySavedPersonWithThatRole() {
+        var s = Journal.addEntry(JournalState(), e("1", 98, Tone.WARM, listOf("connection"), role = PersonRole.PARTNER))
+        s = Journal.addEntry(s, e("2", 99, Tone.WARM, listOf("connection"), role = PersonRole.FRIEND))
+        s = ProfileLogic.addPerson(s, Person("p", "Partner Name", PersonRole.PARTNER))
+        s = ProfileLogic.addPerson(s, Person("a", "Friend A", PersonRole.FRIEND))
+        s = ProfileLogic.addPerson(s, Person("b", "Friend B", PersonRole.FRIEND))
+        val web = ConnectionWeb.build(s, byId, 100)
+        assertNull(web.node("role:partner"))
+        assertEquals(1, web.node("person:partner name")?.weight)
+        assertNotNull(web.node("role:friend"))
+    }
+
     @Test fun emptyStateGivesJustMe() {
         val web = ConnectionWeb.build(JournalState(), byId, 10)
         assertEquals(listOf(ConnectionWeb.ME), web.nodes.map { it.id })
