@@ -1,0 +1,55 @@
+package app.lifehelper.core
+
+import kotlin.random.Random
+
+/**
+ * What the home-screen widgets show. Never includes anything the person wrote,
+ * except the weekly intention they chose, and that is hidden in private mode.
+ */
+data class WidgetSummary(
+    val private: Boolean,
+    val checkedIn: Boolean,
+    val daysThisWeek: Int,
+    /** Today's suggested prompt id and text from the library. Null once answered. */
+    val promptId: String?,
+    val promptText: String?,
+    val moodToday: Int?,
+    /** Average stress for each of the last 7 days, oldest first. Null where nothing was logged. */
+    val weekStress: List<Double?>,
+    val avgMood: Double?,
+    val avgStress: Double?,
+    val intention: String?,
+) {
+    companion object {
+        /** The same prompt all day, so the widget and the app agree. */
+        fun todaysPrompt(state: JournalState, library: List<LibraryItem>, today: Long): LibraryItem? {
+            val answered = Journal.entriesForDay(state, today).map { it.promptId }.toSet()
+            return Matcher(Random(today))
+                .rank(library, Journal.matchContext(state, library, today, stress = null, personRole = null))
+                .firstOrNull { it.item.id !in answered }?.item
+        }
+
+        fun build(state: JournalState, library: List<LibraryItem>, today: Long): WidgetSummary {
+            val private = state.settings.widgetPrivate
+            val checkedIn = Journal.entriesForDay(state, today).isNotEmpty()
+            val prompt = if (checkedIn) null else todaysPrompt(state, library, today)
+            val week = state.entries.filter { it.day in (today - 6)..today }
+            val weekStress = (today - 6..today).map { d ->
+                week.filter { it.day == d }.map { it.stress }.takeIf { it.isNotEmpty() }?.average()
+            }
+            val moods = week.map { it.mood } + state.moodLogs.filter { it.day in (today - 6)..today }.map { it.mood }
+            return WidgetSummary(
+                private = private,
+                checkedIn = checkedIn,
+                daysThisWeek = Journal.daysAnsweredThisWeek(state, today),
+                promptId = prompt?.id,
+                promptText = prompt?.text,
+                moodToday = Journal.moodToday(state, today),
+                weekStress = weekStress,
+                avgMood = moods.takeIf { it.isNotEmpty() }?.average(),
+                avgStress = week.takeIf { it.isNotEmpty() }?.map { it.stress }?.average(),
+                intention = Journal.currentIntention(state, today),
+            )
+        }
+    }
+}

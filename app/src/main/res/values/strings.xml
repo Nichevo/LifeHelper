@@ -1,3 +1,24 @@
 <resources>
     <string name="app_name">LifeHelper</string>
+    <string name="widget_today_name">Today</string>
+    <string name="widget_today_desc">Today\'s question and one-tap mood.</string>
+    <string name="widget_week_name">My week</string>
+    <string name="widget_week_desc">Stress over the last 7 days, averages and your intention.</string>
+    <string name="widget_reset_name">2-minute reset</string>
+    <string name="widget_reset_desc">One tap opens the slow breathing practice.</string>
+    <string name="widget_today_label">Today</string>
+    <string name="widget_prompt_ready">Today\'s question is ready. Tap to open.</string>
+    <string name="widget_checked_in">Checked in today. Tap to open.</string>
+    <string name="widget_mood">Mood</string>
+    <string name="widget_week_title">My week</string>
+    <string name="widget_bars_desc">Stress for each of the last 7 days</string>
+    <string name="widget_private_week">Private mode is on. Tap to open.</string>
+    <string name="widget_reset_label">2-min reset</string>
+    <string name="mood_1">1</string>
+    <string name="mood_2">2</string>
+    <string name="mood_3">3</string>
+    <string name="mood_4">4</string>
+    <string name="mood_5">5</string>
+    <string name="reminder_channel">Check-in reminders</string>
+    <string name="reminder_channel_desc">Gentle nudges to check in. They never show anything you wrote.</string>
 </resources>

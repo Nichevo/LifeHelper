@@ -1,0 +1,83 @@
+package app.lifehelper.core
+
+import java.time.DayOfWeek
+import java.time.LocalDateTime
+import java.time.LocalTime
+import kotlinx.serialization.Serializable
+
+@Serializable
+enum class ReminderKind(val title: String, val text: String) {
+    MORNING("How's today going?", "Tap a number to log your mood."),
+    MIDDAY("Quick stress check", "Shoulders, jaw, breathing: how are they?"),
+    EVENING("Today's question is ready", "One short answer is enough."),
+    WEEKLY("Time for your weekly review", "Look back at the week and pick one thing for next week."),
+}
+
+@Serializable
+data class Reminder(
+    val kind: ReminderKind,
+    val enabled: Boolean,
+    /** Minutes after midnight. */
+    val minute: Int,
+    /** For WEEKLY: ISO day of week, 1 = Monday ... 7 = Sunday. */
+    val dayOfWeek: Int = 7,
+)
+
+@Serializable
+data class ReminderSettings(
+    val reminders: List<Reminder> = listOf(
+        Reminder(ReminderKind.MORNING, true, 8 * 60 + 30),
+        Reminder(ReminderKind.MIDDAY, true, 13 * 60),
+        Reminder(ReminderKind.EVENING, true, 20 * 60),
+        Reminder(ReminderKind.WEEKLY, true, 19 * 60, dayOfWeek = 7),
+    ),
+    val skipIfCheckedIn: Boolean = true,
+    val quietStart: Int = 21 * 60 + 30,
+    val quietEnd: Int = 7 * 60 + 30,
+    /** ISO days with no reminders at all. */
+    val daysOff: Set<Int> = emptySet(),
+)
+
+/** Pure scheduling rules for reminders, so they can be tested off the phone. */
+object ReminderPlan {
+
+    fun inQuietHours(minute: Int, s: ReminderSettings): Boolean =
+        if (s.quietStart == s.quietEnd) false
+        else if (s.quietStart < s.quietEnd) minute >= s.quietStart && minute < s.quietEnd
+        else minute >= s.quietStart || minute < s.quietEnd
+
+    /** The next time this reminder should fire after [now], or null if it never can. */
+    fun next(r: Reminder, s: ReminderSettings, now: LocalDateTime): LocalDateTime? {
+        if (!r.enabled || inQuietHours(r.minute, s)) return null
+        val time = LocalTime.of(r.minute / 60, r.minute % 60)
+        for (i in 0..14) {
+            val day = now.toLocalDate().plusDays(i.toLong())
+            val at = LocalDateTime.of(day, time)
+            if (!at.isAfter(now)) continue
+            if (day.dayOfWeek.value in s.daysOff) continue
+            if (r.kind == ReminderKind.WEEKLY && day.dayOfWeek != DayOfWeek.of(r.dayOfWeek)) continue
+            return at
+        }
+        return null
+    }
+
+    /** Whether a reminder that is due now should actually be shown. */
+    fun shouldShow(kind: ReminderKind, state: JournalState, today: Long): Boolean {
+        val s = state.settings.reminders
+        if (!s.skipIfCheckedIn) return true
+        val answered = Journal.entriesForDay(state, today).isNotEmpty()
+        val moodLogged = state.moodLogs.any { it.day == today }
+        return when (kind) {
+            ReminderKind.MORNING -> !answered && !moodLogged
+            ReminderKind.EVENING -> !answered
+            ReminderKind.MIDDAY -> true
+            ReminderKind.WEEKLY -> state.weeklyNotes.none { it.weekEnd >= today && it.weekEnd - today < 7 }
+        }
+    }
+
+    fun update(state: JournalState, change: (ReminderSettings) -> ReminderSettings): JournalState =
+        state.copy(settings = state.settings.copy(reminders = change(state.settings.reminders)))
+
+    fun setReminder(state: JournalState, r: Reminder): JournalState =
+        update(state) { s -> s.copy(reminders = s.reminders.map { if (it.kind == r.kind) r else it }) }
+}

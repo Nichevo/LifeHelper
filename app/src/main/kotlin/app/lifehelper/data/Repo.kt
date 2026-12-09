@@ -44,6 +44,9 @@ object Repo {
         }
     }
 
+    /** Called after each change, on the caller's thread. Used to refresh widgets. */
+    @Volatile var onChange: (() -> Unit)? = null
+
     fun today(): Long = LocalDate.now().toEpochDay()
 
     @Synchronized
@@ -51,6 +54,7 @@ object Repo {
         val next = change(_state.value)
         _state.value = next
         if (loadError != null) return
+        onChange?.invoke()
         val text = Journal.encode(next)
         writer.execute {
             try {

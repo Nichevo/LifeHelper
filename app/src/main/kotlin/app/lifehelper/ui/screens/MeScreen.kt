@@ -107,6 +107,8 @@ private fun MeCards() {
         FactsCard()
         PeopleCard()
         AreasCard()
+        RemindersCard()
+        WidgetsCard()
         AiCard()
         DataCard()
     }
