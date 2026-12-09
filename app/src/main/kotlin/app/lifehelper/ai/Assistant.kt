@@ -63,7 +63,7 @@ object Assistant {
                     ModelText.parseTags(OnDeviceModel.generate(ModelText.tagPrompt(item.text, entry.choice, entry.text), maxTokens = 120, temperature = 0f))
                 } else null
                 val tags = ModelText.mergeTags(ruleTags, modelTags, item?.themes ?: emptyList())
-                val reflection = if (item != null) {
+                val reflection = if (item != null && entry.followUpOf == null) {
                     val facts = Repo.state.value.profile.facts.filter { it.status == FactStatus.CONFIRMED }.map { it.text }
                     ModelText.checkReflection(OnDeviceModel.generate(ModelText.reflectionPrompt(item, entry.choice, entry.text, facts), maxTokens = 160, temperature = 0.4f))
                 } else null
