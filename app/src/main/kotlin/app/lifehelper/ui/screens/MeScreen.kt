@@ -23,6 +23,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,10 +35,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.ai.Assistant
 import app.lifehelper.ai.OnDeviceModel
+import app.lifehelper.core.Backup
 import app.lifehelper.core.FactSource
 import app.lifehelper.core.FactStatus
 import app.lifehelper.core.FocusArea
@@ -58,7 +64,9 @@ import app.lifehelper.ui.SelectChip
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val roleLabels = listOf(
     PersonRole.PARTNER to "Partner",
@@ -303,18 +311,81 @@ private fun AiCard() {
 @Composable
 private fun DataCard() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var confirmErase by rememberSaveable { mutableStateOf(false) }
-    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+    var pass by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+
+    val readable = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val ok = runCatching {
             context.contentResolver.openOutputStream(uri)?.use { it.write(Repo.exportJson().toByteArray()) }
         }.isSuccess
-        Toast.makeText(context, if (ok) "Exported" else "Export failed", Toast.LENGTH_SHORT).show()
+        toast(if (ok) "Exported" else "Export failed")
     }
+    val backup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val chars = pass.toCharArray()
+        busy = true
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bytes = Backup.encrypt(Repo.exportJson(), chars)
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: error("no stream")
+                }.isSuccess
+            }
+            chars.fill(' ')
+            busy = false
+            message = if (ok) "Backup saved. Keep your passphrase safe: without it the backup can't be opened." else "Backup failed."
+        }
+    }
+    val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val chars = pass.toCharArray()
+        busy = true
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("no stream")
+                    Backup.decrypt(bytes, chars)
+                }
+            }
+            chars.fill(' ')
+            busy = false
+            message = result.fold(
+                onSuccess = { json ->
+                    runCatching { Repo.restore(json) }.fold({ "Restored." }, { "That file isn't a LifeHelper backup." })
+                },
+                onFailure = { if (it is Backup.WrongPassphrase) "Wrong passphrase, or the file is damaged." else "Couldn't read that file." },
+            )
+        }
+    }
+
     LhCard {
         CardTitle("My data")
-        Hint("Export saves a readable copy to a place you choose. It is not encrypted, so keep it somewhere private.")
-        SecondaryButton("Export a copy", { exporter.launch("lifehelper-${LocalDate.now()}.json") }, Modifier.fillMaxWidth())
+        Hint(
+            "An encrypted backup protects everything with a passphrase you choose. Save it anywhere, " +
+                "for example your Dropbox folder through the file picker. Use it to move to a new phone.",
+        )
+        OutlinedTextField(
+            pass, { pass = it }, Modifier.fillMaxWidth(),
+            label = { Text("Backup passphrase (at least ${Backup.MIN_PASSPHRASE} characters)") },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        )
+        val passOk = pass.length >= Backup.MIN_PASSPHRASE && !busy
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PrimaryButton("Save backup", { backup.launch("lifehelper-${LocalDate.now()}.lhb") }, Modifier.weight(1f), enabled = passOk)
+            SecondaryButton("Restore", { if (passOk) restore.launch(arrayOf("*/*")) else toast("Enter the backup's passphrase first") }, Modifier.weight(1f))
+        }
+        if (busy) Hint("Working…", Palette.TealDeep)
+        message?.let { Hint(it, Palette.TealDeep) }
+        Hint("Restoring replaces everything on this phone with the backup.")
+        SecondaryButton("Export a readable copy (not encrypted)", { readable.launch("lifehelper-${LocalDate.now()}.json") }, Modifier.fillMaxWidth())
         Repo.loadError?.let { Hint(it, Palette.Tense) }
         if (confirmErase) {
             Hint("This deletes every entry, practice log and profile detail on this phone. It can't be undone.", Palette.Tense)

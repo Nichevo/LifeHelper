@@ -177,3 +177,36 @@ class ConnectionWebTest {
         assertTrue(web.edges.isEmpty())
     }
 }
+
+class LibraryAndBackupTest {
+    private val library = Library.parse(java.io.File("../app/src/main/assets/library/library.json").readText())
+
+    @Test fun everyPromptApproachHasAReflectionLens() {
+        val missing = library.filter { it.type == ItemType.PROMPT }.map { it.approach }.toSet() - Reflections.approaches
+        assertEquals(emptySet(), missing)
+    }
+
+    @Test fun libraryCoversEveryAreaAndTrack() {
+        assertTrue(library.count { it.type == ItemType.PROMPT } >= 60)
+        assertTrue(library.count { it.type == ItemType.LEARN } >= 15)
+        ProfileArea.entries.forEach { a -> assertTrue(library.count { it.area == a } >= 4, "area $a") }
+        Track.entries.forEach { t -> assertTrue(library.any { it.type == ItemType.PROMPT && it.track == t }, "track $t") }
+    }
+
+    @Test fun learnCardFollowsFocusAndRests() {
+        var s = ProfileLogic.setFocus(JournalState(), setOf(FocusArea.CONFLICT))
+        val card = assertNotNull(Learn.pick(s, library, 100))
+        assertTrue("conflict" in card.themes)
+        s = Journal.markShown(s, card.id, 100)
+        assertTrue(Learn.seenToday(s, library, 100))
+        val next = assertNotNull(Learn.pick(s, library, 101))
+        assertTrue(next.id != card.id)
+    }
+
+    @Test fun backupRoundTripsAndRejectsWrongPassphrase() {
+        val data = Backup.encrypt("{\"entries\":[]}", "correct horse".toCharArray())
+        assertEquals("{\"entries\":[]}", Backup.decrypt(data, "correct horse".toCharArray()))
+        kotlin.test.assertFailsWith<Backup.WrongPassphrase> { Backup.decrypt(data, "wrong horse!".toCharArray()) }
+        kotlin.test.assertFailsWith<Backup.WrongPassphrase> { Backup.decrypt(byteArrayOf(1, 2, 3), "correct horse".toCharArray()) }
+    }
+}

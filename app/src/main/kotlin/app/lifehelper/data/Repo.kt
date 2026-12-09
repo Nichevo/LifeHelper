@@ -69,5 +69,13 @@ object Repo {
         writer.execute { store.delete() }
     }
 
+    /** Replaces everything with a restored backup. Throws if the text is not a valid backup. */
+    @Synchronized
+    fun restore(json: String) {
+        val restored = Journal.decode(json)
+        loadError = null
+        update { restored }
+    }
+
     fun exportJson(): String = Journal.encode(_state.value)
 }
