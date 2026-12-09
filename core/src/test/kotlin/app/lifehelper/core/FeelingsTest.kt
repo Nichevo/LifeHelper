@@ -204,3 +204,42 @@ class SpectrumQuestionsTest {
         }
     }
 }
+
+class PartnerQuestionsTest {
+    private val library = Library.parse(java.io.File("../app/src/main/assets/library/library.json").readText())
+
+    @Test fun suggestsAMixAndNeverRepeats() {
+        val first = PartnerQuestions.suggest(JournalState(), library, 4, seed = 1)
+        assertEquals(4, first.size)
+        assertTrue(first.all { PartnerQuestions.canShare(it) })
+        assertTrue(first.any { it.format == Format.THIS_OR_THAT })
+        assertTrue(first.any { it.format == Format.SPECTRUM })
+        val s = PartnerQuestions.add(JournalState(), first, 10)
+        val second = PartnerQuestions.suggest(s, library, 4, seed = 1)
+        assertTrue(second.none { it in first })
+    }
+
+    @Test fun messageListsOptionsAndHasNoAnswers() {
+        val tot = library.first { it.format == Format.THIS_OR_THAT }
+        val spec = library.first { it.format == Format.SPECTRUM }
+        val msg = PartnerQuestions.message(listOf(tot, spec), "Friend A")
+        assertTrue(msg.startsWith("Hi Friend A!"))
+        assertTrue(msg.contains("1. ${tot.text}") && msg.contains(tot.choices.joinToString(" or ")))
+        assertTrue(msg.contains("1 = ${spec.choices[0]}, 5 = ${spec.choices[1]}"))
+    }
+
+    @Test fun answersAreSavedAndCompared() {
+        val tot = library.first { it.format == Format.THIS_OR_THAT && it.area?.lifestyle == true }
+        var s = PartnerQuestions.add(JournalState(), listOf(tot), 10)
+        s = PartnerQuestions.markSent(s, listOf(tot.id), 10)
+        assertEquals(10, s.partnerQuestions.single().sentDay)
+        s = ProfileLogic.answerQuickQuestion(s, tot, listOf(tot.choices[0]), 11)
+        s = PartnerQuestions.answer(s, tot.id, listOf(tot.choices[1]), null, 12)
+        assertEquals("Different answers: worth a chat", PartnerQuestions.compare(s, s.partnerQuestions.single(), tot))
+        s = PartnerQuestions.answer(s, tot.id, listOf(tot.choices[0]), null, 12)
+        assertEquals("Same answer", PartnerQuestions.compare(s, s.partnerQuestions.single(), tot))
+        assertEquals(s, Journal.decode(Journal.encode(s)))
+        assertEquals(100, PartnerQuestions.fromFive(5))
+        assertEquals(0, PartnerQuestions.fromFive(1))
+    }
+}

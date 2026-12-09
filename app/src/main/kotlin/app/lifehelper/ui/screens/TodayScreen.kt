@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import app.lifehelper.core.Entry
 import app.lifehelper.core.Feelings
 import app.lifehelper.core.ItemType
+import app.lifehelper.core.PartnerQuestions
 import app.lifehelper.core.Journal
 import app.lifehelper.core.LibraryItem
 import app.lifehelper.core.Matcher
@@ -413,6 +415,14 @@ private fun LifestyleQuestionCard(item: LibraryItem, today: Long) {
             }
         }
         SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
+        if (PartnerQuestions.canShare(item)) {
+            val state by Repo.state.collectAsState()
+            val queued = state.partnerQuestions.any { it.questionId == item.id }
+            val who = partnerName(state) ?: "your partner"
+            TextButton(onClick = { if (!queued) Repo.update { PartnerQuestions.add(it, listOf(item), today) } }, enabled = !queued) {
+                Text(if (queued) "On the list to send to $who (Practices)" else "Ask $who too", color = Palette.TealDeep)
+            }
+        }
         Hint("Builds up the lifestyle part of your profile. You can see and change it under Me.")
     }
 }

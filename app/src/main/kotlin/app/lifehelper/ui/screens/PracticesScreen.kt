@@ -49,6 +49,7 @@ fun PracticesScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -
         when {
             openId == TOOL_THOUGHT -> ThoughtRecordScreen(onBack = { onOpen(null) })
             openId == TOOL_CARDS -> ConversationCardsScreen(onBack = { onOpen(null) })
+            openId == TOOL_PARTNER -> PartnerQuestionsScreen(onBack = { onOpen(null) })
             openId != null && openId.startsWith(TOOL_UNPACK) ->
                 UnpackScreen(openId.removePrefix(TOOL_UNPACK).removePrefix(":").ifEmpty { null }, onBack = { onOpen(null) })
             open != null -> PracticeDetail(open, onBack = { onOpen(null) })
@@ -60,6 +61,7 @@ fun PracticesScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -
 const val TOOL_THOUGHT = "tool:thought"
 const val TOOL_UNPACK = "tool:unpack"
 const val TOOL_CARDS = "tool:cards"
+const val TOOL_PARTNER = "tool:partner"
 
 @Composable
 private fun ToolCard(title: String, text: String, onClick: () -> Unit) {
@@ -77,6 +79,7 @@ private fun PracticeList(practices: List<LibraryItem>, onOpen: (String?) -> Unit
     ToolCard("Thought record", "Catch a thought, spot the thinking trap, and find a fairer one. About 5 minutes.") { onOpen(TOOL_THOUGHT) }
     ToolCard("Unpack a feeling", "What happened, the story, the body and the urge. Does it fit the facts?") { onOpen(TOOL_UNPACK) }
     ToolCard("Conversation cards", "Card decks for talking together. Best unfolded and propped up between you.") { onOpen(TOOL_CARDS) }
+    ToolCard("Questions for ${partnerName(state) ?: "your partner"}", "Send a few this-or-that questions by message, then add the answers to compare.") { onOpen(TOOL_PARTNER) }
     ToolCard("Panic help", "A calm guide through a panic wave. Also on the home-screen widget.", onPanic)
     PastUnpacks()
     CardTitle("Skills")

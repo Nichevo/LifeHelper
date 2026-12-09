@@ -67,6 +67,8 @@ data class JournalState(
     val unpacks: List<Unpack> = emptyList(),
     /** Conversation cards starred with "Save to my list", as deck:index. */
     val savedCards: List<String> = emptyList(),
+    /** Questions sent to a partner, with their answers once typed in. */
+    val partnerQuestions: List<PartnerQuestion> = emptyList(),
 )
 
 @Serializable
