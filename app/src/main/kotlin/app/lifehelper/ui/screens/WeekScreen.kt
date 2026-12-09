@@ -41,7 +41,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun WeekScreen(padding: PaddingValues) {
+fun WeekScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
     val state by Repo.state.collectAsState()
     val today = Repo.today()
     val week = state.entries.filter { it.day in (today - 6)..today }
@@ -74,6 +74,8 @@ fun WeekScreen(padding: PaddingValues) {
             val practices = state.practiceLogs.count { it.day in (today - 6)..today }
             if (practices > 0) Hint("Practices done: $practices", Palette.NightText)
         }
+
+        WeeklyReviewCard(onOpenPractice)
 
         CardTitle("Your entries")
         val history = Journal.history(state)
