@@ -64,10 +64,15 @@ object ConnectionWeb {
         else -> role.name.lowercase().replaceFirstChar { it.uppercase() }
     }
 
-    private fun personKey(e: Entry): Pair<String, String>? = when {
-        e.personName != null -> personId(e.personName) to e.personName
-        e.personRole != null && e.personRole != PersonRole.SELF -> "role:${e.personRole.name.lowercase()}" to roleLabel(e.personRole)
-        else -> null
+    /**
+     * Who an entry is about. An answer tagged only with a role ("Partner") belongs to the saved
+     * person with that role when there is exactly one, so it doesn't make a second bubble.
+     */
+    private fun personKey(e: Entry, people: List<Person>): Pair<String, String>? {
+        if (e.personName != null) return personId(e.personName) to e.personName
+        val role = e.personRole?.takeIf { it != PersonRole.SELF } ?: return null
+        val only = people.filter { it.role == role }.singleOrNull()
+        return if (only != null) personId(only.name) to only.name else "role:${role.name.lowercase()}" to roleLabel(role)
     }
 
     /** Most common tone, or MIXED when warm and tense both show up a fair amount. */
@@ -104,7 +109,7 @@ object ConnectionWeb {
 
         recent.forEach { e ->
             val tone = e.tags?.tone ?: Tagger.toneOf(e.tags?.emotions ?: emptyList(), e)
-            val who = personKey(e)
+            val who = personKey(e, state.profile.people)
             if (who != null) {
                 val (id, label) = who
                 val old = nodes[id]
