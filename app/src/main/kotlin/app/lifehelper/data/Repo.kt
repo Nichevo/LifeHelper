@@ -1,0 +1,71 @@
+package app.lifehelper.data
+
+import android.content.Context
+import android.util.Log
+import app.lifehelper.core.Journal
+import app.lifehelper.core.JournalState
+import app.lifehelper.core.Library
+import app.lifehelper.core.LibraryItem
+import java.time.LocalDate
+import java.util.concurrent.Executors
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * The single source of truth for the app's data. Changes apply in memory at once
+ * and are written to the encrypted file on a background thread, in order.
+ */
+object Repo {
+    private lateinit var store: SecureStore
+    private val writer = Executors.newSingleThreadExecutor()
+    private val _state = MutableStateFlow(JournalState())
+    val state: StateFlow<JournalState> = _state.asStateFlow()
+
+    lateinit var library: List<LibraryItem>
+        private set
+    lateinit var byId: Map<String, LibraryItem>
+        private set
+
+    /** Set if the saved file could not be read; the app then refuses to overwrite it. */
+    var loadError: String? = null
+        private set
+
+    fun init(context: Context) {
+        if (::store.isInitialized) return
+        store = SecureStore(context.applicationContext, "journal.bin")
+        library = Library.parse(context.assets.open("library/library.json").bufferedReader().use { it.readText() })
+        byId = library.associateBy { it.id }
+        try {
+            store.read()?.let { _state.value = Journal.decode(it) }
+        } catch (e: Exception) {
+            Log.e("LifeHelper", "Could not read saved data", e)
+            loadError = "Saved data could not be opened. Nothing will be overwritten."
+        }
+    }
+
+    fun today(): Long = LocalDate.now().toEpochDay()
+
+    fun update(change: (JournalState) -> JournalState) {
+        val next = change(_state.value)
+        _state.value = next
+        if (loadError != null) return
+        val text = Journal.encode(next)
+        writer.execute {
+            try {
+                store.write(text)
+            } catch (e: Exception) {
+                Log.e("LifeHelper", "Could not save", e)
+            }
+        }
+    }
+
+    /** Deletes every entry, log and profile detail, on the phone. */
+    fun eraseEverything() {
+        _state.value = JournalState()
+        loadError = null
+        writer.execute { store.delete() }
+    }
+
+    fun exportJson(): String = Journal.encode(_state.value)
+}

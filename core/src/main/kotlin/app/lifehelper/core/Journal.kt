@@ -1,0 +1,127 @@
+package app.lifehelper.core
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/** What the tagger (model or rules) pulled out of one entry. */
+@Serializable
+data class EntryTags(
+    val people: List<String> = emptyList(),
+    val emotions: List<String> = emptyList(),
+    val themes: List<String> = emptyList(),
+    val traps: List<String> = emptyList(),
+    val tone: Tone? = null,
+    val byModel: Boolean = false,
+    /** True once the person has looked at and accepted or edited the tags. */
+    val confirmed: Boolean = false,
+)
+
+/** One answered prompt, with the check-in it came with. */
+@Serializable
+data class Entry(
+    val id: String,
+    val day: Long,
+    val createdAt: Long,
+    val promptId: String,
+    val mood: Int,
+    val stress: Int,
+    val personRole: PersonRole? = null,
+    val personName: String? = null,
+    val choice: String? = null,
+    val text: String = "",
+    val reflection: String? = null,
+    val landed: Boolean? = null,
+    val tags: EntryTags? = null,
+)
+
+@Serializable
+data class PracticeLog(
+    val practiceId: String,
+    val day: Long,
+    val createdAt: Long,
+    /** 1 to 5, how much it helped; null if not rated. */
+    val helped: Int? = null,
+)
+
+/** Everything the app stores. Saved as one encrypted JSON document. */
+@Serializable
+data class JournalState(
+    val version: Int = 1,
+    val entries: List<Entry> = emptyList(),
+    val practiceLogs: List<PracticeLog> = emptyList(),
+    /** Library item id to the last day it was shown. */
+    val shown: Map<String, Long> = emptyMap(),
+    val profile: Profile = Profile(),
+)
+
+object Journal {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+
+    fun encode(state: JournalState): String = json.encodeToString(JournalState.serializer(), state)
+    fun decode(text: String): JournalState = json.decodeFromString(JournalState.serializer(), text)
+
+    fun addEntry(state: JournalState, entry: Entry): JournalState =
+        state.copy(entries = state.entries + entry, shown = state.shown + (entry.promptId to entry.day))
+
+    fun updateEntry(state: JournalState, id: String, change: (Entry) -> Entry): JournalState =
+        state.copy(entries = state.entries.map { if (it.id == id) change(it) else it })
+
+    fun deleteEntry(state: JournalState, id: String): JournalState =
+        state.copy(entries = state.entries.filterNot { it.id == id })
+
+    fun logPractice(state: JournalState, log: PracticeLog): JournalState =
+        state.copy(practiceLogs = state.practiceLogs + log)
+
+    fun markShown(state: JournalState, itemId: String, day: Long): JournalState =
+        state.copy(shown = state.shown + (itemId to day))
+
+    fun entriesForDay(state: JournalState, day: Long): List<Entry> = state.entries.filter { it.day == day }
+
+    /** Newest first. */
+    fun history(state: JournalState): List<Entry> = state.entries.sortedByDescending { it.createdAt }
+
+    /** Number of distinct days with at least one entry in the 7 days ending today. */
+    fun daysAnsweredThisWeek(state: JournalState, today: Long): Int =
+        state.entries.map { it.day }.filter { it in (today - 6)..today }.toSet().size
+
+    /** Approaches the person marked as landing more often than not, and ones that mostly missed. */
+    fun approachFeedback(state: JournalState, library: Map<String, LibraryItem>): Pair<Set<String>, Set<String>> {
+        val byApproach = state.entries.filter { it.landed != null }
+            .groupBy { library[it.promptId]?.approach }
+            .filterKeys { it != null }
+        val landed = byApproach.filter { (_, es) -> es.count { it.landed == true } > es.count { it.landed == false } }.keys
+        val missed = byApproach.filter { (_, es) ->
+            val no = es.count { it.landed == false }
+            no >= 2 && no > es.count { it.landed == true }
+        }.keys
+        return landed.filterNotNull().toSet() to missed.filterNotNull().toSet()
+    }
+
+    /** Themes from the prompts answered and the tags found in the last [days] days. */
+    fun recentThemes(state: JournalState, library: Map<String, LibraryItem>, today: Long, days: Int = 14): Set<String> =
+        state.entries.filter { it.day > today - days }
+            .flatMap { (library[it.promptId]?.themes ?: emptyList()) + (it.tags?.themes ?: emptyList()) }
+            .toSet()
+
+    /** Builds what the matcher needs from saved data plus today's check-in. */
+    fun matchContext(
+        state: JournalState,
+        library: List<LibraryItem>,
+        today: Long,
+        stress: Int?,
+        personRole: PersonRole?,
+    ): MatchContext {
+        val byId = library.associateBy { it.id }
+        val (landed, missed) = approachFeedback(state, byId)
+        return MatchContext(
+            focusThemes = state.profile.focusThemes(),
+            recentThemes = recentThemes(state, byId, today, days = 7),
+            landedApproaches = landed,
+            notForMeApproaches = missed,
+            lastShownDay = state.shown,
+            today = today,
+            stress = stress,
+            personRole = personRole,
+        )
+    }
+}

@@ -1,0 +1,108 @@
+package app.lifehelper.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.lifehelper.ui.theme.Palette
+
+@Composable
+fun LhCard(modifier: Modifier = Modifier, dark: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.fillMaxWidth()
+            .background(if (dark) Palette.Night else Palette.Card, RoundedCornerShape(18.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
+}
+
+@Composable
+fun ScreenTitle(text: String, sub: String? = null) {
+    Column {
+        sub?.let { Text(it, color = Palette.Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+        Text(text, color = Palette.Ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+@Composable
+fun CardTitle(text: String, color: androidx.compose.ui.graphics.Color = Palette.Ink) {
+    Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = color)
+}
+
+@Composable
+fun Hint(text: String, color: androidx.compose.ui.graphics.Color = Palette.Muted) {
+    Text(text, fontSize = 12.5.sp, color = color)
+}
+
+@Composable
+fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, pill: Boolean = true) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 44.dp),
+        shape = if (pill) RoundedCornerShape(50) else RoundedCornerShape(12.dp),
+        border = BorderStroke(1.5.dp, if (selected) Palette.Teal else Palette.Line),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (selected) Palette.TealSoft else Palette.Card,
+            contentColor = if (selected) Palette.TealDeep else Palette.Ink,
+        ),
+    ) { Text(label, fontWeight = FontWeight.Bold) }
+}
+
+@Composable
+fun PrimaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(containerColor = Palette.Teal),
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
+    ) { Text(label, fontWeight = FontWeight.ExtraBold) }
+}
+
+@Composable
+fun SecondaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, onDark: Boolean = false) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp),
+        border = BorderStroke(1.5.dp, if (onDark) Palette.NightMuted else Palette.Line),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (onDark) Palette.NightText else Palette.Ink),
+    ) { Text(label, fontWeight = FontWeight.Bold) }
+}
+
+/** A row of 1 to 5 buttons. */
+@Composable
+fun ScaleRow(label: String, value: Int?, onChange: (Int) -> Unit) {
+    Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        (1..5).forEach { n ->
+            val on = n == value
+            OutlinedButton(
+                onClick = { onChange(n) },
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.5.dp, if (on) Palette.Teal else Palette.Line),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = if (on) Palette.Teal else Palette.Card,
+                    contentColor = if (on) Palette.Card else Palette.Ink,
+                ),
+                contentPadding = PaddingValues(0.dp),
+            ) { Text("$n", fontWeight = FontWeight.ExtraBold) }
+        }
+    }
+}

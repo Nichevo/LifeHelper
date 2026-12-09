@@ -2,6 +2,7 @@ package app.lifehelper.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -36,7 +37,19 @@ fun isWide(): Boolean = LocalConfiguration.current.screenWidthDp >= 600
 @Composable
 fun AppShell() {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
+    var openPractice by rememberSaveable { mutableStateOf<String?>(null) }
     val wide = isWide()
+    val content: @Composable (PaddingValues) -> Unit = { padding ->
+        when (tab) {
+            Tab.TODAY -> TodayScreen(wide = wide, padding = padding, onOpenPractice = { id ->
+                openPractice = id
+                tab = Tab.PRACTICES
+            })
+            Tab.WEEK -> WeekScreen(padding)
+            Tab.PRACTICES -> PracticesScreen(padding, openId = openPractice, onOpen = { openPractice = it })
+            Tab.ME -> MeScreen(padding)
+        }
+    }
 
     if (wide) {
         Scaffold(containerColor = Palette.Ground) { padding ->
@@ -51,7 +64,7 @@ fun AppShell() {
                         )
                     }
                 }
-                Box(Modifier.weight(1f)) { TabContent(tab, wide = true, padding = padding) }
+                Box(Modifier.weight(1f)) { content(padding) }
             }
         }
     } else {
@@ -69,17 +82,7 @@ fun AppShell() {
                     }
                 }
             },
-        ) { padding -> TabContent(tab, wide = false, padding = padding) }
-    }
-}
-
-@Composable
-private fun TabContent(tab: Tab, wide: Boolean, padding: androidx.compose.foundation.layout.PaddingValues) {
-    when (tab) {
-        Tab.TODAY -> TodayScreen(wide = wide, padding = padding)
-        Tab.WEEK -> WeekScreen(padding)
-        Tab.PRACTICES -> PracticesScreen(padding)
-        Tab.ME -> MeScreen(padding)
+        ) { padding -> content(padding) }
     }
 }
 

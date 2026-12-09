@@ -1,75 +1,659 @@
 [
-  {"id":"bids-001","type":"prompt","track":"relationships","approach":"gottman","skill":"turning-toward",
-   "text":"When did someone reach for your attention today, and how did you respond?",
-   "example":"My partner started telling me about their day while I was on my phone.",
-   "themes":["connection","after-work"],"people":["partner","family","friend"],"depth":1,
-   "choices":["I turned toward them","I half listened","I missed it","Nobody did today"],
-   "practice":"arrival-pause","source":"Gottman, The Relationship Cure"},
-  {"id":"eft-001","type":"prompt","track":"relationships","approach":"eft","skill":"softer-feelings",
-   "text":"Think of your last tense moment with someone close. What were you protecting under the frustration?",
-   "example":"I was annoyed, but underneath I felt unimportant.",
-   "themes":["conflict","feeling-unheard"],"people":["partner","family"],"depth":2,
-   "choices":["Feeling unimportant","Feeling criticised","Feeling alone","Not sure"],
-   "source":"Johnson, Hold Me Tight"},
-  {"id":"dbl-empathy-001","type":"prompt","track":"neurodiversity","approach":"double-empathy","skill":"two-sided-meaning",
-   "text":"Pick one misunderstanding from this week. What did you mean, and what do you think they heard?",
-   "example":"I meant 'I need a minute'. They heard 'I don't care'.",
-   "themes":["communication","feeling-unheard"],"people":["partner","family","friend","work"],"depth":2,
-   "choices":["They took it more harshly","They took it too lightly","They missed my point","No misunderstandings"],
-   "source":"Milton, the double empathy problem"},
-  {"id":"nvc-001","type":"prompt","track":"relationships","approach":"nvc","skill":"needs",
-   "text":"What need of yours went unmet today?",
-   "themes":["needs","feeling-unheard"],"people":["partner","family","friend","work","self"],"depth":1,
-   "choices":["Rest","Being heard","Space","Help","Fun"],
-   "source":"Rosenberg, Nonviolent Communication"},
-  {"id":"stress-001","type":"prompt","track":"stress","approach":"stress-inoculation","skill":"plan-ahead",
-   "text":"What is tomorrow's hardest moment, and what is your plan for it?",
-   "themes":["work-stress"],"people":["work","self"],"depth":1,
-   "choices":["A meeting","A deadline","A conversation","Nothing big"],
-   "practice":"slow-breathing","source":"Meichenbaum, stress inoculation training"},
-  {"id":"stress-002","type":"prompt","track":"stress","approach":"mindfulness","skill":"body-signals",
-   "text":"Where did you feel today's stress in your body?",
-   "themes":["work-stress","body"],"people":["self"],"depth":1,
-   "choices":["Shoulders or neck","Chest","Stomach","Head","Didn't notice"],
-   "practice":"slow-breathing","source":"Kabat-Zinn, MBSR"},
-  {"id":"stress-003","type":"prompt","track":"stress","approach":"problem-solving","skill":"control",
-   "text":"Which part of what is stressing you is in your control, and which part is not?",
-   "themes":["work-stress"],"people":["work","self"],"depth":2,
-   "choices":["Mostly in my control","Some of it","Very little"],
-   "source":"Nezu, problem-solving therapy"},
-  {"id":"energy-001","type":"prompt","track":"neurodiversity","approach":"energy-accounting","skill":"energy",
-   "text":"What drained your energy today, and what gave some back?",
-   "themes":["energy","sensory","work-stress"],"people":["self"],"depth":1,
-   "choices":["People drained me","Noise or busyness drained me","Work drained me","I'm topped up"],
-   "source":"Energy accounting, autistic-led practice"},
-  {"id":"act-001","type":"prompt","track":"self","approach":"act","skill":"values",
-   "text":"What kind of partner, friend or family member do you want to be this week? Name one small action.",
-   "themes":["values","connection"],"people":["partner","family","friend"],"depth":1,
-   "choices":["Patient","Present","Honest","Playful"],
-   "source":"Hayes, Acceptance and Commitment Therapy"},
-  {"id":"cbt-001","type":"prompt","track":"self","approach":"cbt","skill":"thought-check",
-   "text":"What story did you tell yourself today about what someone else meant?",
-   "themes":["conflict","communication"],"people":["partner","family","friend","work"],"depth":2,
-   "choices":["They're annoyed with me","They don't care","I did something wrong","No story today"],
-   "source":"Beck, cognitive therapy"},
-  {"id":"compassion-001","type":"prompt","track":"self","approach":"compassion-focused","skill":"self-kindness",
-   "text":"What would you say to a friend who had the day you had?",
-   "themes":["self-criticism"],"people":["self"],"depth":1,
-   "choices":["Go easy on yourself","You did your best","Rest now","That was hard"],
-   "source":"Neff, self-compassion"},
-
-  {"id":"arrival-pause","type":"practice","track":"relationships","approach":"gottman",
-   "text":"The arrival pause: when you get home, notice the first bid, give it 60 seconds of full attention, then ask for any landing time you need."},
-  {"id":"slow-breathing","type":"practice","track":"stress","approach":"slow-breathing",
-   "text":"Two minutes of slow breathing: in for 4, out for 6, about six breaths a minute. Rate your stress before and after."},
-
-  {"id":"qq-recharge-1","type":"quick_question","track":"stress","approach":"behavioral-activation","area":"recharge",
-   "text":"After a long day, what helps you reset?",
-   "choices":["Quiet time alone","Moving my body","Talking it through","Being outdoors","Making or cooking","Something on a screen"]},
-  {"id":"qq-stress-1","type":"quick_question","track":"stress","approach":"mindfulness","area":"stress_signals",
-   "text":"What is usually your first sign that stress is building?",
-   "choices":["Tight body","Short temper","Can't focus","Want to be alone","Trouble sleeping"]},
-  {"id":"qq-sensory-1","type":"quick_question","track":"neurodiversity","approach":"sensory-awareness","area":"sensory",
-   "text":"Which of these wears you down fastest?",
-   "choices":["Noise","Bright light","Crowds","Being touched","Strong smells","None of these"]}
+ {
+  "id": "bids-001",
+  "type": "prompt",
+  "track": "relationships",
+  "approach": "gottman",
+  "skill": "turning-toward",
+  "text": "When did someone reach for your attention today, and how did you respond?",
+  "example": "My partner started telling me about their day while I was on my phone.",
+  "themes": [
+   "connection",
+   "after-work"
+  ],
+  "people": [
+   "partner",
+   "family",
+   "friend"
+  ],
+  "depth": 1,
+  "choices": [
+   "I turned toward them",
+   "I half listened",
+   "I missed it",
+   "Nobody did today"
+  ],
+  "practice": "arrival-pause",
+  "source": "Gottman, The Relationship Cure"
+ },
+ {
+  "id": "eft-001",
+  "type": "prompt",
+  "track": "relationships",
+  "approach": "eft",
+  "skill": "softer-feelings",
+  "text": "Think of your last tense moment with someone close. What were you protecting under the frustration?",
+  "example": "I was annoyed, but underneath I felt unimportant.",
+  "themes": [
+   "conflict",
+   "feeling-unheard"
+  ],
+  "people": [
+   "partner",
+   "family"
+  ],
+  "depth": 2,
+  "choices": [
+   "Feeling unimportant",
+   "Feeling criticised",
+   "Feeling alone",
+   "Not sure"
+  ],
+  "source": "Johnson, Hold Me Tight",
+  "practice": "soft-startup"
+ },
+ {
+  "id": "dbl-empathy-001",
+  "type": "prompt",
+  "track": "neurodiversity",
+  "approach": "double-empathy",
+  "skill": "two-sided-meaning",
+  "text": "Pick one misunderstanding from this week. What did you mean, and what do you think they heard?",
+  "example": "I meant 'I need a minute'. They heard 'I don't care'.",
+  "themes": [
+   "communication",
+   "feeling-unheard"
+  ],
+  "people": [
+   "partner",
+   "family",
+   "friend",
+   "work"
+  ],
+  "depth": 2,
+  "choices": [
+   "They took it more harshly",
+   "They took it too lightly",
+   "They missed my point",
+   "No misunderstandings"
+  ],
+  "source": "Milton, the double empathy problem",
+  "practice": "clear-meaning"
+ },
+ {
+  "id": "nvc-001",
+  "type": "prompt",
+  "track": "relationships",
+  "approach": "nvc",
+  "skill": "needs",
+  "text": "What need of yours went unmet today?",
+  "themes": [
+   "needs",
+   "feeling-unheard"
+  ],
+  "people": [
+   "partner",
+   "family",
+   "friend",
+   "work",
+   "self"
+  ],
+  "depth": 1,
+  "choices": [
+   "Rest",
+   "Being heard",
+   "Space",
+   "Help",
+   "Fun"
+  ],
+  "source": "Rosenberg, Nonviolent Communication",
+  "practice": "dear-man"
+ },
+ {
+  "id": "stress-001",
+  "type": "prompt",
+  "track": "stress",
+  "approach": "stress-inoculation",
+  "skill": "plan-ahead",
+  "text": "What is tomorrow's hardest moment, and what is your plan for it?",
+  "themes": [
+   "work-stress"
+  ],
+  "people": [
+   "work",
+   "self"
+  ],
+  "depth": 1,
+  "choices": [
+   "A meeting",
+   "A deadline",
+   "A conversation",
+   "Nothing big"
+  ],
+  "practice": "slow-breathing",
+  "source": "Meichenbaum, stress inoculation training"
+ },
+ {
+  "id": "stress-002",
+  "type": "prompt",
+  "track": "stress",
+  "approach": "mindfulness",
+  "skill": "body-signals",
+  "text": "Where did you feel today's stress in your body?",
+  "themes": [
+   "work-stress",
+   "body"
+  ],
+  "people": [
+   "self"
+  ],
+  "depth": 1,
+  "choices": [
+   "Shoulders or neck",
+   "Chest",
+   "Stomach",
+   "Head",
+   "Didn't notice"
+  ],
+  "practice": "slow-breathing",
+  "source": "Kabat-Zinn, MBSR"
+ },
+ {
+  "id": "stress-003",
+  "type": "prompt",
+  "track": "stress",
+  "approach": "problem-solving",
+  "skill": "control",
+  "text": "Which part of what is stressing you is in your control, and which part is not?",
+  "themes": [
+   "work-stress"
+  ],
+  "people": [
+   "work",
+   "self"
+  ],
+  "depth": 2,
+  "choices": [
+   "Mostly in my control",
+   "Some of it",
+   "Very little"
+  ],
+  "source": "Nezu, problem-solving therapy",
+  "practice": "control-circle"
+ },
+ {
+  "id": "energy-001",
+  "type": "prompt",
+  "track": "neurodiversity",
+  "approach": "energy-accounting",
+  "skill": "energy",
+  "text": "What drained your energy today, and what gave some back?",
+  "themes": [
+   "energy",
+   "sensory",
+   "work-stress"
+  ],
+  "people": [
+   "self"
+  ],
+  "depth": 1,
+  "choices": [
+   "People drained me",
+   "Noise or busyness drained me",
+   "Work drained me",
+   "I'm topped up"
+  ],
+  "source": "Energy accounting, autistic-led practice",
+  "practice": "sensory-break"
+ },
+ {
+  "id": "act-001",
+  "type": "prompt",
+  "track": "self",
+  "approach": "act",
+  "skill": "values",
+  "text": "What kind of partner, friend or family member do you want to be this week? Name one small action.",
+  "themes": [
+   "values",
+   "connection"
+  ],
+  "people": [
+   "partner",
+   "family",
+   "friend"
+  ],
+  "depth": 1,
+  "choices": [
+   "Patient",
+   "Present",
+   "Honest",
+   "Playful"
+  ],
+  "source": "Hayes, Acceptance and Commitment Therapy",
+  "practice": "values-action"
+ },
+ {
+  "id": "cbt-001",
+  "type": "prompt",
+  "track": "self",
+  "approach": "cbt",
+  "skill": "thought-check",
+  "text": "What story did you tell yourself today about what someone else meant?",
+  "themes": [
+   "conflict",
+   "communication"
+  ],
+  "people": [
+   "partner",
+   "family",
+   "friend",
+   "work"
+  ],
+  "depth": 2,
+  "choices": [
+   "They're annoyed with me",
+   "They don't care",
+   "I did something wrong",
+   "No story today"
+  ],
+  "source": "Beck, cognitive therapy",
+  "practice": "thought-check"
+ },
+ {
+  "id": "compassion-001",
+  "type": "prompt",
+  "track": "self",
+  "approach": "compassion-focused",
+  "skill": "self-kindness",
+  "text": "What would you say to a friend who had the day you had?",
+  "themes": [
+   "self-criticism"
+  ],
+  "people": [
+   "self"
+  ],
+  "depth": 1,
+  "choices": [
+   "Go easy on yourself",
+   "You did your best",
+   "Rest now",
+   "That was hard"
+  ],
+  "source": "Neff, self-compassion",
+  "practice": "self-compassion-break"
+ },
+ {
+  "id": "arrival-pause",
+  "type": "practice",
+  "track": "relationships",
+  "approach": "gottman",
+  "title": "The arrival pause",
+  "minutes": 2,
+  "text": "When you get home, notice the first bid for your attention: a comment, a question, a look.",
+  "steps": [
+   "When you get home, notice the first bid for your attention: a comment, a question, a look.",
+   "Give it 60 seconds of full attention. Phone down, eyes up, one question back.",
+   "If you need quiet time to land, ask for it clearly: \"Can I have 15 minutes to unwind, then I'm all yours?\""
+  ],
+  "source": "Gottman, The Relationship Cure"
+ },
+ {
+  "id": "slow-breathing",
+  "type": "practice",
+  "track": "stress",
+  "approach": "slow-breathing",
+  "title": "Two-minute slow breathing",
+  "minutes": 2,
+  "text": "Rate your stress from 1 to 5.",
+  "steps": [
+   "Rate your stress from 1 to 5.",
+   "Breathe in through your nose for a count of 4.",
+   "Breathe out slowly for a count of 6. Keep going for about 2 minutes (around 12 breaths).",
+   "Rate your stress again and notice any change."
+  ],
+  "source": "Slow-paced breathing research"
+ },
+ {
+  "id": "soft-startup",
+  "type": "practice",
+  "track": "relationships",
+  "approach": "gottman",
+  "title": "Soft start-up rewrite",
+  "minutes": 3,
+  "text": "Think of a complaint you want to raise.",
+  "steps": [
+   "Think of a complaint you want to raise.",
+   "Rewrite it as: \"I feel [feeling] about [specific situation]. I need [positive need].\"",
+   "Remove any word that blames, like \"always\" or \"never\".",
+   "Say it out loud once before you use it."
+  ],
+  "source": "Gottman, The Seven Principles"
+ },
+ {
+  "id": "clear-meaning",
+  "type": "practice",
+  "track": "neurodiversity",
+  "approach": "double-empathy",
+  "title": "Say what you mean, plainly",
+  "minutes": 3,
+  "text": "Pick something you need the other person to understand.",
+  "steps": [
+   "Pick something you need the other person to understand.",
+   "Write it in one plain sentence with no hints.",
+   "Add what you are NOT saying, for example: \"I need a break. It's not about you.\"",
+   "Ask them to say back what they heard."
+  ],
+  "source": "Milton, the double empathy problem"
+ },
+ {
+  "id": "dear-man",
+  "type": "practice",
+  "track": "relationships",
+  "approach": "dbt",
+  "title": "Plan a clear request (DEAR MAN)",
+  "minutes": 5,
+  "text": "Describe the situation in plain facts.",
+  "steps": [
+   "Describe the situation in plain facts.",
+   "Express how you feel about it, in one sentence.",
+   "Assert what you want, clearly and specifically.",
+   "Reinforce: say why it helps both of you.",
+   "Stay Mindful of your goal, Appear confident, and be ready to Negotiate."
+  ],
+  "source": "Linehan, DBT skills"
+ },
+ {
+  "id": "control-circle",
+  "type": "practice",
+  "track": "stress",
+  "approach": "problem-solving",
+  "title": "Circle of control",
+  "minutes": 4,
+  "text": "Write the stressor in the middle of a page or note.",
+  "steps": [
+   "Write the stressor in the middle of a page or note.",
+   "List what you control about it.",
+   "List what you can influence but not control.",
+   "List what you can't change. Pick one small step from the first list and do it today."
+  ],
+  "source": "Problem-solving therapy"
+ },
+ {
+  "id": "sensory-break",
+  "type": "practice",
+  "track": "neurodiversity",
+  "approach": "sensory-awareness",
+  "title": "Five-minute sensory break",
+  "minutes": 5,
+  "text": "Rate how loud, bright or busy things feel, 1 to 5.",
+  "steps": [
+   "Rate how loud, bright or busy things feel, 1 to 5.",
+   "Go somewhere quieter, or use headphones or dim the screen.",
+   "Do one calming, repetitive thing for 5 minutes: walk, stretch, hold something with texture.",
+   "Rate again. Note what helped for next time."
+  ],
+  "source": "Sensory and interoception awareness"
+ },
+ {
+  "id": "values-action",
+  "type": "practice",
+  "track": "self",
+  "approach": "act",
+  "title": "One small values action",
+  "minutes": 3,
+  "text": "Pick one value that matters this week, such as patience or honesty.",
+  "steps": [
+   "Pick one value that matters this week, such as patience or honesty.",
+   "Choose one action under 5 minutes that shows it.",
+   "Pick when you will do it.",
+   "Afterwards, notice how it felt, even if it was awkward."
+  ],
+  "source": "Hayes, ACT"
+ },
+ {
+  "id": "thought-check",
+  "type": "practice",
+  "track": "self",
+  "approach": "cbt",
+  "title": "Check the story",
+  "minutes": 4,
+  "text": "Write the situation in plain facts.",
+  "steps": [
+   "Write the situation in plain facts.",
+   "Write the story you told yourself about it.",
+   "List the evidence for and against that story.",
+   "Write a more balanced version you could believe."
+  ],
+  "source": "Beck, cognitive therapy"
+ },
+ {
+  "id": "self-compassion-break",
+  "type": "practice",
+  "track": "self",
+  "approach": "compassion-focused",
+  "title": "Self-compassion break",
+  "minutes": 3,
+  "text": "Say to yourself: \"This is a hard moment.\"",
+  "steps": [
+   "Say to yourself: \"This is a hard moment.\"",
+   "Remind yourself: \"Other people feel this too.\"",
+   "Put a hand on your chest or arm, if that feels okay, and say: \"May I be kind to myself right now.\""
+  ],
+  "source": "Neff, self-compassion"
+ },
+ {
+  "id": "qq-recharge-1",
+  "type": "quick_question",
+  "track": "stress",
+  "approach": "profile",
+  "area": "recharge",
+  "text": "After a long day, what helps you reset?",
+  "choices": [
+   "Quiet time alone",
+   "Moving my body",
+   "Talking it through",
+   "Being outdoors",
+   "Making or cooking",
+   "Something on a screen"
+  ]
+ },
+ {
+  "id": "qq-recharge-2",
+  "type": "quick_question",
+  "track": "stress",
+  "approach": "profile",
+  "area": "recharge",
+  "text": "How long do you usually need to unwind after work?",
+  "choices": [
+   "A few minutes",
+   "About 15 minutes",
+   "Half an hour or more",
+   "Depends on the day"
+  ]
+ },
+ {
+  "id": "qq-stress-1",
+  "type": "quick_question",
+  "track": "stress",
+  "approach": "profile",
+  "area": "stress_signals",
+  "text": "What is usually your first sign that stress is building?",
+  "choices": [
+   "Tight body",
+   "Short temper",
+   "Can't focus",
+   "Want to be alone",
+   "Trouble sleeping"
+  ]
+ },
+ {
+  "id": "qq-stress-2",
+  "type": "quick_question",
+  "track": "stress",
+  "approach": "profile",
+  "area": "stress_signals",
+  "text": "When stress is high, what do you tend to do?",
+  "choices": [
+   "Push on harder",
+   "Shut down",
+   "Get irritable",
+   "Avoid things",
+   "Reach out to someone"
+  ]
+ },
+ {
+  "id": "qq-sensory-1",
+  "type": "quick_question",
+  "track": "neurodiversity",
+  "approach": "profile",
+  "area": "sensory",
+  "text": "Which of these wears you down fastest?",
+  "choices": [
+   "Noise",
+   "Bright light",
+   "Crowds",
+   "Being touched",
+   "Strong smells",
+   "None of these"
+  ]
+ },
+ {
+  "id": "qq-sensory-2",
+  "type": "quick_question",
+  "track": "neurodiversity",
+  "approach": "profile",
+  "area": "sensory",
+  "text": "Which helps you feel settled?",
+  "choices": [
+   "Quiet",
+   "Dim light",
+   "Familiar routine",
+   "Movement",
+   "Deep pressure or weight",
+   "Music"
+  ]
+ },
+ {
+  "id": "qq-conflict-1",
+  "type": "quick_question",
+  "track": "relationships",
+  "approach": "profile",
+  "area": "conflict",
+  "text": "In a disagreement, what do you do first?",
+  "choices": [
+   "Go quiet",
+   "Explain my side",
+   "Try to fix it fast",
+   "Need time away",
+   "Get heated"
+  ]
+ },
+ {
+  "id": "qq-conflict-2",
+  "type": "quick_question",
+  "track": "relationships",
+  "approach": "profile",
+  "area": "conflict",
+  "text": "What helps you come back after an argument?",
+  "choices": [
+   "Time alone first",
+   "A hug",
+   "Talking it through",
+   "A clear apology",
+   "Moving on without talking"
+  ]
+ },
+ {
+  "id": "qq-care-1",
+  "type": "quick_question",
+  "track": "relationships",
+  "approach": "profile",
+  "area": "care",
+  "text": "What makes you feel most cared for?",
+  "choices": [
+   "Kind words",
+   "Time together",
+   "Help with tasks",
+   "Physical affection",
+   "Small gifts",
+   "Being left in peace when I need it"
+  ]
+ },
+ {
+  "id": "qq-care-2",
+  "type": "quick_question",
+  "track": "relationships",
+  "approach": "profile",
+  "area": "care",
+  "text": "How do you usually show care?",
+  "choices": [
+   "Doing things for people",
+   "Saying it",
+   "Spending time",
+   "Fixing problems",
+   "Remembering details"
+  ]
+ },
+ {
+  "id": "qq-values-1",
+  "type": "quick_question",
+  "track": "self",
+  "approach": "profile",
+  "area": "values",
+  "text": "Which of these matter most to you right now?",
+  "choices": [
+   "Honesty",
+   "Calm",
+   "Being dependable",
+   "Growth",
+   "Fun",
+   "Fairness"
+  ]
+ },
+ {
+  "id": "qq-values-2",
+  "type": "quick_question",
+  "track": "self",
+  "approach": "profile",
+  "area": "values",
+  "text": "What would you like more of in your days?",
+  "choices": [
+   "Rest",
+   "Connection",
+   "Achievement",
+   "Creativity",
+   "Time outdoors"
+  ]
+ },
+ {
+  "id": "qq-family-1",
+  "type": "quick_question",
+  "track": "self",
+  "approach": "profile",
+  "area": "family",
+  "text": "Growing up, how were strong feelings handled at home?",
+  "choices": [
+   "Talked about openly",
+   "Kept quiet",
+   "Shouted",
+   "Depended on the day",
+   "Prefer not to say"
+  ]
+ },
+ {
+  "id": "qq-family-2",
+  "type": "quick_question",
+  "track": "self",
+  "approach": "profile",
+  "area": "family",
+  "text": "What do you want to keep from how you grew up?",
+  "choices": [
+   "Loyalty",
+   "Humour",
+   "Hard work",
+   "Independence",
+   "Not much",
+   "Prefer not to say"
+  ]
+ }
 ]
