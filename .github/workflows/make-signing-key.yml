@@ -1,0 +1,35 @@
+name: Make signing key (run once)
+
+# Run this once from the Actions tab. It creates the app's signing key and
+# offers it as a download that expires after one day. Paste the two text
+# files into Settings > Secrets and variables > Actions as repository secrets
+# named LH_KEYSTORE_B64 and LH_KEYSTORE_PASSWORD, then delete the download.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  make-key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Create key
+        run: |
+          mkdir -p out
+          pw=$(openssl rand -base64 24 | tr -d '/+=' | head -c 28)
+          keytool -genkeypair -keystore key.jks -alias lifehelper -keyalg RSA -keysize 4096 \
+            -validity 36500 -storepass "$pw" -keypass "$pw" -dname "CN=LifeHelper" >/dev/null 2>&1
+          base64 -w0 key.jks > out/LH_KEYSTORE_B64.txt
+          printf '%s' "$pw" > out/LH_KEYSTORE_PASSWORD.txt
+          rm key.jks
+      - uses: actions/upload-artifact@v5
+        with:
+          name: lifehelper-signing-key
+          path: out/
+          retention-days: 1
