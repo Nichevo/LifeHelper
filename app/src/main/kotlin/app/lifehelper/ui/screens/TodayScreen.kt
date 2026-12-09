@@ -115,6 +115,12 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     val header: @Composable () -> Unit = {
         ScreenTitle("Today", LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM")))
         Repo.loadError?.let { Hint(it, Palette.Tense) }
+        Journal.currentIntention(state, today)?.let { intention ->
+            LhCard(dark = true) {
+                Hint("This week's intention", Palette.NightMuted)
+                CardTitle(intention, Palette.NightText)
+            }
+        }
     }
     val quick: @Composable () -> Unit = {
         if (quickQuestion != null) QuickQuestionCard(quickQuestion, today)

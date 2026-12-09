@@ -53,6 +53,7 @@ data class JournalState(
     val shown: Map<String, Long> = emptyMap(),
     val profile: Profile = Profile(),
     val settings: Settings = Settings(),
+    val weeklyNotes: List<WeeklyNote> = emptyList(),
 )
 
 @Serializable
@@ -72,6 +73,15 @@ object Journal {
 
     fun updateEntry(state: JournalState, id: String, change: (Entry) -> Entry): JournalState =
         state.copy(entries = state.entries.map { if (it.id == id) change(it) else it })
+
+    /** Saves or replaces the note for that week. */
+    fun saveWeeklyNote(state: JournalState, note: WeeklyNote): JournalState =
+        state.copy(weeklyNotes = state.weeklyNotes.filterNot { it.weekEnd == note.weekEnd } + note)
+
+    /** The intention from the most recent note in the last 14 days, if any. */
+    fun currentIntention(state: JournalState, today: Long): String? =
+        state.weeklyNotes.filter { it.weekEnd > today - 14 && !it.intention.isNullOrBlank() }
+            .maxByOrNull { it.weekEnd }?.intention
 
     fun deleteEntry(state: JournalState, id: String): JournalState =
         state.copy(entries = state.entries.filterNot { it.id == id })

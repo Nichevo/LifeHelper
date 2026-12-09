@@ -92,3 +92,50 @@ class AiAndPatternsTest {
         assertTrue(Journal.decode("{}").settings.useOnDeviceModel)
     }
 }
+
+class WeeklyReviewTest {
+    private val library = Library.parse(java.io.File("../app/src/main/assets/library/library.json").readText())
+    private val byId = library.associateBy { it.id }
+
+    private fun e(id: String, day: Long, stress: Int, themes: List<String>) =
+        Entry(id, day, day * 1000, "bids-001", mood = 3, stress = stress, tags = EntryTags(themes = themes))
+
+    @Test fun reviewCountsTheWeekAndComparesStress() {
+        var s = JournalState()
+        listOf(e("a", 90, 2, listOf("connection")), e("b", 95, 4, listOf("work-stress")), e("c", 96, 5, listOf("work-stress")), e("d", 97, 3, listOf("body")))
+            .forEach { s = Journal.addEntry(s, it) }
+        s = Journal.logPractice(s, PracticeLog("control-circle", 96, 1, helped = 5))
+        val r = WeeklyReview.build(s, byId, 97)
+        assertEquals(3, r.daysAnswered)
+        assertEquals(4.0, r.avgStress)
+        assertEquals(2.0, r.stressChange)
+        assertEquals("work-stress", r.topThemes.first())
+        assertEquals(byId["control-circle"]?.title, r.bestPractice)
+        assertEquals("control-circle", r.suggestions.first().practiceId)
+        assertTrue("higher than the week before" in r.summary)
+    }
+
+    @Test fun emptyWeekIsGentle() {
+        val r = WeeklyReview.build(JournalState(), byId, 50)
+        assertEquals(0, r.entries)
+        assertTrue(r.summary.startsWith("No entries"))
+    }
+
+    @Test fun modelSummaryCannotInventNumbers() {
+        var s = JournalState()
+        s = Journal.addEntry(s, e("b", 95, 4, listOf("work-stress")))
+        val r = WeeklyReview.build(s, byId, 97)
+        assertNotNull(WeeklyReview.checkSummary("You checked in on 1 day this week, and work stress was the main topic. Stress sat at 4.0 out of 5.", r))
+        assertNull(WeeklyReview.checkSummary("You checked in on 6 days this week and stress fell a lot, which is great progress overall.", r))
+        assertNull(WeeklyReview.checkSummary("How was your week? You checked in once and work stress was the main topic for you.", r))
+    }
+
+    @Test fun intentionComesFromRecentNote() {
+        var s = Journal.saveWeeklyNote(JournalState(), WeeklyNote(weekEnd = 90, createdAt = 1, intention = "Take the arrival pause"))
+        assertEquals("Take the arrival pause", Journal.currentIntention(s, 95))
+        assertNull(Journal.currentIntention(s, 120))
+        s = Journal.saveWeeklyNote(s, WeeklyNote(weekEnd = 90, createdAt = 2, intention = "Other"))
+        assertEquals(1, s.weeklyNotes.size)
+        assertEquals(s, Journal.decode(Journal.encode(s)))
+    }
+}

@@ -50,7 +50,10 @@ fun AppShell() {
                 openPractice = id
                 tab = Tab.PRACTICES
             })
-            Tab.WEEK -> WeekScreen(padding)
+            Tab.WEEK -> WeekScreen(padding, onOpenPractice = { id ->
+                openPractice = id
+                tab = Tab.PRACTICES
+            })
             Tab.PRACTICES -> PracticesScreen(padding, openId = openPractice, onOpen = { openPractice = it })
             Tab.ME -> MeScreen(padding)
         }
