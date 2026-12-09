@@ -139,3 +139,41 @@ class WeeklyReviewTest {
         assertEquals(s, Journal.decode(Journal.encode(s)))
     }
 }
+
+class ConnectionWebTest {
+    private val library = Library.parse(java.io.File("../app/src/main/assets/library/library.json").readText())
+    private val byId = library.associateBy { it.id }
+
+    private fun e(id: String, day: Long, tone: Tone, themes: List<String>, name: String? = null, role: PersonRole? = null) =
+        Entry(id, day, day * 1000, "bids-001", mood = 3, stress = 3, personName = name, personRole = role,
+            tags = EntryTags(themes = themes, tone = tone))
+
+    @Test fun webLinksPeopleTopicsAndFindsGrowth() {
+        var s = ProfileLogic.addPerson(JournalState(), Person("p", "Partner", PersonRole.PARTNER))
+        listOf(
+            e("1", 95, Tone.TENSE, listOf("conflict"), name = "Partner"),
+            e("2", 96, Tone.TENSE, listOf("conflict"), name = "Partner"),
+            e("3", 97, Tone.WARM, listOf("connection"), name = "Partner"),
+            e("4", 98, Tone.WARM, listOf("connection"), role = PersonRole.FRIEND),
+        ).forEach { s = Journal.addEntry(s, it) }
+        s = Journal.logPractice(s, PracticeLog("slow-breathing", 97, 1, helped = 5))
+
+        val web = ConnectionWeb.build(s, byId, 100)
+        assertNotNull(web.node("person:partner"))
+        assertNotNull(web.node("role:friend"))
+        assertNotNull(web.node("helper:slow-breathing"))
+        val conflict = web.edges.first { it.from == "person:partner" && it.to == "topic:conflict" }
+        assertEquals(Tone.TENSE, conflict.tone)
+        assertEquals(2, conflict.count)
+        assertEquals(Tone.MIXED, web.edges.first { it.from == ConnectionWeb.ME && it.to == "person:partner" }.tone)
+        val g = web.growth.single()
+        assertEquals("soft-startup", g.practiceId)
+        assertTrue("Partner" in g.text)
+    }
+
+    @Test fun emptyStateGivesJustMe() {
+        val web = ConnectionWeb.build(JournalState(), byId, 10)
+        assertEquals(listOf(ConnectionWeb.ME), web.nodes.map { it.id })
+        assertTrue(web.edges.isEmpty())
+    }
+}

@@ -55,7 +55,10 @@ fun AppShell() {
                 tab = Tab.PRACTICES
             })
             Tab.PRACTICES -> PracticesScreen(padding, openId = openPractice, onOpen = { openPractice = it })
-            Tab.ME -> MeScreen(padding)
+            Tab.ME -> MeScreen(padding, onOpenPractice = { id ->
+                openPractice = id
+                tab = Tab.PRACTICES
+            })
         }
     }
 
