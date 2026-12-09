@@ -30,6 +30,7 @@ import app.lifehelper.core.Journal
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.Hint
+import app.lifehelper.ui.TagsView
 import app.lifehelper.ui.LhCard
 import app.lifehelper.ui.ScreenTitle
 import app.lifehelper.ui.SecondaryButton
@@ -112,6 +113,7 @@ private fun EntryCard(e: Entry) {
         e.choice?.let { Text(it, color = Palette.TealDeep, fontSize = 14.sp) }
         if (e.text.isNotBlank()) Text(e.text, color = Palette.Ink, fontSize = 14.sp)
         e.reflection?.let { Hint(it) }
+        TagsView(e)
         when (e.landed) {
             true -> Hint("You said this landed.", Palette.TealDeep)
             false -> Hint("You said this wasn't for you.")

@@ -14,6 +14,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -22,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
+import app.lifehelper.ai.Assistant
+import app.lifehelper.core.Safety
 import app.lifehelper.ui.screens.MeScreen
 import app.lifehelper.ui.screens.PracticesScreen
 import app.lifehelper.ui.screens.TodayScreen
@@ -39,6 +42,8 @@ fun AppShell() {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var openPractice by rememberSaveable { mutableStateOf<String?>(null) }
     val wide = isWide()
+    val modelSafety by Assistant.safety.collectAsState()
+    if (modelSafety != Safety.Level.NONE) SafetyDialog(modelSafety) { Assistant.dismissSafety() }
     val content: @Composable (PaddingValues) -> Unit = { padding ->
         when (tab) {
             Tab.TODAY -> TodayScreen(wide = wide, padding = padding, onOpenPractice = { id ->

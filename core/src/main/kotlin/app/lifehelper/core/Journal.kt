@@ -52,6 +52,13 @@ data class JournalState(
     /** Library item id to the last day it was shown. */
     val shown: Map<String, Long> = emptyMap(),
     val profile: Profile = Profile(),
+    val settings: Settings = Settings(),
+)
+
+@Serializable
+data class Settings(
+    /** Use Gemini Nano on the phone for tags, reflections and a second safety check. */
+    val useOnDeviceModel: Boolean = true,
 )
 
 object Journal {

@@ -23,6 +23,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +35,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.lifehelper.ai.Assistant
+import app.lifehelper.ai.OnDeviceModel
 import app.lifehelper.core.FactSource
 import app.lifehelper.core.FactStatus
 import app.lifehelper.core.FocusArea
@@ -53,6 +56,7 @@ import app.lifehelper.ui.SelectChip
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.launch
 
 private val roleLabels = listOf(
     PersonRole.PARTNER to "Partner",
@@ -73,6 +77,7 @@ fun MeScreen(padding: PaddingValues) {
         FactsCard()
         PeopleCard()
         AreasCard()
+        AiCard()
         DataCard()
     }
 }
@@ -238,6 +243,37 @@ private fun AreasCard() {
                     colors = SwitchDefaults.colors(checkedTrackColor = Palette.Teal),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun AiCard() {
+    val state by Repo.state.collectAsState()
+    val modelState by OnDeviceModel.state.collectAsState()
+    val detail by OnDeviceModel.detail.collectAsState()
+    val on = state.settings.useOnDeviceModel
+    LaunchedEffect(Unit) { OnDeviceModel.refresh() }
+    LhCard {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            CardTitle("On-device AI")
+            Switch(
+                checked = on,
+                onCheckedChange = { checked -> Repo.update { it.copy(settings = it.settings.copy(useOnDeviceModel = checked)) } },
+                colors = SwitchDefaults.colors(checkedTrackColor = Palette.Teal),
+            )
+        }
+        Hint(
+            "Uses Gemini Nano, which runs inside your phone. Your entries are not sent anywhere. " +
+                "It writes more personal reflections, notices feelings and topics, and double-checks for safety. " +
+                "When it's off or unavailable, the app uses its built-in rules.",
+        )
+        Hint("Status: ${modelState.label}" + (detail?.let { " ($it)" } ?: ""), if (modelState == OnDeviceModel.State.READY) Palette.TealDeep else Palette.Muted)
+        if (on && modelState == OnDeviceModel.State.DOWNLOADABLE) {
+            PrimaryButton("Download the model (uses Wi-Fi)", { OnDeviceModel.download(Assistant.scope) })
+        }
+        if (modelState == OnDeviceModel.State.ERROR || modelState == OnDeviceModel.State.UNAVAILABLE) {
+            SecondaryButton("Check again", { Assistant.scope.launch { OnDeviceModel.refresh() } }, Modifier.fillMaxWidth())
         }
     }
 }
