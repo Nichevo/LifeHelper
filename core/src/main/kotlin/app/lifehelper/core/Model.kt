@@ -60,9 +60,16 @@ data class LibraryItem(
     val practice: String? = null,
     val area: ProfileArea? = null,
     val source: String? = null,
+    /** Practices: the steps, in order. */
+    val steps: List<String> = emptyList(),
+    /** Practices: roughly how long it takes. */
+    val minutes: Int? = null,
+    /** Learn cards and practices: a short title. */
+    val title: String? = null,
 )
 
 /** The quick daily check-in. Mood and stress are 1 to 5. */
+@Serializable
 data class CheckIn(
     val day: Long,
     val mood: Int,
@@ -76,4 +83,5 @@ data class CheckIn(
 }
 
 /** Tone of a tagged entry or an edge in the connection web. */
+@Serializable
 enum class Tone { WARM, TENSE, MIXED }
