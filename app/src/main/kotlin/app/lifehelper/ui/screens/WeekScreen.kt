@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.core.Entry
+import app.lifehelper.core.Variety
 import app.lifehelper.core.Journal
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
@@ -111,7 +112,10 @@ private fun EntryCard(e: Entry) {
                 e.personName ?: e.personRole?.name?.lowercase(),
             ).joinToString(" · "),
         )
-        prompt?.let { Text(it.text, color = Palette.Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+        prompt?.let {
+            val shown = if (e.followUpOf != null) "Follow-up: ${it.followUp ?: it.text}" else Variety.text(it, e.variant)
+            Text(shown, color = Palette.Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        }
         e.choice?.let { Text(it, color = Palette.TealDeep, fontSize = 14.sp) }
         if (e.text.isNotBlank()) Text(e.text, color = Palette.Ink, fontSize = 14.sp)
         e.reflection?.let { Hint(it) }

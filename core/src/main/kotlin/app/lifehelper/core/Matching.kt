@@ -13,6 +13,8 @@ data class MatchContext(
     val today: Long,
     val stress: Int? = null,
     val personRole: PersonRole? = null,
+    /** Deepest prompt level open per track. Empty means no limit. */
+    val maxDepth: Map<Track, Int> = emptyMap(),
 )
 
 data class Scored(val item: LibraryItem, val score: Double, val reasons: List<String>)
@@ -24,7 +26,7 @@ data class Scored(val item: LibraryItem, val score: Double, val reasons: List<St
 class Matcher(private val random: Random = Random.Default) {
 
     fun rank(items: List<LibraryItem>, ctx: MatchContext): List<Scored> =
-        items.filter { it.type == ItemType.PROMPT }
+        items.filter { it.type == ItemType.PROMPT && it.depth <= (ctx.maxDepth[it.track] ?: Int.MAX_VALUE) }
             .map { score(it, ctx) }
             .sortedByDescending { it.score }
 

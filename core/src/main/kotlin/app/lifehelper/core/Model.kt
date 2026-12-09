@@ -21,9 +21,9 @@ enum class ItemType {
     @SerialName("learn") LEARN,
 }
 
-/** Areas the daily quick questions build up in the profile. */
+/** Areas the daily quick questions build up in the profile. Lifestyle areas are the casual ones. */
 @Serializable
-enum class ProfileArea {
+enum class ProfileArea(val lifestyle: Boolean = false) {
     @SerialName("stress_signals") STRESS_SIGNALS,
     @SerialName("recharge") RECHARGE,
     @SerialName("sensory") SENSORY,
@@ -31,6 +31,31 @@ enum class ProfileArea {
     @SerialName("care") CARE,
     @SerialName("values") VALUES,
     @SerialName("family") FAMILY,
+    @SerialName("routines") ROUTINES(true),
+    @SerialName("sleep") SLEEP(true),
+    @SerialName("energy_times") ENERGY_TIMES(true),
+    @SerialName("social") SOCIAL(true),
+    @SerialName("interests") INTERESTS(true),
+    @SerialName("food") FOOD(true),
+    @SerialName("movement") MOVEMENT(true),
+    @SerialName("home") HOME(true),
+    @SerialName("screens") SCREENS(true),
+    @SerialName("weekends") WEEKENDS(true),
+    @SerialName("learning") LEARNING(true),
+    @SerialName("communication") COMMUNICATION(true),
+}
+
+/** How a prompt or question is answered. Null means free writing (prompts) or pick one (questions). */
+@Serializable
+enum class Format(val label: String?) {
+    @SerialName("write") WRITE(null),
+    @SerialName("finish") FINISH("Finish the sentence"),
+    @SerialName("list") LIST("Three quick ones"),
+    @SerialName("choice") CHOICE("Pick the closest"),
+    @SerialName("scale") SCALE("Somewhere from 1 to 5"),
+    @SerialName("this_or_that") THIS_OR_THAT("This or that"),
+    @SerialName("pick_any") PICK_ANY("Pick any"),
+    @SerialName("pick_one") PICK_ONE("Pick one"),
 }
 
 /** Who an entry or prompt is about. */
@@ -64,8 +89,13 @@ data class LibraryItem(
     val steps: List<String> = emptyList(),
     /** Practices: roughly how long it takes. */
     val minutes: Int? = null,
-    /** Learn cards and practices: a short title. */
+    /** Learn cards and practices: a short title. Lifestyle questions: the label for the answer. */
     val title: String? = null,
+    /** Other ways to ask the same prompt, used in turn so it doesn't feel repeated. */
+    val variants: List<String> = emptyList(),
+    /** Asked a few days after answering, to see how things went. */
+    val followUp: String? = null,
+    val format: Format? = null,
 )
 
 /** The quick daily check-in. Mood and stress are 1 to 5. */

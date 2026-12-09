@@ -51,6 +51,10 @@ import app.lifehelper.core.PersonRole
 import app.lifehelper.core.ProfileArea
 import app.lifehelper.core.ProfileFact
 import app.lifehelper.core.ProfileLogic
+import androidx.compose.foundation.clickable
+import app.lifehelper.core.ItemType
+import app.lifehelper.core.Variety
+import app.lifehelper.core.Track
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.ConnectionWebCard
@@ -106,6 +110,7 @@ private fun MeCards() {
         ProgressCard()
         FactsCard()
         PeopleCard()
+        LifestyleCard()
         AreasCard()
         RemindersCard()
         WidgetsCard()
@@ -140,7 +145,7 @@ private fun ProgressCard() {
     LhCard {
         CardTitle("My profile so far")
         Hint("Fills in as you answer the daily quick question.")
-        progress.entries.sortedBy { it.key.ordinal }.forEach { (area, counts) ->
+        progress.entries.filter { !it.key.lifestyle }.sortedBy { it.key.ordinal }.forEach { (area, counts) ->
             val (done, total) = counts
             val off = area in state.profile.areasOff
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -156,13 +161,20 @@ private fun ProgressCard() {
                 }
             }
         }
+        CardTitle("Deeper prompts")
+        Hint("Each area opens deeper prompts as you answer more there.")
+        Track.entries.forEach { t ->
+            val level = Variety.maxDepth(state, Repo.byId)[t] ?: 1
+            val next = Variety.toNextLevel(state, Repo.byId, t)
+            Hint("${trackLabel(t)}: level $level of 3" + (next?.let { " · $it more to the next" } ?: ""))
+        }
     }
 }
 
 @Composable
 private fun FactsCard() {
     val state by Repo.state.collectAsState()
-    val facts = state.profile.activeFacts().sortedWith(compareBy<ProfileFact> { it.status != FactStatus.NEW }.thenByDescending { it.day })
+    val facts = state.profile.activeFacts().filter { it.area?.lifestyle != true }.sortedWith(compareBy<ProfileFact> { it.status != FactStatus.NEW }.thenByDescending { it.day })
     var adding by rememberSaveable { mutableStateOf(false) }
     var newText by rememberSaveable { mutableStateOf("") }
     LhCard {
@@ -397,6 +409,36 @@ private fun DataCard() {
             }
         } else {
             SecondaryButton("Erase everything", { confirmErase = true }, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+private fun trackLabel(t: Track): String = when (t) {
+    Track.RELATIONSHIPS -> "Relationships"
+    Track.STRESS -> "Stress"
+    Track.SELF -> "Me"
+    Track.NEURODIVERSITY -> "How my brain works"
+}
+
+/** "Your lifestyle so far": what the casual questions have built up. Anything can be removed. */
+@Composable
+private fun LifestyleCard() {
+    val state by Repo.state.collectAsState()
+    val summary = ProfileLogic.lifestyleSummary(state)
+    val total = Repo.library.count { it.type == ItemType.QUICK_QUESTION && it.area?.lifestyle == true }
+    val answered = state.profile.answers.count { it.area.lifestyle }
+    LhCard {
+        CardTitle("My lifestyle so far")
+        Hint("From the daily 'just for fun' question: $answered of $total answered. Tap a line to remove it.")
+        if (summary.isEmpty()) Hint("Nothing yet. There's a this-or-that question on Today each day.")
+        summary.forEach { (area, facts) ->
+            Text(ProfileLogic.areaLabel(area), color = Palette.Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            facts.forEach { f ->
+                Text(
+                    f.text, color = Palette.Muted, fontSize = 13.sp,
+                    modifier = Modifier.fillMaxWidth().clickable { Repo.update { ProfileLogic.setFactStatus(it, f.id, FactStatus.REMOVED) } }.padding(vertical = 2.dp),
+                )
+            }
         }
     }
 }
