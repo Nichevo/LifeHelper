@@ -15,7 +15,24 @@ enum class FocusArea(val label: String, val themes: Set<String>) {
 }
 
 @Serializable
-data class Person(val id: String, val name: String, val role: PersonRole)
+data class Person(
+    val id: String,
+    val name: String,
+    val role: PersonRole,
+    /** A group of the person's own, such as a club. Null means the role is the group. */
+    val category: String? = null,
+)
+
+/** Something added to the web by hand: a need, or a topic, optionally tied to a person. */
+@Serializable
+enum class WebItemKind { NEED, TOPIC }
+
+@Serializable
+data class WebItem(val id: String, val kind: WebItemKind, val label: String, val personId: String? = null)
+
+/** A correction to a link in the web: its tone, or hiding it. */
+@Serializable
+data class LinkEdit(val from: String, val to: String, val tone: Tone? = null, val hidden: Boolean = false)
 
 @Serializable
 data class ProfileAnswer(
@@ -52,6 +69,10 @@ data class Profile(
     val answers: List<ProfileAnswer> = emptyList(),
     val facts: List<ProfileFact> = emptyList(),
     val areasOff: Set<ProfileArea> = emptySet(),
+    val webItems: List<WebItem> = emptyList(),
+    val linkEdits: List<LinkEdit> = emptyList(),
+    /** Groups made by the person, kept even while empty. */
+    val categories: List<String> = emptyList(),
 ) {
     fun focusThemes(): Set<String> = focus.flatMap { it.themes }.toSet()
     fun activeFacts(): List<ProfileFact> = facts.filter { it.status != FactStatus.REMOVED }
@@ -154,7 +175,47 @@ object ProfileLogic {
         state.copy(profile = state.profile.copy(people = state.profile.people.filterNot { it.id == person.id } + person))
 
     fun removePerson(state: JournalState, personId: String): JournalState =
-        state.copy(profile = state.profile.copy(people = state.profile.people.filterNot { it.id == personId }))
+        state.copy(
+            profile = state.profile.copy(
+                people = state.profile.people.filterNot { it.id == personId },
+                webItems = state.profile.webItems.filterNot { it.personId == personId },
+            ),
+        )
+
+    val defaultCategories = listOf("Partner", "Family", "Work", "Friends")
+
+    fun roleCategory(role: PersonRole): String = when (role) {
+        PersonRole.PARTNER -> "Partner"
+        PersonRole.FAMILY -> "Family"
+        PersonRole.WORK -> "Work"
+        PersonRole.FRIEND -> "Friends"
+        else -> "Other"
+    }
+
+    fun categoryOf(p: Person): String = p.category?.takeIf { it.isNotBlank() } ?: roleCategory(p.role)
+
+    /** The default groups, then the person's own, then any used only on people. */
+    fun categories(state: JournalState): List<String> =
+        (defaultCategories + state.profile.categories + state.profile.people.map { categoryOf(it) }).distinct()
+
+    fun addCategory(state: JournalState, name: String): JournalState {
+        val n = name.trim().take(30)
+        if (n.isEmpty() || categories(state).any { it.equals(n, ignoreCase = true) }) return state
+        return state.copy(profile = state.profile.copy(categories = state.profile.categories + n))
+    }
+
+    fun addWebItem(state: JournalState, item: WebItem): JournalState =
+        state.copy(profile = state.profile.copy(webItems = state.profile.webItems.filterNot { it.id == item.id } + item))
+
+    fun removeWebItem(state: JournalState, id: String): JournalState =
+        state.copy(profile = state.profile.copy(webItems = state.profile.webItems.filterNot { it.id == id }))
+
+    /** Sets the tone of a link, hides it, or (tone null and not hidden) goes back to what the entries say. */
+    fun editLink(state: JournalState, from: String, to: String, tone: Tone?, hidden: Boolean): JournalState {
+        val rest = state.profile.linkEdits.filterNot { it.from == from && it.to == to }
+        val edits = if (tone == null && !hidden) rest else rest + LinkEdit(from, to, tone, hidden)
+        return state.copy(profile = state.profile.copy(linkEdits = edits))
+    }
 
     fun setFocus(state: JournalState, focus: Set<FocusArea>): JournalState =
         state.copy(profile = state.profile.copy(focus = focus))

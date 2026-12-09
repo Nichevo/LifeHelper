@@ -242,7 +242,7 @@ private fun PeopleCard() {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {
                     Text(p.name, color = Palette.Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Hint(roleLabels.firstOrNull { it.first == p.role }?.second ?: "")
+                    Hint(ProfileLogic.categoryOf(p))
                 }
                 SecondaryButton("Remove", { Repo.update { ProfileLogic.removePerson(it, p.id) } })
             }
