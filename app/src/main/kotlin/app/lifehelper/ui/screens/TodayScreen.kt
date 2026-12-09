@@ -31,6 +31,8 @@ import app.lifehelper.core.Entry
 import app.lifehelper.core.Journal
 import app.lifehelper.core.LibraryItem
 import app.lifehelper.core.Matcher
+import app.lifehelper.ui.Navigation
+import kotlin.random.Random
 import app.lifehelper.core.PersonRole
 import app.lifehelper.core.ProfileLogic
 import app.lifehelper.core.Reflections
@@ -72,7 +74,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     val latest = todays.lastOrNull()
 
     var answeringAnother by rememberSaveable { mutableStateOf(false) }
-    var mood by rememberSaveable { mutableIntStateOf(latest?.mood ?: 3) }
+    var mood by rememberSaveable { mutableIntStateOf(Journal.moodToday(state, today) ?: 3) }
     var stress by rememberSaveable { mutableIntStateOf(latest?.stress ?: 3) }
     var whoRole by rememberSaveable { mutableStateOf<PersonRole?>(null) }
     var whoName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -82,9 +84,12 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     var safety by remember { mutableStateOf(Safety.Level.NONE) }
 
     val composing = latest == null || answeringAnother
-    val ranked = remember(state.shown, state.entries.size, stress, whoRole, state.profile.focus) {
-        Matcher().rank(Repo.library, Journal.matchContext(state, Repo.library, today, stress, whoRole))
+    val preferred by Navigation.preferredPrompt.collectAsState()
+    val ranked = remember(state.shown, state.entries.size, stress, whoRole, state.profile.focus, preferred) {
+        // Seeded by the day so the app and the Today widget suggest the same prompt.
+        Matcher(Random(today)).rank(Repo.library, Journal.matchContext(state, Repo.library, today, stress, whoRole))
             .filter { s -> todays.none { it.promptId == s.item.id } }
+            .sortedByDescending { it.item.id == preferred }
     }
     val current = ranked.getOrNull(skips % ranked.size.coerceAtLeast(1))
     val quickQuestion = ProfileLogic.nextQuickQuestion(state, Repo.library, today)
@@ -111,6 +116,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
         choice = null
         skips = 0
         answeringAnother = false
+        Navigation.preferredPrompt.value = null
     }
 
     val header: @Composable () -> Unit = {

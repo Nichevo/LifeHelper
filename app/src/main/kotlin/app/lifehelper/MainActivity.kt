@@ -51,7 +51,11 @@ class MainActivity : FragmentActivity() {
 
     private fun handle(intent: Intent?) {
         when (intent?.action) {
-            Widgets.ACTION_CHECK_IN -> Navigation.request.value = Navigation.CheckIn
+            Widgets.ACTION_CHECK_IN -> {
+                intent.getStringExtra(Widgets.EXTRA_PROMPT)?.let { Navigation.preferredPrompt.value = it }
+                Navigation.request.value = Navigation.CheckIn
+            }
+            Widgets.ACTION_WEEK -> Navigation.request.value = Navigation.Week
             Widgets.ACTION_RESET -> Navigation.request.value = Navigation.Practice("slow-breathing")
         }
     }

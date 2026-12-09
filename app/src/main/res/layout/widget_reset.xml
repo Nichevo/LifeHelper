@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:text="@string/widget_reset_label"
-        android:textColor="@color/lh_night_text"
+        android:textColor="@color/lh_char_text"
         android:textSize="14sp"
         android:textStyle="bold" />
 </LinearLayout>

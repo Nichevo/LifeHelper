@@ -47,6 +47,7 @@ fun AppShell() {
     LaunchedEffect(nav) {
         when (val n = nav) {
             Navigation.CheckIn -> tab = Tab.TODAY
+            Navigation.Week -> tab = Tab.WEEK
             is Navigation.Practice -> { openPractice = n.id; tab = Tab.PRACTICES }
             null -> {}
         }

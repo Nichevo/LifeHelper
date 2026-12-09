@@ -54,12 +54,22 @@ data class JournalState(
     val profile: Profile = Profile(),
     val settings: Settings = Settings(),
     val weeklyNotes: List<WeeklyNote> = emptyList(),
+    /** One-tap mood logs from widgets and notifications. */
+    val moodLogs: List<MoodLog> = emptyList(),
 )
+
+@Serializable
+data class MoodLog(val day: Long, val createdAt: Long, val mood: Int, val source: String = "widget") {
+    init { require(mood in 1..5) }
+}
 
 @Serializable
 data class Settings(
     /** Use Gemini Nano on the phone for tags, reflections and a second safety check. */
     val useOnDeviceModel: Boolean = true,
+    /** Widgets hide prompts and numbers. */
+    val widgetPrivate: Boolean = false,
+    val reminders: ReminderSettings = ReminderSettings(),
 )
 
 object Journal {
@@ -73,6 +83,20 @@ object Journal {
 
     fun updateEntry(state: JournalState, id: String, change: (Entry) -> Entry): JournalState =
         state.copy(entries = state.entries.map { if (it.id == id) change(it) else it })
+
+    fun logMood(state: JournalState, log: MoodLog): JournalState =
+        state.copy(moodLogs = state.moodLogs + log)
+
+    /** Latest mood for a day from entries or one-tap logs. */
+    fun moodToday(state: JournalState, today: Long): Int? {
+        val e = state.entries.filter { it.day == today }.maxByOrNull { it.createdAt }
+        val m = state.moodLogs.filter { it.day == today }.maxByOrNull { it.createdAt }
+        return when {
+            e == null -> m?.mood
+            m == null -> e.mood
+            else -> if (m.createdAt > e.createdAt) m.mood else e.mood
+        }
+    }
 
     /** Saves or replaces the note for that week. */
     fun saveWeeklyNote(state: JournalState, note: WeeklyNote): JournalState =
