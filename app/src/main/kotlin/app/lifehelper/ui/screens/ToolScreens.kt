@@ -410,3 +410,103 @@ private fun CardView(deck: CardDeck, savedKeys: List<String>) {
         PrimaryButton("Next card", { pos = (pos + 1) % deck.cards.size }, Modifier.weight(1f))
     }
 }
+
+// ---------------- Questions for your partner ----------------
+
+/** The saved partner's name, if there is one. */
+fun partnerName(state: app.lifehelper.core.JournalState): String? =
+    state.profile.people.firstOrNull { it.role == app.lifehelper.core.PersonRole.PARTNER }?.name
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PartnerQuestionsScreen(onBack: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val state by Repo.state.collectAsState()
+    val today = Repo.today()
+    val name = partnerName(state)
+    val who = name ?: "your partner"
+    val queued = state.partnerQuestions.filter { it.sentDay == null }.mapNotNull { q -> Repo.byId[q.questionId]?.let { q to it } }
+    val sent = state.partnerQuestions.filter { it.sentDay != null }.sortedByDescending { it.sentDay }
+        .mapNotNull { q -> Repo.byId[q.questionId]?.let { q to it } }
+
+    fun shareText(): String = app.lifehelper.core.PartnerQuestions.message(queued.map { it.second }, name)
+    fun markSent() = Repo.update { app.lifehelper.core.PartnerQuestions.markSent(it, queued.map { q -> q.first.questionId }, today) }
+
+    SecondaryButton("Back to practices", onBack)
+    ScreenTitle("Questions for ${name ?: "your partner"}", "Send a few this-or-that questions, then add the answers here to compare.")
+    LhCard {
+        CardTitle("Ready to send")
+        if (queued.isEmpty()) Hint("Nothing picked yet. Pick a few, or tap \"Ask ${who} too\" on a Today question.")
+        queued.forEach { (q, item) ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(item.text, fontSize = 14.sp, color = Palette.Ink, modifier = Modifier.weight(1f))
+                TextButton(onClick = { Repo.update { app.lifehelper.core.PartnerQuestions.remove(it, q.questionId) } }) { Text("Remove", color = Palette.Muted) }
+            }
+        }
+        SecondaryButton("Pick 4 for me", {
+            Repo.update {
+                app.lifehelper.core.PartnerQuestions.add(it, app.lifehelper.core.PartnerQuestions.suggest(it, Repo.library, 4, System.currentTimeMillis()), today)
+            }
+        }, Modifier.fillMaxWidth())
+        if (queued.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton("Share", {
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(android.content.Intent.EXTRA_TEXT, shareText())
+                    context.startActivity(android.content.Intent.createChooser(send, "Send questions"))
+                    markSent()
+                }, Modifier.weight(1f))
+                SecondaryButton("Copy", {
+                    val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Questions", shareText()))
+                    android.widget.Toast.makeText(context, "Copied. Paste it into your chat.", android.widget.Toast.LENGTH_SHORT).show()
+                    markSent()
+                }, Modifier.weight(1f))
+            }
+            Hint("Only the questions are shared, never your answers.")
+        }
+    }
+    if (sent.isNotEmpty()) {
+        CardTitle("Their answers")
+        Hint("When ${who} replies, tap what they picked.")
+        sent.forEach { (q, item) -> PartnerAnswerCard(state, q, item, who) }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PartnerAnswerCard(state: app.lifehelper.core.JournalState, q: app.lifehelper.core.PartnerQuestion, item: app.lifehelper.core.LibraryItem, who: String) {
+    val today = Repo.today()
+    val mine = state.profile.answers.firstOrNull { it.questionId == item.id }
+    LhCard {
+        Text(item.text, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Palette.Ink)
+        val spectrum = item.format == app.lifehelper.core.Format.SPECTRUM
+        if (spectrum) {
+            Hint("1 = ${item.choices[0]}, 5 = ${item.choices[1]}")
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (1..5).forEach { n ->
+                    val v = app.lifehelper.core.PartnerQuestions.fromFive(n)
+                    SelectChip("$n", q.usual == v, {
+                        Repo.update { app.lifehelper.core.PartnerQuestions.answer(it, q.questionId, emptyList(), v, today) }
+                    }, Modifier.weight(1f), pill = false)
+                }
+            }
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                (item.choices + if (item.format == app.lifehelper.core.Format.THIS_OR_THAT) listOf("Depends", "Both") else emptyList()).forEach { c ->
+                    SelectChip(c, c in q.choices, {
+                        Repo.update { app.lifehelper.core.PartnerQuestions.answer(it, q.questionId, listOf(c), null, today) }
+                    }, pill = false)
+                }
+            }
+        }
+        val myText = when {
+            mine == null -> "You haven't answered this one yet. It may come up on Today."
+            spectrum && mine.usual != null -> "You: ${app.lifehelper.core.ProfileLogic.spectrumPhrase(item.choices[0], item.choices[1], mine.usual!!)}"
+            else -> "You: ${mine.choices.joinToString(", ")}"
+        }
+        Hint(myText)
+        app.lifehelper.core.PartnerQuestions.compare(state, q, item)?.let { Hint(it, Palette.TealDeep) }
+        if (q.answeredDay == null) Hint("Waiting for $who")
+    }
+}
