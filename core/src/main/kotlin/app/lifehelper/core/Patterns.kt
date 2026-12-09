@@ -121,5 +121,12 @@ object Patterns {
         "cbt" to "CBT",
         "compassion-focused" to "compassion-focused therapy",
         "dbt" to "DBT skills",
+        "attachment" to "attachment theory",
+        "assertiveness" to "assertiveness skills",
+        "behavioural-activation" to "behavioural activation",
+        "positive-psychology" to "positive psychology",
+        "narrative" to "narrative therapy",
+        "solution-focused" to "solution-focused therapy",
+        "sensory-awareness" to "sensory awareness",
     )
 }

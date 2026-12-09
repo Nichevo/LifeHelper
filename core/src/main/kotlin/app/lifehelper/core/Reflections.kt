@@ -53,12 +53,47 @@ object Reflections {
             "Talking to yourself the way you would to a friend calms the body and the mind.",
             "Can you say that to yourself now, once?",
         ),
+        "attachment" to Lens(
+            "Knowing what helps you feel safe with someone makes it easier to ask for it.",
+            "What is one way you could ask for that, in a sentence?",
+        ),
+        "assertiveness" to Lens(
+            "A clear, calm limit protects your energy and is easier for others to respect than a hint.",
+            "What is the shortest sentence that says your limit?",
+        ),
+        "dbt" to Lens(
+            "Big feelings pass faster when you work with your body first, then think.",
+            "What helped even a little, and could you use it again?",
+        ),
+        "behavioural-activation" to Lens(
+            "Small actions often lift mood before motivation shows up.",
+            "What is one small thing you could do tomorrow, and when?",
+        ),
+        "positive-psychology" to Lens(
+            "Noticing what went well, and why, trains your attention to spot it again.",
+            "What made that possible?",
+        ),
+        "narrative" to Lens(
+            "You are more than one problem. Stepping back to see the wider story can show other paths.",
+            "What does this chapter show about what you care about?",
+        ),
+        "solution-focused" to Lens(
+            "Looking at what is already working, even a little, points to the next step.",
+            "What would be the first small sign of one step better?",
+        ),
+        "sensory-awareness" to Lens(
+            "Your sensory needs are real information, not fussiness. Reducing load early works best.",
+            "What one change to your surroundings would help most next time?",
+        ),
     )
 
     private val default = Lens(
         "Putting it into words is already useful.",
         "What is one small thing you want to remember from this?",
     )
+
+    /** Approaches with their own lens; the rest use the default. */
+    val approaches: Set<String> get() = lenses.keys
 
     fun forEntry(item: LibraryItem, choice: String?, text: String): String {
         val lens = lenses[item.approach] ?: default

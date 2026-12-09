@@ -29,6 +29,7 @@ import app.lifehelper.core.PracticeLog
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.Hint
+import app.lifehelper.ui.LearnListItem
 import app.lifehelper.ui.LhCard
 import app.lifehelper.ui.PrimaryButton
 import app.lifehelper.ui.ScaleRow
@@ -56,7 +57,7 @@ fun PracticesScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -
 @Composable
 private fun PracticeList(practices: List<LibraryItem>, onOpen: (String?) -> Unit) {
     val state by Repo.state.collectAsState()
-    ScreenTitle("Practices", "Short skills to try. Each one takes a few minutes.")
+    ScreenTitle("Practices", "Short skills to try, and short ideas to learn.")
     practices.forEach { p ->
         val logs = state.practiceLogs.filter { it.practiceId == p.id }
         val rated = logs.mapNotNull { it.helped }
@@ -72,6 +73,8 @@ private fun PracticeList(practices: List<LibraryItem>, onOpen: (String?) -> Unit
             }
         }
     }
+    CardTitle("Learn")
+    Repo.library.filter { it.type == ItemType.LEARN }.sortedBy { it.title }.forEach { LearnListItem(it) }
 }
 
 @Composable

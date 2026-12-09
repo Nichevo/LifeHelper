@@ -40,6 +40,7 @@ import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.Hint
 import app.lifehelper.ui.TagsView
+import app.lifehelper.ui.TodayLearnCard
 import app.lifehelper.ui.LhCard
 import app.lifehelper.ui.PrimaryButton
 import app.lifehelper.ui.SafetyDialog
@@ -154,6 +155,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
                 Hint("You've answered ${todays.size} prompt${if (todays.size == 1) "" else "s"} today. One is plenty; more is fine too.")
                 SecondaryButton("Answer another prompt", { answeringAnother = true }, Modifier.fillMaxWidth())
             }
+            TodayLearnCard()
         }
     }
 
