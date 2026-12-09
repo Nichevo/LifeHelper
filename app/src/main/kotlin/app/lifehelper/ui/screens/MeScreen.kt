@@ -47,6 +47,8 @@ import app.lifehelper.core.ProfileFact
 import app.lifehelper.core.ProfileLogic
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
+import app.lifehelper.ui.ConnectionWebCard
+import app.lifehelper.ui.isWide
 import app.lifehelper.ui.Hint
 import app.lifehelper.ui.LhCard
 import app.lifehelper.ui.PrimaryButton
@@ -66,12 +68,32 @@ private val roleLabels = listOf(
 )
 
 @Composable
-fun MeScreen(padding: PaddingValues) {
+fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
+    if (isWide()) {
+        Row(Modifier.fillMaxSize().padding(padding).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                ScreenTitle("Me", "Everything here stays on this phone. You can change any of it.")
+                ConnectionWebCard(onOpenPractice, tall = true)
+            }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                MeCards()
+            }
+        }
+        return
+    }
     Column(
         Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         ScreenTitle("Me", "Everything here stays on this phone. You can change any of it.")
+        ConnectionWebCard(onOpenPractice)
+        MeCards()
+    }
+}
+
+@Composable
+private fun MeCards() {
+    run {
         FocusCard()
         ProgressCard()
         FactsCard()
