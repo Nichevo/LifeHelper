@@ -24,7 +24,11 @@
       "Nobody did today"
     ],
     "practice": "arrival-pause",
-    "source": "Gottman, The Relationship Cure"
+    "source": "Gottman, The Relationship Cure",
+    "variants": [
+      "Who tried to get your attention today, and what did you do?"
+    ],
+    "followUp": "You noticed bids for attention a few days ago. Have you caught more since?"
   },
   {
     "id": "eft-001",
@@ -131,7 +135,10 @@
       "Nothing big"
     ],
     "practice": "slow-breathing",
-    "source": "Meichenbaum, stress inoculation training"
+    "source": "Meichenbaum, stress inoculation training",
+    "variants": [
+      "What stressed you most today?"
+    ]
   },
   {
     "id": "stress-002",
@@ -762,7 +769,8 @@
       "Nothing to raise"
     ],
     "practice": "soft-startup",
-    "source": "Gottman & Silver, The Seven Principles for Making Marriage Work"
+    "source": "Gottman & Silver, The Seven Principles for Making Marriage Work",
+    "followUp": "You thought about starting a hard talk gently. Did you get to try it?"
   },
   {
     "id": "gottman-flooding-1",
@@ -1030,7 +1038,8 @@
       "Nothing right now"
     ],
     "practice": "dear-man",
-    "source": "Rosenberg, Nonviolent Communication"
+    "source": "Rosenberg, Nonviolent Communication",
+    "followUp": "You worked on a clear request. Did you make it? How did they respond?"
   },
   {
     "id": "nvc-needs-2",
@@ -1111,7 +1120,8 @@
       "No limit needed"
     ],
     "practice": "dear-man",
-    "source": "Alberti & Emmons, Your Perfect Right"
+    "source": "Alberti & Emmons, Your Perfect Right",
+    "followUp": "You were thinking about a boundary. Did you hold it? How did it feel?"
   },
   {
     "id": "de-mismatch-1",
@@ -1458,7 +1468,8 @@
       "No big worry"
     ],
     "practice": "worry-window",
-    "source": "Borkovec, worry postponement studies"
+    "source": "Borkovec, worry postponement studies",
+    "followUp": "You wrote down a worry recently. How did it actually turn out?"
   },
   {
     "id": "stress-recovery-1",
@@ -1751,7 +1762,8 @@
       "Something else"
     ],
     "practice": "values-action",
-    "source": "Harris, The Happiness Trap"
+    "source": "Harris, The Happiness Trap",
+    "followUp": "You picked a value-based action. Did you take it?"
   },
   {
     "id": "act-willing-1",
@@ -2112,7 +2124,8 @@
       "We don't have one yet"
     ],
     "practice": "appreciation-note",
-    "source": "Gottman & Silver, The Seven Principles for Making Marriage Work"
+    "source": "Gottman & Silver, The Seven Principles for Making Marriage Work",
+    "followUp": "You thought about a ritual together. Has it happened?"
   },
   {
     "id": "appreciation-note",
@@ -2722,6 +2735,5033 @@
       "Traditions",
       "Kindness",
       "Not sure"
+    ]
+  },
+  {
+    "id": "rel-bid-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "What small moment of connection happened today, even a tiny one?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 1,
+    "variants": [
+      "Name one small, good moment with someone today.",
+      "Who did you share a laugh, a look or a few words with today?"
+    ],
+    "followUp": "A few days ago you noticed a small moment of connection. Have there been more since?",
+    "choices": [
+      "A shared laugh",
+      "A kind word",
+      "A quick hug",
+      "A good chat",
+      "Couldn't find one"
+    ]
+  },
+  {
+    "id": "rel-bid-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "When you got home today, how did the first five minutes go?",
+    "themes": [
+      "connection",
+      "after-work"
+    ],
+    "people": [
+      "partner"
+    ],
+    "depth": 2,
+    "variants": [
+      "Think about the moment you and your partner reunited today. What happened?"
+    ],
+    "format": "choice",
+    "choices": [
+      "Warm hello",
+      "We both stayed busy",
+      "A bit tense",
+      "Didn't see each other"
+    ],
+    "practice": "arrival-pause"
+  },
+  {
+    "id": "rel-lovemap-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "What is someone close to you looking forward to right now?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 1,
+    "variants": [
+      "What's on the mind of someone you care about this week?",
+      "What's one worry someone close to you is carrying lately?"
+    ],
+    "followUp": "You wrote about what someone close to you was looking forward to. Did you get to ask them about it?",
+    "choices": [
+      "A trip or event",
+      "Something at work",
+      "Time off",
+      "Not sure, I'll ask"
+    ]
+  },
+  {
+    "id": "rel-lovemap-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "What's something about your partner you'd like to know more about?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner"
+    ],
+    "depth": 2,
+    "variants": [
+      "What question could you ask your partner that you've never asked?"
+    ],
+    "followUp": "Did you get a chance to ask that question? What did you learn?",
+    "choices": [
+      "Their childhood",
+      "Their hopes",
+      "Their worries",
+      "Their day-to-day",
+      "What they need from me"
+    ]
+  },
+  {
+    "id": "rel-fondness-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "I appreciated it today when someone...",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 1,
+    "variants": [
+      "Today I was glad someone...",
+      "Someone made things a little easier today when they..."
+    ],
+    "format": "finish",
+    "practice": "appreciation-note",
+    "choices": [
+      "Helped me out",
+      "Listened",
+      "Made me laugh",
+      "Gave me space",
+      "Checked in on me"
+    ]
+  },
+  {
+    "id": "rel-fondness-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "List three things you like about someone close to you.",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 1,
+    "variants": [
+      "Three qualities you admire in someone close to you."
+    ],
+    "format": "list",
+    "practice": "appreciation-note",
+    "choices": [
+      "Kind",
+      "Funny",
+      "Patient",
+      "Reliable",
+      "Honest",
+      "Thoughtful"
+    ]
+  },
+  {
+    "id": "rel-startup-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "Think of something you need to raise with someone. How could you start gently?",
+    "themes": [
+      "conflict",
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "work"
+    ],
+    "depth": 2,
+    "variants": [
+      "Is there a hard conversation coming up? Write the first sentence you'd like to say."
+    ],
+    "followUp": "You were planning to raise something gently. Did you? How did it go?",
+    "practice": "soft-startup",
+    "choices": [
+      "Start with 'I'",
+      "Mention one thing only",
+      "Say what I need",
+      "Pick a calm moment",
+      "Not ready yet"
+    ]
+  },
+  {
+    "id": "rel-repair-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "After the last disagreement, how did you two come back together?",
+    "themes": [
+      "conflict"
+    ],
+    "people": [
+      "partner",
+      "family"
+    ],
+    "depth": 2,
+    "variants": [
+      "What helps you and someone close make up after a disagreement?"
+    ],
+    "format": "choice",
+    "choices": [
+      "One of us reached out",
+      "We talked it through",
+      "We just moved on",
+      "We haven't yet"
+    ],
+    "practice": "repair-script"
+  },
+  {
+    "id": "rel-repair-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "Is there an old hurt between you and your partner that still needs repair? What would help?",
+    "themes": [
+      "conflict"
+    ],
+    "people": [
+      "partner"
+    ],
+    "depth": 3,
+    "followUp": "You wrote about an old hurt that needed repair. Has anything shifted?",
+    "practice": "repair-script",
+    "choices": [
+      "Talk about it",
+      "An apology",
+      "Time",
+      "Doing something kind",
+      "Nothing needs repair"
+    ]
+  },
+  {
+    "id": "rel-flood-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "In your last heated moment, what did your body do first?",
+    "themes": [
+      "conflict",
+      "body"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "work"
+    ],
+    "depth": 2,
+    "variants": [
+      "When a conversation gets heated, where do you feel it first?"
+    ],
+    "format": "choice",
+    "choices": [
+      "Heart racing",
+      "Hot face",
+      "Tight chest",
+      "Going blank",
+      "Wanting to leave"
+    ],
+    "practice": "time-out"
+  },
+  {
+    "id": "rel-accept-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "When did you let someone's idea change your mind recently?",
+    "themes": [
+      "conflict",
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "work"
+    ],
+    "depth": 2,
+    "variants": [
+      "Think of a time you gave way on something this week. How did it feel?"
+    ],
+    "choices": [
+      "It felt fine",
+      "It felt good",
+      "It was hard",
+      "I didn't give way"
+    ]
+  },
+  {
+    "id": "rel-gridlock-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "There's a disagreement that keeps coming back. What dream or value might sit under your side of it?",
+    "themes": [
+      "conflict",
+      "values"
+    ],
+    "people": [
+      "partner"
+    ],
+    "depth": 3,
+    "variants": [
+      "Pick a recurring argument. What matters so much to you underneath it?"
+    ],
+    "choices": [
+      "Security",
+      "Freedom",
+      "Fairness",
+      "Respect",
+      "Closeness",
+      "Calm"
+    ]
+  },
+  {
+    "id": "rel-ritual-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "What little ritual do you share with someone (a meal, a walk, a show)?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family"
+    ],
+    "depth": 1,
+    "variants": [
+      "Is there a small weekly habit you'd like to start with someone close?",
+      "What small habit makes you feel close to someone?"
+    ],
+    "followUp": "You wrote about a shared ritual. Did it happen this week?",
+    "choices": [
+      "Meals together",
+      "Walks",
+      "A show",
+      "Morning coffee",
+      "Messages",
+      "Nothing yet"
+    ]
+  },
+  {
+    "id": "rel-meaning-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "What do you want your home to feel like for the people in it?",
+    "themes": [
+      "values",
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family"
+    ],
+    "depth": 3,
+    "variants": [
+      "Three words for the kind of home you want to make."
+    ],
+    "choices": [
+      "Calm",
+      "Warm",
+      "Fun",
+      "Safe",
+      "Honest",
+      "Tidy"
+    ]
+  },
+  {
+    "id": "rel-eft-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "eft",
+    "text": "In your last argument, what were you really hoping your partner would understand?",
+    "themes": [
+      "conflict",
+      "feeling-unheard"
+    ],
+    "people": [
+      "partner"
+    ],
+    "depth": 2,
+    "variants": [
+      "Under the frustration last time, what did you most want them to get?"
+    ],
+    "practice": "clear-meaning",
+    "choices": [
+      "That I was hurt",
+      "That I was trying",
+      "That I felt alone",
+      "That I needed help",
+      "That I was overwhelmed"
+    ]
+  },
+  {
+    "id": "rel-eft-4",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "eft",
+    "text": "When you feel far from your partner, what do you tend to do?",
+    "themes": [
+      "connection",
+      "needs"
+    ],
+    "people": [
+      "partner"
+    ],
+    "depth": 2,
+    "format": "choice",
+    "choices": [
+      "Reach out more",
+      "Go quiet",
+      "Get busy",
+      "Get irritable",
+      "Wait for them"
+    ]
+  },
+  {
+    "id": "rel-eft-5",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "eft",
+    "text": "What's the dance you two get stuck in? Describe it as a cycle, not as anyone's fault.",
+    "themes": [
+      "conflict"
+    ],
+    "people": [
+      "partner"
+    ],
+    "depth": 3,
+    "variants": [
+      "When things go wrong between you, what does each of you do next, and next?"
+    ],
+    "followUp": "You named a cycle you get stuck in. Have you noticed it since? Did naming it help?",
+    "choices": [
+      "One pushes, one pulls away",
+      "We both go quiet",
+      "We both get loud",
+      "Not sure yet"
+    ]
+  },
+  {
+    "id": "rel-eft-6",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "eft",
+    "text": "I feel closest to someone when they...",
+    "themes": [
+      "needs",
+      "feeling-unheard"
+    ],
+    "people": [
+      "partner",
+      "family"
+    ],
+    "depth": 2,
+    "variants": [
+      "I feel most at ease with someone when they..."
+    ],
+    "format": "finish",
+    "choices": [
+      "Listen",
+      "Are direct",
+      "Give me space",
+      "Show up",
+      "Ask how I am"
+    ]
+  },
+  {
+    "id": "rel-attach-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "attachment",
+    "text": "When someone doesn't reply for a while, what story does your mind tell?",
+    "themes": [
+      "connection",
+      "needs"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 2,
+    "format": "choice",
+    "choices": [
+      "They're busy",
+      "They're upset with me",
+      "I did something wrong",
+      "I don't really notice"
+    ],
+    "practice": "thought-check"
+  },
+  {
+    "id": "rel-attach-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "attachment",
+    "text": "What helps you feel secure with someone?",
+    "themes": [
+      "needs"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 2,
+    "variants": [
+      "What makes you trust that someone is on your side?",
+      "Who makes you feel safe, and what do they do?"
+    ],
+    "choices": [
+      "Keeping promises",
+      "Being honest",
+      "Checking in",
+      "Staying calm",
+      "Being on time"
+    ]
+  },
+  {
+    "id": "rel-attach-4",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "attachment",
+    "text": "When you need comfort, how easy is it to ask for it? What gets in the way?",
+    "themes": [
+      "needs",
+      "connection"
+    ],
+    "people": [
+      "partner"
+    ],
+    "depth": 3,
+    "choices": [
+      "Easy",
+      "Hard: I don't want to burden",
+      "Hard: I don't know what I need",
+      "Hard: I don't trust it"
+    ]
+  },
+  {
+    "id": "rel-nvc-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "nvc",
+    "text": "Describe something that bothered you today, only as a camera would see it, with no judgement.",
+    "themes": [
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 1,
+    "variants": [
+      "What happened, in plain facts? Leave out the 'always' and 'never'."
+    ],
+    "practice": "clear-meaning",
+    "choices": [
+      "Done it",
+      "Hard to leave out judgement",
+      "Nothing bothered me"
+    ]
+  },
+  {
+    "id": "rel-nvc-4",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "nvc",
+    "text": "When I felt annoyed today, I think I needed...",
+    "themes": [
+      "needs",
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "variants": [
+      "Under today's frustration, the need was probably..."
+    ],
+    "format": "finish",
+    "choices": [
+      "Rest",
+      "Respect",
+      "Clarity",
+      "Help",
+      "To be heard",
+      "Space"
+    ]
+  },
+  {
+    "id": "rel-nvc-5",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "nvc",
+    "text": "Turn a complaint into a clear, doable request.",
+    "themes": [
+      "needs",
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "variants": [
+      "What could you ask for, specifically, that would help?"
+    ],
+    "followUp": "You turned a complaint into a request. Did you get to make it?",
+    "practice": "dear-man",
+    "choices": [
+      "Done, I have one",
+      "Not sure what to ask",
+      "No complaint right now"
+    ]
+  },
+  {
+    "id": "rel-nvc-6",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "nvc",
+    "text": "Think of someone who upset you. What might they have been feeling or needing?",
+    "themes": [
+      "feeling-unheard"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "variants": [
+      "Guess the need behind something someone did that bugged you."
+    ],
+    "choices": [
+      "Tired",
+      "Stressed",
+      "Worried",
+      "Hurt",
+      "Needing help",
+      "No idea"
+    ]
+  },
+  {
+    "id": "rel-assert-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "assertiveness",
+    "text": "What's one thing you said yes to that you wanted to say no to?",
+    "themes": [
+      "needs"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 1,
+    "variants": [
+      "Was there a moment this week you went along with something you didn't want?"
+    ],
+    "followUp": "You wrote about a yes you didn't mean. Has a no come any easier since?",
+    "practice": "broken-record",
+    "choices": [
+      "Extra work",
+      "A social plan",
+      "A favour",
+      "A family thing",
+      "Nothing this week"
+    ]
+  },
+  {
+    "id": "rel-assert-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "assertiveness",
+    "text": "Write the sentence you wish you'd said in a recent conversation.",
+    "themes": [
+      "needs",
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "practice": "dear-man",
+    "choices": [
+      "Done",
+      "Not sure what I'd say",
+      "Nothing comes to mind"
+    ]
+  },
+  {
+    "id": "rel-assert-4",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "assertiveness",
+    "text": "Where do you need a clearer boundary right now?",
+    "themes": [
+      "needs"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "format": "choice",
+    "choices": [
+      "Work hours",
+      "Family",
+      "Messages and calls",
+      "Shared chores",
+      "Money",
+      "None right now"
+    ],
+    "followUp": "You picked an area needing a clearer boundary. Any progress?"
+  },
+  {
+    "id": "rel-de-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "double-empathy",
+    "text": "When did a conversation go well today because you both 'got' each other?",
+    "themes": [
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 1,
+    "variants": [
+      "Who is easy to talk to, and why?"
+    ],
+    "choices": [
+      "Someone direct",
+      "Someone patient",
+      "Someone with shared interests",
+      "Nobody today"
+    ]
+  },
+  {
+    "id": "rel-de-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "double-empathy",
+    "text": "Was there a misunderstanding today? What did each of you probably mean?",
+    "themes": [
+      "communication",
+      "feeling-unheard"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "variants": [
+      "Think of a mix-up this week. Write both sides as if both made sense."
+    ],
+    "practice": "clear-meaning",
+    "choices": [
+      "Done",
+      "I can't see their side yet",
+      "No mix-ups"
+    ]
+  },
+  {
+    "id": "rel-de-4",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "double-empathy",
+    "text": "What's one thing about how you communicate that you wish others knew?",
+    "themes": [
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "variants": [
+      "If people had a short guide to talking with you, what would be on it?"
+    ],
+    "followUp": "You wrote about how you communicate. Did you get to share any of it?",
+    "choices": [
+      "I'm literal",
+      "I need time to reply",
+      "Text works better",
+      "My face doesn't show it all",
+      "I mean what I say"
+    ]
+  },
+  {
+    "id": "rel-family-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "narrative",
+    "text": "What's a family habit you want to keep, and one you want to leave behind?",
+    "themes": [
+      "values",
+      "connection"
+    ],
+    "people": [
+      "family"
+    ],
+    "depth": 2,
+    "choices": [
+      "Keep: meals together",
+      "Keep: humour",
+      "Drop: not talking about things",
+      "Drop: criticism",
+      "Not sure"
+    ]
+  },
+  {
+    "id": "rel-family-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "attachment",
+    "text": "How did your family show care when you were growing up? How do you show it now?",
+    "themes": [
+      "needs"
+    ],
+    "people": [
+      "family"
+    ],
+    "depth": 3,
+    "choices": [
+      "Doing things for each other",
+      "Words",
+      "Presents",
+      "Time together",
+      "It wasn't shown much"
+    ]
+  },
+  {
+    "id": "rel-family-4",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "nvc",
+    "text": "Is there a family conversation you keep avoiding? What would make it a bit safer?",
+    "themes": [
+      "communication",
+      "conflict"
+    ],
+    "people": [
+      "family"
+    ],
+    "depth": 2,
+    "choices": [
+      "Writing first",
+      "Picking a calm time",
+      "Having someone with me",
+      "Keeping it short",
+      "No such talk"
+    ]
+  },
+  {
+    "id": "rel-friend-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "positive-psychology",
+    "text": "Which friend have you not been in touch with for a while? What would you like to say?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "friend"
+    ],
+    "depth": 1,
+    "variants": [
+      "Who would you like to see more of?"
+    ],
+    "followUp": "You thought about getting in touch with a friend. Did you?",
+    "choices": [
+      "Miss you",
+      "Want to catch up?",
+      "Saw this and thought of you",
+      "Thanks for before",
+      "Nobody comes to mind"
+    ]
+  },
+  {
+    "id": "rel-friend-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "behavioural-activation",
+    "text": "What kind of time with friends suits you best?",
+    "themes": [
+      "connection",
+      "energy"
+    ],
+    "people": [
+      "friend"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "One-on-one",
+      "Small group",
+      "Doing an activity together",
+      "Messaging",
+      "Big gatherings"
+    ]
+  },
+  {
+    "id": "rel-friend-4",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "attachment",
+    "text": "What makes a friendship feel easy for you?",
+    "themes": [
+      "connection",
+      "needs"
+    ],
+    "people": [
+      "friend"
+    ],
+    "depth": 2,
+    "choices": [
+      "Low pressure",
+      "Shared interests",
+      "Honesty",
+      "No need to talk all the time",
+      "Fun"
+    ],
+    "variants": [
+      "What do your easiest friendships have in common?"
+    ]
+  },
+  {
+    "id": "rel-work-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "nvc",
+    "text": "Who at work was easy to deal with today, and why?",
+    "themes": [
+      "communication",
+      "work-stress"
+    ],
+    "people": [
+      "work"
+    ],
+    "depth": 1,
+    "choices": [
+      "Clear and direct",
+      "Kind",
+      "Left me to it",
+      "Helped me",
+      "Nobody today"
+    ],
+    "variants": [
+      "Which work interaction went smoothly today?"
+    ]
+  },
+  {
+    "id": "rel-work-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "assertiveness",
+    "text": "Is there something you need from someone at work? How could you ask clearly?",
+    "themes": [
+      "work-stress",
+      "needs"
+    ],
+    "people": [
+      "work"
+    ],
+    "depth": 2,
+    "followUp": "You wanted to ask for something at work. Did you? What happened?",
+    "practice": "dear-man",
+    "choices": [
+      "Clearer tasks",
+      "More time",
+      "Fewer interruptions",
+      "Feedback",
+      "Nothing right now"
+    ]
+  },
+  {
+    "id": "rel-work-4",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "double-empathy",
+    "text": "What kind of instructions or feedback work best for you?",
+    "themes": [
+      "work-stress",
+      "communication"
+    ],
+    "people": [
+      "work"
+    ],
+    "depth": 2,
+    "format": "choice",
+    "choices": [
+      "Written down",
+      "Spoken, then written",
+      "Examples",
+      "Step by step",
+      "The big picture first"
+    ]
+  },
+  {
+    "id": "rel-work-5",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "Who could you thank at work this week?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "work"
+    ],
+    "depth": 1,
+    "practice": "appreciation-note",
+    "choices": [
+      "A teammate",
+      "My manager",
+      "Someone who helped",
+      "Nobody this week"
+    ]
+  },
+  {
+    "id": "rel-self-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "compassion-focused",
+    "text": "After a tense moment with someone, what did you say to yourself?",
+    "themes": [
+      "self-criticism",
+      "conflict"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 1,
+    "variants": [
+      "When a conversation goes badly, how do you talk to yourself after?",
+      "How did you treat yourself after a rough moment with someone?"
+    ],
+    "practice": "self-compassion-break",
+    "choices": [
+      "I was hard on myself",
+      "I replayed it",
+      "I let it go",
+      "I was fair to myself"
+    ]
+  },
+  {
+    "id": "rel-listen-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "When did you really listen to someone today?",
+    "themes": [
+      "communication",
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 1,
+    "variants": [
+      "Who did you give your full attention to today?"
+    ],
+    "choices": [
+      "At home",
+      "At work",
+      "With a friend",
+      "Didn't get the chance"
+    ]
+  },
+  {
+    "id": "rel-listen-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "nvc",
+    "text": "When did you feel heard recently? What did the other person do?",
+    "themes": [
+      "feeling-unheard"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "choices": [
+      "They asked questions",
+      "They didn't interrupt",
+      "They remembered",
+      "Can't remember feeling heard"
+    ],
+    "variants": [
+      "Who made you feel listened to lately?"
+    ]
+  },
+  {
+    "id": "rel-space-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "energy-accounting",
+    "text": "How did you balance together time and alone time today?",
+    "themes": [
+      "needs",
+      "energy"
+    ],
+    "people": [
+      "partner",
+      "family"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Just right",
+      "Needed more alone time",
+      "Needed more together time",
+      "Didn't think about it"
+    ]
+  },
+  {
+    "id": "rel-space-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "assertiveness",
+    "text": "How could you ask for alone time without it sounding like rejection?",
+    "themes": [
+      "needs",
+      "energy"
+    ],
+    "people": [
+      "partner",
+      "family"
+    ],
+    "depth": 2,
+    "variants": [
+      "Write a kind way to say 'I need a bit of space'."
+    ],
+    "practice": "clear-meaning",
+    "choices": [
+      "'I'll be back soon'",
+      "'It's not about you'",
+      "'I need to recharge'",
+      "Still working on it"
+    ]
+  },
+  {
+    "id": "rel-chores-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "problem-solving",
+    "text": "What shared task causes the most friction at home? One small change that might help?",
+    "themes": [
+      "conflict"
+    ],
+    "people": [
+      "partner"
+    ],
+    "depth": 1,
+    "followUp": "You thought about one change to a shared task. Did you try it?",
+    "practice": "plan-b",
+    "choices": [
+      "Cleaning",
+      "Cooking",
+      "Money admin",
+      "Planning",
+      "No friction"
+    ]
+  },
+  {
+    "id": "rel-money-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "problem-solving",
+    "text": "What does money mean to you, and how might it be different for your partner?",
+    "themes": [
+      "conflict",
+      "values"
+    ],
+    "people": [
+      "partner"
+    ],
+    "depth": 2,
+    "choices": [
+      "Safety",
+      "Freedom",
+      "Fun",
+      "Stress",
+      "Haven't thought about it"
+    ]
+  },
+  {
+    "id": "rel-fun-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "behavioural-activation",
+    "text": "What's something fun you could do with someone this week?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 1,
+    "variants": [
+      "Plan one easy, enjoyable thing to do together.",
+      "What would be a good laugh to share with someone this week?"
+    ],
+    "followUp": "You planned something fun together. Did it happen?",
+    "choices": [
+      "A walk",
+      "A meal",
+      "A game",
+      "A film",
+      "Something new",
+      "Not this week"
+    ]
+  },
+  {
+    "id": "rel-thanks-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "positive-psychology",
+    "text": "Who made your day a bit better?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 1,
+    "variants": [
+      "Name someone who helped, even a little, today."
+    ],
+    "practice": "appreciation-note",
+    "choices": [
+      "Partner",
+      "Family",
+      "A friend",
+      "Someone at work",
+      "A stranger",
+      "Nobody today"
+    ]
+  },
+  {
+    "id": "rel-scale-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "solution-focused",
+    "text": "How connected do you feel with your partner today, 1 to 5? What would make it one step higher?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner"
+    ],
+    "depth": 1,
+    "format": "scale",
+    "choices": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ]
+  },
+  {
+    "id": "rel-scale-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "solution-focused",
+    "text": "Think of a tricky relationship. What's already working, even a little?",
+    "themes": [
+      "conflict"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "work"
+    ],
+    "depth": 2,
+    "choices": [
+      "We talk a bit",
+      "We're polite",
+      "Small kind moments",
+      "Nothing yet"
+    ]
+  },
+  {
+    "id": "rel-sorry-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "Is there an apology you owe, or one you're waiting for?",
+    "themes": [
+      "conflict"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "practice": "repair-script",
+    "choices": [
+      "One I owe",
+      "One I'm waiting for",
+      "Both",
+      "Neither"
+    ],
+    "variants": [
+      "Is something unsaid between you and someone?"
+    ]
+  },
+  {
+    "id": "rel-trust-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "attachment",
+    "text": "Who do you trust most, and what did they do to earn it?",
+    "themes": [
+      "needs",
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family"
+    ],
+    "depth": 3,
+    "choices": [
+      "Partner",
+      "Family",
+      "A friend",
+      "Someone at work",
+      "It's hard to say"
+    ]
+  },
+  {
+    "id": "rel-change-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "act",
+    "text": "What kind of partner, friend or family member do you want to be this week?",
+    "themes": [
+      "values",
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 2,
+    "variants": [
+      "Pick one quality you'd like to bring to your relationships today."
+    ],
+    "followUp": "You picked a quality to bring to your relationships. How did it go?",
+    "practice": "values-action",
+    "choices": [
+      "Patient",
+      "Kind",
+      "Honest",
+      "Present",
+      "Fun",
+      "Calm"
+    ]
+  },
+  {
+    "id": "rel-text-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "double-empathy",
+    "text": "Did a message come across differently than you meant this week?",
+    "themes": [
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Yes, sounded too blunt",
+      "Yes, was misread",
+      "Someone else's message confused me",
+      "No"
+    ]
+  },
+  {
+    "id": "rel-celebrate-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "When someone shared good news recently, how did you respond?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Asked lots about it",
+      "Said well done",
+      "Changed the subject",
+      "Didn't notice"
+    ]
+  },
+  {
+    "id": "rel-request-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "dbt",
+    "text": "What do you want from a conversation you're planning: the outcome, the relationship, or your self-respect?",
+    "themes": [
+      "needs",
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "practice": "dear-man",
+    "choices": [
+      "The outcome",
+      "The relationship",
+      "My self-respect",
+      "Not sure"
+    ]
+  },
+  {
+    "id": "rel-validate-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "dbt",
+    "text": "How could you show someone you understand them, even if you disagree?",
+    "themes": [
+      "feeling-unheard",
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "choices": [
+      "'That makes sense'",
+      "Repeat what they said",
+      "Ask a question",
+      "Just listen",
+      "Not sure"
+    ]
+  },
+  {
+    "id": "str-body-3",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "stress-inoculation",
+    "text": "Scan from head to toe. Where are you holding stress right now?",
+    "themes": [
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Where in your body does today's stress live?"
+    ],
+    "format": "choice",
+    "choices": [
+      "Jaw",
+      "Shoulders",
+      "Stomach",
+      "Chest",
+      "Hands",
+      "Nowhere much"
+    ],
+    "practice": "slow-breathing"
+  },
+  {
+    "id": "str-body-4",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "mindfulness",
+    "text": "What does your body need most right now?",
+    "themes": [
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Rest",
+      "Movement",
+      "Food or water",
+      "Quiet",
+      "Fresh air",
+      "A stretch"
+    ]
+  },
+  {
+    "id": "str-signal-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "stress-inoculation",
+    "text": "What was your earliest sign of stress today?",
+    "themes": [
+      "body",
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Looking back, when did stress first show up today, and how?"
+    ],
+    "followUp": "You spotted an early stress sign. Have you caught it sooner since?",
+    "choices": [
+      "Tense body",
+      "Snappy",
+      "Racing thoughts",
+      "Tired",
+      "Didn't notice"
+    ]
+  },
+  {
+    "id": "str-signal-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "stress-inoculation",
+    "text": "When stress builds, what's the first thing other people notice?",
+    "themes": [
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "I go quiet",
+      "I get short",
+      "I look tired",
+      "I fidget",
+      "They don't notice"
+    ],
+    "variants": [
+      "What do people see when you're stressed?"
+    ]
+  },
+  {
+    "id": "str-trigger-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "stress-inoculation",
+    "text": "What was the most stressful moment today?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 1,
+    "variants": [
+      "Name today's biggest stress point.",
+      "Which part of today was hardest?"
+    ],
+    "followUp": "A few days ago you named a stressful moment. Is that still weighing on you?",
+    "choices": [
+      "Work task",
+      "A person",
+      "Noise or crowds",
+      "Running late",
+      "Bad news",
+      "Nothing big"
+    ]
+  },
+  {
+    "id": "str-trigger-3",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "problem-solving",
+    "text": "Pick one stressor. What part of it is in your control?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 2,
+    "followUp": "You looked at what you could control in a stressor. Did that help?",
+    "practice": "control-circle",
+    "choices": [
+      "My reaction",
+      "One next step",
+      "Asking for help",
+      "Not much",
+      "All of it"
+    ],
+    "variants": [
+      "What bit of today's stress could you actually change?"
+    ]
+  },
+  {
+    "id": "str-trigger-4",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "problem-solving",
+    "text": "List three small steps that would make tomorrow easier.",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 2,
+    "format": "list",
+    "practice": "one-small-thing",
+    "choices": [
+      "Got a list",
+      "Plan the morning",
+      "Prepare tonight",
+      "Can't think of any"
+    ]
+  },
+  {
+    "id": "str-worry-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "cbt",
+    "text": "What are you worried about right now? How likely is it, really?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Write down one worry. What's the most likely outcome?"
+    ],
+    "followUp": "You wrote down a worry. How did it actually turn out?",
+    "practice": "worry-window",
+    "choices": [
+      "Unlikely",
+      "Possible",
+      "Likely",
+      "No worries right now"
+    ]
+  },
+  {
+    "id": "str-worry-3",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "act",
+    "text": "If your worry could talk, what would it be trying to protect you from?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "Failing",
+      "Being judged",
+      "Losing something",
+      "Being caught out",
+      "Not sure"
+    ]
+  },
+  {
+    "id": "str-worry-4",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "cbt",
+    "text": "What's the worst, best and most likely outcome of the thing on your mind?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "format": "list",
+    "practice": "thought-check",
+    "choices": [
+      "Done",
+      "Worst case feels likely",
+      "No worry right now"
+    ]
+  },
+  {
+    "id": "str-recover-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "energy-accounting",
+    "text": "How did you recover from today's stress?",
+    "themes": [
+      "energy",
+      "after-work"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Rest",
+      "Moving",
+      "Hobby",
+      "Talking",
+      "Screen time",
+      "I didn't really"
+    ],
+    "variants": [
+      "What helped you unwind today?"
+    ]
+  },
+  {
+    "id": "str-recover-3",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "behavioural-activation",
+    "text": "What's one thing that reliably lifts your mood, even a little?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "What's a small thing that usually helps when you're flat?"
+    ],
+    "practice": "one-small-thing",
+    "choices": [
+      "Music",
+      "A walk",
+      "A hobby",
+      "Talking to someone",
+      "Food",
+      "Sleep"
+    ]
+  },
+  {
+    "id": "str-recover-4",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "stress-inoculation",
+    "text": "How do you switch off from work? What helps the transition?",
+    "themes": [
+      "after-work"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 2,
+    "practice": "arrival-pause",
+    "choices": [
+      "A walk",
+      "A shower",
+      "Changing clothes",
+      "Music",
+      "Quiet time",
+      "I don't switch off"
+    ]
+  },
+  {
+    "id": "str-sleep-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "stress-inoculation",
+    "text": "How did you sleep last night?",
+    "themes": [
+      "energy",
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Well",
+      "Took ages to fall asleep",
+      "Woke a lot",
+      "Too short",
+      "Too much on my mind"
+    ],
+    "practice": "wind-down"
+  },
+  {
+    "id": "str-sleep-3",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "behavioural-activation",
+    "text": "What's the last hour before bed usually like for you? What would help it be calmer?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "followUp": "You thought about a calmer last hour before bed. Did anything change?",
+    "practice": "wind-down",
+    "choices": [
+      "Screens off earlier",
+      "Dim lights",
+      "Same bedtime",
+      "Writing worries down",
+      "It's already calm"
+    ]
+  },
+  {
+    "id": "str-load-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "energy-accounting",
+    "text": "How full is your plate this week, 1 to 5?",
+    "themes": [
+      "energy",
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "scale",
+    "choices": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "followUp": "You rated how full your plate was. Is it lighter now?"
+  },
+  {
+    "id": "str-load-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "problem-solving",
+    "text": "What could you drop, delay or delegate this week?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 2,
+    "followUp": "You looked at what you could drop or delay. Did you manage to?",
+    "format": "list",
+    "practice": "plan-b",
+    "choices": [
+      "Drop something",
+      "Delay something",
+      "Ask for help",
+      "Nothing can go"
+    ]
+  },
+  {
+    "id": "str-load-3",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "energy-accounting",
+    "text": "Which tasks drain you most, and which ones give energy back?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "sensory-break",
+    "choices": [
+      "Meetings drain",
+      "Admin drains",
+      "People drain",
+      "Making things gives back",
+      "Time alone gives back"
+    ],
+    "variants": [
+      "What fills your tank, and what empties it?"
+    ]
+  },
+  {
+    "id": "str-thoughts-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "cbt",
+    "text": "What thought kept coming back today?",
+    "themes": [
+      "self-criticism",
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Which thought looped around your head today?"
+    ],
+    "practice": "thought-check",
+    "choices": [
+      "A worry",
+      "Self-criticism",
+      "Replaying a conversation",
+      "A to-do list",
+      "Nothing much"
+    ]
+  },
+  {
+    "id": "str-thoughts-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "act",
+    "text": "Try saying a stressful thought as 'I notice I'm having the thought that...'. Does it change anything?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "leaves-on-stream",
+    "choices": [
+      "Yes, it helped",
+      "A little",
+      "Not really"
+    ]
+  },
+  {
+    "id": "str-thoughts-3",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "cbt",
+    "text": "Was there a 'should' or 'must' driving you today? What happens if you soften it?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "thought-check",
+    "choices": [
+      "Yes, a should",
+      "Softened it",
+      "No shoulds today"
+    ]
+  },
+  {
+    "id": "str-calm-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "mindfulness",
+    "text": "When did you feel calm today, even briefly?",
+    "themes": [
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Find one calm minute in today. Where were you?"
+    ],
+    "choices": [
+      "Morning",
+      "At work",
+      "Outside",
+      "Evening",
+      "Not today"
+    ]
+  },
+  {
+    "id": "str-calm-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "mindfulness",
+    "text": "Name five things you can see, four you can hear and three you can feel right now.",
+    "themes": [
+      "body",
+      "sensory"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "list",
+    "practice": "five-senses",
+    "choices": [
+      "Done",
+      "Felt a bit calmer",
+      "Hard to focus"
+    ]
+  },
+  {
+    "id": "str-calm-3",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "dbt",
+    "text": "When stress spikes, what calms you fastest?",
+    "themes": [
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "format": "choice",
+    "choices": [
+      "Cold water",
+      "Fast movement",
+      "Slow breathing",
+      "Getting away",
+      "Squeezing something",
+      "Music"
+    ],
+    "practice": "tipp",
+    "variants": [
+      "What brings you down fastest from a stress spike?"
+    ]
+  },
+  {
+    "id": "str-control-3",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "act",
+    "text": "What are you carrying that isn't yours to carry?",
+    "themes": [
+      "work-stress",
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "control-circle",
+    "choices": [
+      "Someone else's mood",
+      "Others' choices",
+      "Old mistakes",
+      "The future",
+      "Nothing"
+    ]
+  },
+  {
+    "id": "str-time-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "problem-solving",
+    "text": "What took longer than expected today? Was there a reason?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 1,
+    "choices": [
+      "Interruptions",
+      "Unclear task",
+      "Tiredness",
+      "It was just big",
+      "Nothing ran over"
+    ]
+  },
+  {
+    "id": "str-time-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "behavioural-activation",
+    "text": "Did you take a real break today?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Yes, a proper one",
+      "A short one",
+      "Only at my desk",
+      "No"
+    ],
+    "practice": "sensory-break",
+    "variants": [
+      "Did you get a proper pause today?"
+    ]
+  },
+  {
+    "id": "str-change-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "stress-inoculation",
+    "text": "Is there a change coming up? What would help you prepare for it?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 2,
+    "followUp": "You were preparing for a change. How is it going?",
+    "practice": "plan-b",
+    "choices": [
+      "Get information",
+      "Make a plan",
+      "Talk to someone",
+      "Rest beforehand",
+      "No change coming"
+    ]
+  },
+  {
+    "id": "str-change-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "stress-inoculation",
+    "text": "Picture a hard moment coming up. Rehearse how you'd like to handle it.",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 2,
+    "practice": "plan-b",
+    "choices": [
+      "Done",
+      "Too hard right now",
+      "Nothing coming up"
+    ]
+  },
+  {
+    "id": "str-pressure-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "compassion-focused",
+    "text": "Whose expectations are you trying to meet right now? Are they realistic?",
+    "themes": [
+      "self-criticism",
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "My own",
+      "Work",
+      "Family",
+      "Partner",
+      "Society",
+      "Realistic enough"
+    ]
+  },
+  {
+    "id": "str-good-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "positive-psychology",
+    "text": "What went better than expected today?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "What was easier than you thought it would be?",
+      "What surprised you in a good way today?"
+    ],
+    "choices": [
+      "A task",
+      "A conversation",
+      "Getting there on time",
+      "Sleep",
+      "Nothing today"
+    ]
+  },
+  {
+    "id": "str-good-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "positive-psychology",
+    "text": "Name three things that went OK today.",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Three small wins from today."
+    ],
+    "format": "list",
+    "choices": [
+      "Got some",
+      "Just one",
+      "Hard to find any"
+    ]
+  },
+  {
+    "id": "str-ba-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "behavioural-activation",
+    "text": "What's one thing you've been putting off that would take under ten minutes?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "followUp": "You named a ten-minute task you'd been putting off. Did you do it?",
+    "practice": "one-small-thing",
+    "choices": [
+      "An email",
+      "A tidy-up",
+      "A call",
+      "Paying a bill",
+      "Nothing pending"
+    ],
+    "variants": [
+      "What quick job could you tick off today?"
+    ]
+  },
+  {
+    "id": "str-ba-3",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "behavioural-activation",
+    "text": "What used to give you joy that you haven't done in a while?",
+    "themes": [
+      "energy",
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "A hobby",
+      "Seeing a friend",
+      "Being outside",
+      "Making something",
+      "Music"
+    ]
+  },
+  {
+    "id": "str-irrit-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "dbt",
+    "text": "What made you irritable today? Was it the thing itself, or how full your tank was?",
+    "themes": [
+      "body",
+      "conflict"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "The thing itself",
+      "My full tank",
+      "Both",
+      "Wasn't irritable"
+    ]
+  },
+  {
+    "id": "str-overwhelm-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "dbt",
+    "text": "When you last felt overwhelmed, what helped you come down?",
+    "themes": [
+      "sensory",
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "tipp",
+    "choices": [
+      "Leaving the room",
+      "Quiet",
+      "Breathing",
+      "Moving",
+      "Someone helping",
+      "Not sure"
+    ]
+  },
+  {
+    "id": "str-scale-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "solution-focused",
+    "text": "On a 1 to 5 scale, how well did you handle stress today? What helped you get that score?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "scale",
+    "choices": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ]
+  },
+  {
+    "id": "str-exception-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "solution-focused",
+    "text": "Think of a time a usual stress didn't get to you. What was different?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "I'd slept well",
+      "I was prepared",
+      "I had support",
+      "I was in a good mood",
+      "Can't think of one"
+    ]
+  },
+  {
+    "id": "str-money-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "problem-solving",
+    "text": "Is money adding to your stress right now? What's one small step that would help?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "Yes, a lot",
+      "A little",
+      "No"
+    ]
+  },
+  {
+    "id": "str-health-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "behavioural-activation",
+    "text": "Did you eat, drink water and move today?",
+    "themes": [
+      "body",
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "All three",
+      "Two of them",
+      "One of them",
+      "Not really"
+    ],
+    "variants": [
+      "How did you look after the basics today?"
+    ]
+  },
+  {
+    "id": "str-week-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "problem-solving",
+    "text": "What's the hardest part of the week ahead? What could make it smoother?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 1,
+    "followUp": "You thought ahead about a hard part of your week. How did it go?",
+    "practice": "plan-b",
+    "choices": [
+      "Workload",
+      "A meeting",
+      "A social plan",
+      "A deadline",
+      "Nothing hard"
+    ],
+    "variants": [
+      "What's coming up this week that you'd like to plan for?"
+    ]
+  },
+  {
+    "id": "str-accept-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "act",
+    "text": "What's something hard you can't change right now? What would making room for it look like?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "leaves-on-stream",
+    "choices": [
+      "Breathe with it",
+      "Stop fighting it",
+      "Focus on what I can do",
+      "Not sure"
+    ]
+  },
+  {
+    "id": "str-self-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "compassion-focused",
+    "text": "What would you say to a friend under the same stress you're under?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "practice": "self-compassion-break",
+    "choices": [
+      "'You're doing your best'",
+      "'It's a lot'",
+      "'Take a break'",
+      "'This will pass'"
+    ]
+  },
+  {
+    "id": "self-value-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "act",
+    "text": "What mattered most to you today?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "What did you care about most today?"
+    ],
+    "followUp": "You wrote about what mattered most. Did your week reflect that?",
+    "choices": [
+      "People",
+      "Work done well",
+      "Rest",
+      "Honesty",
+      "Learning",
+      "Fun"
+    ]
+  },
+  {
+    "id": "self-value-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "act",
+    "text": "Choose three words for the person you want to be.",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "format": "list",
+    "practice": "values-action",
+    "choices": [
+      "Kind",
+      "Honest",
+      "Calm",
+      "Brave",
+      "Curious",
+      "Fair"
+    ]
+  },
+  {
+    "id": "self-value-3",
+    "type": "prompt",
+    "track": "self",
+    "approach": "act",
+    "text": "When did you act in line with your values today?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "variants": [
+      "What did you do today that you're quietly proud of?",
+      "What did you do today that fits who you want to be?"
+    ],
+    "choices": [
+      "Was honest",
+      "Helped someone",
+      "Kept going",
+      "Rested",
+      "Learned something"
+    ]
+  },
+  {
+    "id": "self-value-4",
+    "type": "prompt",
+    "track": "self",
+    "approach": "act",
+    "text": "Where is there a gap between what you value and how you spend your time?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 3,
+    "followUp": "You noticed a gap between your values and your time. Have you closed it a little?",
+    "practice": "values-action",
+    "choices": [
+      "Health",
+      "People",
+      "Hobbies",
+      "Rest",
+      "Learning",
+      "No big gap"
+    ]
+  },
+  {
+    "id": "self-critic-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "compassion-focused",
+    "text": "What did your inner critic say today? How would a kind coach say it instead?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Write one harsh thing you said to yourself, then rewrite it kindly."
+    ],
+    "practice": "self-compassion-break",
+    "choices": [
+      "Done",
+      "My critic was quiet",
+      "Too hard to rewrite"
+    ]
+  },
+  {
+    "id": "self-critic-3",
+    "type": "prompt",
+    "track": "self",
+    "approach": "compassion-focused",
+    "text": "What are you still blaming yourself for? What would forgiving yourself look like?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "A mistake",
+      "A relationship",
+      "Work",
+      "The past",
+      "Nothing"
+    ]
+  },
+  {
+    "id": "self-critic-4",
+    "type": "prompt",
+    "track": "self",
+    "approach": "cbt",
+    "text": "What's the evidence for and against the harshest thing you thought about yourself this week?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "thought-check",
+    "choices": [
+      "Done",
+      "More evidence against",
+      "Hard to see"
+    ]
+  },
+  {
+    "id": "self-kind-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "compassion-focused",
+    "text": "One kind thing I did for myself today was...",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Today I looked after myself by..."
+    ],
+    "format": "finish",
+    "choices": [
+      "Rested",
+      "Ate well",
+      "Went outside",
+      "Said no",
+      "Did something fun",
+      "Not today"
+    ]
+  },
+  {
+    "id": "self-kind-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "compassion-focused",
+    "text": "What do you need to hear today?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "'You're OK'",
+      "'Well done'",
+      "'It's not your fault'",
+      "'Rest'",
+      "'Keep going'"
+    ],
+    "variants": [
+      "If a good friend could text you one line now, what should it say?"
+    ]
+  },
+  {
+    "id": "self-strength-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "positive-psychology",
+    "text": "Which of your strengths showed up today?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Patience",
+      "Honesty",
+      "Humour",
+      "Care",
+      "Focus",
+      "Creativity",
+      "Persistence"
+    ]
+  },
+  {
+    "id": "self-strength-3",
+    "type": "prompt",
+    "track": "self",
+    "approach": "positive-psychology",
+    "text": "What's a strength other people see in you that you tend to dismiss?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "Kindness",
+      "Honesty",
+      "Hard work",
+      "Humour",
+      "Calm",
+      "Not sure"
+    ]
+  },
+  {
+    "id": "self-grat-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "positive-psychology",
+    "text": "Name three good things from today, however small.",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Three things you're glad about today.",
+      "Three small good things from today."
+    ],
+    "format": "list",
+    "choices": [
+      "Got three",
+      "Got one or two",
+      "Hard today"
+    ]
+  },
+  {
+    "id": "self-savour-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "positive-psychology",
+    "text": "What's one moment from today you'd like to remember?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "practice": "five-senses",
+    "choices": [
+      "Something I saw",
+      "Something someone said",
+      "Food",
+      "Quiet time",
+      "A laugh"
+    ]
+  },
+  {
+    "id": "self-narr-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "narrative",
+    "text": "If this year were a chapter of your life, what would its title be?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "Rebuilding",
+      "Learning",
+      "Getting through",
+      "Growing",
+      "Settling",
+      "Changing"
+    ]
+  },
+  {
+    "id": "self-narr-3",
+    "type": "prompt",
+    "track": "self",
+    "approach": "narrative",
+    "text": "What story do you tell about yourself that might not be the whole truth?",
+    "themes": [
+      "values",
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 3,
+    "choices": [
+      "'I'm not good enough'",
+      "'I'm too much'",
+      "'I always mess up'",
+      "'I don't fit in'",
+      "None"
+    ]
+  },
+  {
+    "id": "self-narr-4",
+    "type": "prompt",
+    "track": "self",
+    "approach": "narrative",
+    "text": "Think of a hard time you got through. What does it say about you?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "I'm resilient",
+      "I can ask for help",
+      "I keep going",
+      "I adapt"
+    ]
+  },
+  {
+    "id": "self-sf-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "solution-focused",
+    "text": "If tomorrow went really well, what's the first thing you'd notice?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "followUp": "You imagined a really good day. Did any part of it happen?",
+    "choices": [
+      "Waking rested",
+      "Feeling calm",
+      "Getting things done",
+      "Good time with someone"
+    ]
+  },
+  {
+    "id": "self-sf-3",
+    "type": "prompt",
+    "track": "self",
+    "approach": "solution-focused",
+    "text": "What's one small sign that things are moving in a good direction?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "Better sleep",
+      "Fewer bad days",
+      "Better talks",
+      "More energy",
+      "Can't see one yet"
+    ]
+  },
+  {
+    "id": "self-mind-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "mindfulness",
+    "text": "What are you feeling right now, in one or two words?",
+    "themes": [
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Name today's main feeling.",
+      "If your mood were weather, what would it be?"
+    ],
+    "choices": [
+      "Calm",
+      "Tired",
+      "Anxious",
+      "Content",
+      "Irritable",
+      "Flat"
+    ]
+  },
+  {
+    "id": "self-mind-3",
+    "type": "prompt",
+    "track": "self",
+    "approach": "mindfulness",
+    "text": "Notice a feeling without trying to fix it. Where is it, and what's it like?",
+    "themes": [
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "leaves-on-stream",
+    "choices": [
+      "Done",
+      "Hard to stay with it",
+      "No strong feeling"
+    ]
+  },
+  {
+    "id": "self-emotion-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "dbt",
+    "text": "What emotion was strongest today, and what was it trying to tell you?",
+    "themes": [
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "Slow down",
+      "Speak up",
+      "Rest",
+      "Reach out",
+      "Take care"
+    ]
+  },
+  {
+    "id": "self-emotion-3",
+    "type": "prompt",
+    "track": "self",
+    "approach": "dbt",
+    "text": "Did you act on an urge today you later wished you hadn't? What might you try next time?",
+    "themes": [
+      "conflict"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "time-out",
+    "choices": [
+      "Snapped",
+      "Avoided something",
+      "Overate",
+      "Scrolled too much",
+      "No"
+    ]
+  },
+  {
+    "id": "self-opposite-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "dbt",
+    "text": "Is there a feeling pushing you to avoid something? What would the opposite action be?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 3,
+    "choices": [
+      "Reach out",
+      "Start the task",
+      "Go out",
+      "Speak up",
+      "Nothing to avoid"
+    ]
+  },
+  {
+    "id": "self-growth-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "narrative",
+    "text": "What's something you've got better at this year?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Where have you grown lately, even a little?",
+      "What's easier for you now than a year ago?"
+    ],
+    "choices": [
+      "Patience",
+      "Saying no",
+      "Work skills",
+      "Looking after myself",
+      "Not sure yet"
+    ]
+  },
+  {
+    "id": "self-goal-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "behavioural-activation",
+    "text": "What's one small thing you want to do for yourself this week?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "followUp": "You picked something to do for yourself. Did you get to it?",
+    "practice": "one-small-thing",
+    "choices": [
+      "Rest",
+      "A hobby",
+      "Exercise",
+      "See someone",
+      "Something nice"
+    ]
+  },
+  {
+    "id": "self-goal-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "solution-focused",
+    "text": "What would 'good enough' look like for something you're working on?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "Done is fine",
+      "Most of it",
+      "One part",
+      "Still working that out"
+    ],
+    "followUp": "You defined 'good enough' for something. Did it help you finish?"
+  },
+  {
+    "id": "self-rest-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "compassion-focused",
+    "text": "Did you rest today without feeling guilty about it?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Yes",
+      "Rested but felt guilty",
+      "Didn't rest",
+      "Not sure"
+    ]
+  },
+  {
+    "id": "self-joy-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "behavioural-activation",
+    "text": "What made you smile today?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "What was the lightest moment of your day?",
+      "What was the best bit of today?"
+    ],
+    "choices": [
+      "A person",
+      "An animal",
+      "Something funny",
+      "Something I made",
+      "Nothing today"
+    ]
+  },
+  {
+    "id": "self-alone-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "energy-accounting",
+    "text": "How was your time alone today?",
+    "themes": [
+      "energy",
+      "needs"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Restful",
+      "Too little",
+      "Too much",
+      "Didn't have any"
+    ],
+    "variants": [
+      "Did you get enough time to yourself today?"
+    ]
+  },
+  {
+    "id": "self-change-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "act",
+    "text": "What's something you'd like to stop doing? What would you rather do instead?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "Scrolling",
+      "Overworking",
+      "Self-criticism",
+      "Saying yes",
+      "Staying up late"
+    ],
+    "followUp": "You named something you'd like to stop. How's it going?"
+  },
+  {
+    "id": "self-proud-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "positive-psychology",
+    "text": "I'm quietly proud that I...",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Something I handled well this week was..."
+    ],
+    "format": "finish",
+    "choices": [
+      "Spoke up",
+      "Kept calm",
+      "Finished something",
+      "Asked for help",
+      "Rested"
+    ]
+  },
+  {
+    "id": "self-letgo-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "act",
+    "text": "What are you ready to let go of?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "A grudge",
+      "Perfectionism",
+      "A worry",
+      "Guilt",
+      "Not ready yet"
+    ]
+  },
+  {
+    "id": "self-future-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "positive-psychology",
+    "text": "Imagine yourself in five years, doing well. What's one thing that version of you would tell you today?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "'Rest more'",
+      "'It works out'",
+      "'Be kinder to yourself'",
+      "'Keep going'"
+    ]
+  },
+  {
+    "id": "self-check-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "mindfulness",
+    "text": "How's your energy right now?",
+    "themes": [
+      "body",
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Full",
+      "OK",
+      "Low",
+      "Running on empty"
+    ],
+    "variants": [
+      "What's your battery level?"
+    ]
+  },
+  {
+    "id": "self-perfect-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "cbt",
+    "text": "Where are you holding yourself to a higher standard than you'd hold anyone else?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "thought-check",
+    "choices": [
+      "Work",
+      "How I look",
+      "Relationships",
+      "Home",
+      "Nowhere"
+    ]
+  },
+  {
+    "id": "self-learn-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "narrative",
+    "text": "What did today teach you?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "What's one thing you learned today, about anything?"
+    ],
+    "choices": [
+      "About me",
+      "About someone else",
+      "A skill",
+      "A fact",
+      "Nothing new"
+    ]
+  },
+  {
+    "id": "self-body-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "compassion-focused",
+    "text": "What did your body do for you today that you can thank it for?",
+    "themes": [
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Carried me through",
+      "Moved",
+      "Rested",
+      "Healed",
+      "Kept me going"
+    ]
+  },
+  {
+    "id": "self-routine-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "behavioural-activation",
+    "text": "Which part of your daily routine is working well? Which part isn't?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Mornings work",
+      "Evenings work",
+      "Mornings don't",
+      "Evenings don't",
+      "None of it"
+    ],
+    "variants": [
+      "What's one part of your day that runs smoothly?"
+    ]
+  },
+  {
+    "id": "self-mistake-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "compassion-focused",
+    "text": "Think of a recent mistake. What would you tell yourself if you were being fair?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "self-compassion-break",
+    "choices": [
+      "'Everyone makes mistakes'",
+      "'You learned'",
+      "'It was small'",
+      "'It's fixable'"
+    ]
+  },
+  {
+    "id": "self-meaning-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "act",
+    "text": "What gives your life a sense of meaning right now?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 3,
+    "choices": [
+      "People",
+      "Work",
+      "Making things",
+      "Learning",
+      "Nature",
+      "Helping"
+    ]
+  },
+  {
+    "id": "self-small-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "behavioural-activation",
+    "text": "What's one thing you can do in the next hour to look after yourself?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "practice": "one-small-thing",
+    "choices": [
+      "Drink water",
+      "Eat",
+      "Stretch",
+      "Step outside",
+      "Rest",
+      "Message someone"
+    ],
+    "variants": [
+      "What's a tiny kindness you can do for yourself right now?"
+    ]
+  },
+  {
+    "id": "self-play-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "positive-psychology",
+    "text": "When did you last do something just for fun?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Today",
+      "This week",
+      "This month",
+      "Can't remember"
+    ]
+  },
+  {
+    "id": "nd-sensory-4",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "sensory-awareness",
+    "text": "What was the hardest sensory moment today?",
+    "themes": [
+      "sensory"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Which sense got the most overloaded today?"
+    ],
+    "format": "choice",
+    "choices": [
+      "Noise",
+      "Light",
+      "Crowds",
+      "Smells",
+      "Textures or clothes",
+      "None"
+    ],
+    "practice": "sensory-break"
+  },
+  {
+    "id": "nd-sensory-5",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "sensory-awareness",
+    "text": "What sensory thing felt good today?",
+    "themes": [
+      "sensory"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Quiet",
+      "A favourite texture",
+      "Music",
+      "Being outside",
+      "Warm drink",
+      "Dim light"
+    ]
+  },
+  {
+    "id": "nd-sensory-6",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "sensory-awareness",
+    "text": "What would make your main space easier on your senses?",
+    "themes": [
+      "sensory",
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "followUp": "You thought about making your space easier on your senses. Did you change anything?",
+    "choices": [
+      "Softer light",
+      "Less noise",
+      "Less clutter",
+      "A quiet corner",
+      "It's fine"
+    ]
+  },
+  {
+    "id": "nd-sensory-7",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "sensory-awareness",
+    "text": "What sensory tools do you carry, and what's missing?",
+    "themes": [
+      "sensory"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 2,
+    "format": "list",
+    "choices": [
+      "Headphones",
+      "Sunglasses",
+      "Fidget",
+      "Snack",
+      "Missing headphones"
+    ]
+  },
+  {
+    "id": "nd-energy-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "energy-accounting",
+    "text": "What used up the most energy today? What gave some back?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "Today's energy spends and top-ups: what were they?"
+    ],
+    "practice": "sensory-break",
+    "choices": [
+      "Spent: people",
+      "Spent: noise",
+      "Spent: work",
+      "Back: quiet",
+      "Back: interests"
+    ]
+  },
+  {
+    "id": "nd-energy-3",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "energy-accounting",
+    "text": "How much social energy do you have left right now?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Plenty",
+      "Some",
+      "Very little",
+      "None"
+    ],
+    "variants": [
+      "How's your people battery?"
+    ]
+  },
+  {
+    "id": "nd-energy-4",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "energy-accounting",
+    "text": "Plan tomorrow's energy: what's the big spend, and when can you recharge?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "followUp": "You planned your energy for a day. Did the plan help?",
+    "practice": "plan-b",
+    "choices": [
+      "Planned",
+      "Too unpredictable to plan",
+      "Day off"
+    ]
+  },
+  {
+    "id": "nd-energy-5",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "energy-accounting",
+    "text": "After social time, how long do you usually need to recover?",
+    "themes": [
+      "energy",
+      "connection"
+    ],
+    "people": [
+      "self",
+      "friend"
+    ],
+    "depth": 2,
+    "choices": [
+      "An hour",
+      "An evening",
+      "A day",
+      "Longer",
+      "I don't need to"
+    ]
+  },
+  {
+    "id": "nd-mask-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "double-empathy",
+    "text": "Where did you feel you had to act differently from your natural self today?",
+    "themes": [
+      "energy",
+      "communication"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 2,
+    "variants": [
+      "Where did you mask today, and how much did it cost?"
+    ],
+    "practice": "sensory-break",
+    "choices": [
+      "At work",
+      "With family",
+      "Out in public",
+      "Didn't mask today"
+    ]
+  },
+  {
+    "id": "nd-mask-3",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "double-empathy",
+    "text": "Who can you fully be yourself with? What makes that possible?",
+    "themes": [
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 2,
+    "choices": [
+      "Partner",
+      "Family",
+      "A friend",
+      "Online friends",
+      "Nobody yet"
+    ]
+  },
+  {
+    "id": "nd-mask-4",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "compassion-focused",
+    "text": "What would change if you masked a little less in one place?",
+    "themes": [
+      "self-criticism",
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 3,
+    "choices": [
+      "More energy",
+      "Less tired after",
+      "People might not get it",
+      "Not sure"
+    ]
+  },
+  {
+    "id": "nd-routine-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "energy-accounting",
+    "text": "Did anything unexpected change your plans today? How did you handle it?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "variants": [
+      "How did today's surprises land?",
+      "How did changes to your plans go today?"
+    ],
+    "practice": "plan-b",
+    "choices": [
+      "Handled it well",
+      "It threw me off",
+      "Needed time to recover",
+      "No surprises"
+    ]
+  },
+  {
+    "id": "nd-routine-3",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "problem-solving",
+    "text": "What part of your routine is most important to protect?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "Mornings",
+      "Meals",
+      "Bedtime",
+      "Work start",
+      "Weekends"
+    ]
+  },
+  {
+    "id": "nd-routine-4",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "problem-solving",
+    "text": "What's your plan B for when a routine gets disrupted?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 2,
+    "practice": "plan-b",
+    "choices": [
+      "Have one",
+      "Need one",
+      "Not needed"
+    ],
+    "followUp": "You thought about a plan B. Did you need it?"
+  },
+  {
+    "id": "nd-interest-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "behavioural-activation",
+    "text": "How much time did you get with your interests today?",
+    "themes": [
+      "energy",
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Plenty",
+      "A bit",
+      "None",
+      "Couldn't focus on them"
+    ],
+    "variants": [
+      "Did you get to do something you love today?"
+    ]
+  },
+  {
+    "id": "nd-interest-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "positive-psychology",
+    "text": "What's an interest you'd love to talk about for an hour? What do you love about it?",
+    "themes": [
+      "energy",
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Got one",
+      "Hard to choose",
+      "Not right now"
+    ]
+  },
+  {
+    "id": "nd-interest-3",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "behavioural-activation",
+    "text": "How do your interests help you recharge?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "Calms me",
+      "Absorbs me",
+      "Gives me energy",
+      "Gives me something to look forward to"
+    ]
+  },
+  {
+    "id": "nd-comm-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "double-empathy",
+    "text": "Did someone say something that was unclear to you today? What would have made it clearer?",
+    "themes": [
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 1,
+    "choices": [
+      "Written down",
+      "More detail",
+      "Plain words",
+      "An example",
+      "All was clear"
+    ],
+    "variants": [
+      "Was anything said today that left you guessing?"
+    ]
+  },
+  {
+    "id": "nd-comm-3",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "double-empathy",
+    "text": "What's your preferred way to have a hard conversation?",
+    "themes": [
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "format": "choice",
+    "choices": [
+      "In writing first",
+      "Face to face",
+      "Side by side, walking",
+      "With time to prepare",
+      "Short and direct"
+    ]
+  },
+  {
+    "id": "nd-comm-4",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "double-empathy",
+    "text": "When were you misunderstood recently? What did you actually mean?",
+    "themes": [
+      "feeling-unheard",
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "practice": "clear-meaning",
+    "choices": [
+      "At work",
+      "At home",
+      "With a friend",
+      "Online",
+      "Not recently"
+    ]
+  },
+  {
+    "id": "nd-comm-5",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "assertiveness",
+    "text": "Write a short script for asking someone to be more direct with you.",
+    "themes": [
+      "needs",
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 2,
+    "practice": "clear-meaning",
+    "choices": [
+      "Done",
+      "Hard to word",
+      "Not needed"
+    ]
+  },
+  {
+    "id": "nd-shutdown-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "sensory-awareness",
+    "text": "What are your warning signs before a shutdown or meltdown?",
+    "themes": [
+      "energy",
+      "sensory"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "followUp": "You listed your early warning signs. Have you noticed any since?",
+    "format": "list",
+    "choices": [
+      "Got a list",
+      "Not sure of them yet",
+      "Don't have these"
+    ]
+  },
+  {
+    "id": "nd-shutdown-3",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "sensory-awareness",
+    "text": "What would you like people close to you to do when you're overloaded?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "partner",
+      "family"
+    ],
+    "depth": 2,
+    "choices": [
+      "Give me space",
+      "Keep it quiet",
+      "Don't ask questions",
+      "Stay close",
+      "Help me leave"
+    ]
+  },
+  {
+    "id": "nd-transition-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "energy-accounting",
+    "text": "Which transition was hardest today?",
+    "themes": [
+      "energy",
+      "after-work"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Waking up",
+      "Starting work",
+      "Switching tasks",
+      "Coming home",
+      "Going to bed"
+    ],
+    "practice": "arrival-pause"
+  },
+  {
+    "id": "nd-focus-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "problem-solving",
+    "text": "When did you focus best today? What helped?",
+    "themes": [
+      "work-stress",
+      "energy"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 1,
+    "choices": [
+      "Morning",
+      "Quiet room",
+      "Headphones",
+      "Interesting task",
+      "Didn't focus"
+    ],
+    "variants": [
+      "What helped you concentrate today?"
+    ]
+  },
+  {
+    "id": "nd-focus-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "problem-solving",
+    "text": "What breaks your focus most, and what could you shield yourself from?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 2,
+    "choices": [
+      "Noise",
+      "Messages",
+      "People",
+      "Hunger",
+      "My own thoughts"
+    ]
+  },
+  {
+    "id": "nd-self-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "compassion-focused",
+    "text": "What's one thing about how your brain works that you're glad about?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Noticing details",
+      "Deep focus",
+      "Honesty",
+      "Memory",
+      "Seeing patterns"
+    ]
+  },
+  {
+    "id": "nd-self-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "compassion-focused",
+    "text": "Where are you judging yourself by a standard that wasn't built for how you work?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "practice": "self-compassion-break",
+    "choices": [
+      "Social events",
+      "Work pace",
+      "Small talk",
+      "Multitasking",
+      "Nowhere"
+    ]
+  },
+  {
+    "id": "nd-social-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "double-empathy",
+    "text": "What kind of social plans feel good, rather than draining?",
+    "themes": [
+      "connection",
+      "energy"
+    ],
+    "people": [
+      "friend"
+    ],
+    "depth": 1,
+    "variants": [
+      "What makes a social plan feel doable to you?"
+    ],
+    "choices": [
+      "Short",
+      "Small",
+      "With a plan",
+      "Quiet place",
+      "With an activity"
+    ]
+  },
+  {
+    "id": "nd-social-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "energy-accounting",
+    "text": "Is there an event coming up? What would make it easier (arrive early, leave early, a quiet spot)?",
+    "themes": [
+      "energy",
+      "needs"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 2,
+    "followUp": "You planned for an event. How did it go, and did the plan help?",
+    "practice": "plan-b",
+    "choices": [
+      "Arrive early",
+      "Leave early",
+      "Quiet spot",
+      "Go with someone",
+      "Nothing coming up"
+    ]
+  },
+  {
+    "id": "nd-info-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "double-empathy",
+    "text": "What information would have made today easier to handle?",
+    "themes": [
+      "communication",
+      "work-stress"
+    ],
+    "people": [
+      "work"
+    ],
+    "depth": 1,
+    "choices": [
+      "Plans ahead",
+      "Who'll be there",
+      "How long it lasts",
+      "What's expected",
+      "All was clear"
+    ]
+  },
+  {
+    "id": "nd-demand-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "energy-accounting",
+    "text": "Did any request today feel like too much, even if small? What was it about it?",
+    "themes": [
+      "energy",
+      "needs"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 2,
+    "choices": [
+      "Yes, it was the timing",
+      "Yes, too many at once",
+      "Yes, it was unclear",
+      "No"
+    ]
+  },
+  {
+    "id": "nd-stim-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "sensory-awareness",
+    "text": "What helps you settle when you feel restless?",
+    "themes": [
+      "sensory",
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Moving",
+      "Fidgeting",
+      "Music",
+      "Pressure (blanket, hug)",
+      "Pacing",
+      "Something to chew"
+    ],
+    "variants": [
+      "What settles your body when it's buzzing?"
+    ]
+  },
+  {
+    "id": "nd-strength-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "positive-psychology",
+    "text": "What's a strength that comes from the way you think?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "format": "choice",
+    "choices": [
+      "Noticing details",
+      "Honesty",
+      "Deep focus",
+      "Pattern spotting",
+      "Loyalty",
+      "Fairness"
+    ]
+  },
+  {
+    "id": "life-mornings",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "routines",
+    "title": "Mornings",
+    "format": "this_or_that",
+    "text": "Sleep in or up early?",
+    "choices": [
+      "Sleep in",
+      "Up early"
+    ]
+  },
+  {
+    "id": "life-plans",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "routines",
+    "title": "Plans",
+    "format": "this_or_that",
+    "text": "Planned day or go with the flow?",
+    "choices": [
+      "Planned",
+      "Go with the flow"
+    ]
+  },
+  {
+    "id": "life-routine-same",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "routines",
+    "title": "Routine",
+    "format": "pick_one",
+    "text": "How much sameness do you like in a day?",
+    "choices": [
+      "Same every day",
+      "Mostly the same",
+      "A mix",
+      "Lots of variety"
+    ]
+  },
+  {
+    "id": "life-lists",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "routines",
+    "title": "Keeping track",
+    "format": "pick_any",
+    "text": "How do you keep track of things?",
+    "choices": [
+      "Lists on paper",
+      "Phone notes",
+      "Calendar",
+      "In my head",
+      "Reminders",
+      "Someone else helps"
+    ]
+  },
+  {
+    "id": "life-bedtime",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "sleep",
+    "title": "Bedtime",
+    "format": "this_or_that",
+    "text": "Night owl or early bird?",
+    "choices": [
+      "Night owl",
+      "Early bird"
+    ]
+  },
+  {
+    "id": "life-sleep-hours",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "sleep",
+    "title": "Sleep you need",
+    "format": "pick_one",
+    "text": "How much sleep do you need to feel OK?",
+    "choices": [
+      "Under 6 hours",
+      "6 to 7",
+      "7 to 8",
+      "Over 8"
+    ]
+  },
+  {
+    "id": "life-sleep-help",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "sleep",
+    "title": "Falling asleep",
+    "format": "pick_any",
+    "text": "What helps you fall asleep?",
+    "choices": [
+      "Dark room",
+      "White noise",
+      "Reading",
+      "A podcast",
+      "Cool room",
+      "Weighted blanket"
+    ]
+  },
+  {
+    "id": "life-naps",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "sleep",
+    "title": "Naps",
+    "format": "this_or_that",
+    "text": "Naps: yes or no?",
+    "choices": [
+      "Love a nap",
+      "Not for me"
+    ]
+  },
+  {
+    "id": "life-peak",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "energy_times",
+    "title": "Best time of day",
+    "format": "pick_one",
+    "text": "When is your energy best?",
+    "choices": [
+      "Early morning",
+      "Late morning",
+      "Afternoon",
+      "Evening",
+      "Late night"
+    ]
+  },
+  {
+    "id": "life-slump",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "energy_times",
+    "title": "Energy dip",
+    "format": "pick_one",
+    "text": "When do you usually hit a slump?",
+    "choices": [
+      "Mid-morning",
+      "After lunch",
+      "Late afternoon",
+      "Evening",
+      "No set time"
+    ]
+  },
+  {
+    "id": "life-hard-tasks",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "energy_times",
+    "title": "Hard tasks",
+    "format": "this_or_that",
+    "text": "Hard task first, or warm up with easy ones?",
+    "choices": [
+      "Hard first",
+      "Easy first"
+    ]
+  },
+  {
+    "id": "life-week-energy",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "energy_times",
+    "title": "Best day",
+    "format": "pick_one",
+    "text": "Which part of the week suits you best?",
+    "choices": [
+      "Start of the week",
+      "Middle",
+      "End of the week",
+      "Weekend"
+    ]
+  },
+  {
+    "id": "life-social-size",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "Group size",
+    "format": "this_or_that",
+    "text": "One-on-one or a group?",
+    "choices": [
+      "One-on-one",
+      "Group"
+    ]
+  },
+  {
+    "id": "life-social-place",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "Meeting up",
+    "format": "this_or_that",
+    "text": "Go out or stay in?",
+    "choices": [
+      "Go out",
+      "Stay in"
+    ]
+  },
+  {
+    "id": "life-social-often",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "Social time",
+    "format": "pick_one",
+    "text": "How often do you like to see people outside work or home?",
+    "choices": [
+      "Most days",
+      "A few times a week",
+      "Once a week",
+      "Every couple of weeks",
+      "Rarely"
+    ]
+  },
+  {
+    "id": "life-social-activity",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "Social activities",
+    "format": "pick_any",
+    "text": "What do you like doing with others?",
+    "choices": [
+      "Eating together",
+      "Games",
+      "Walks",
+      "Watching something",
+      "Making things",
+      "Just talking"
+    ]
+  },
+  {
+    "id": "life-hobbies",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "interests",
+    "title": "Interests",
+    "format": "pick_any",
+    "text": "Which of these do you enjoy?",
+    "choices": [
+      "Music",
+      "Games",
+      "Reading",
+      "Making things",
+      "Tech",
+      "Nature",
+      "Cooking",
+      "Sport"
+    ]
+  },
+  {
+    "id": "life-media",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "interests",
+    "title": "Stories",
+    "format": "this_or_that",
+    "text": "Books or shows?",
+    "choices": [
+      "Books",
+      "Shows"
+    ]
+  },
+  {
+    "id": "life-deep-wide",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "interests",
+    "title": "Interest style",
+    "format": "this_or_that",
+    "text": "Go deep on one interest, or dabble in many?",
+    "choices": [
+      "Deep on one",
+      "Dabble in many"
+    ]
+  },
+  {
+    "id": "life-new-thing",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "interests",
+    "title": "Trying new things",
+    "format": "pick_one",
+    "text": "How do you feel about trying something new?",
+    "choices": [
+      "Love it",
+      "Like it with a bit of notice",
+      "Prefer what I know",
+      "Depends what it is"
+    ]
+  },
+  {
+    "id": "life-food-cook",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Cooking",
+    "format": "this_or_that",
+    "text": "Cook or order in?",
+    "choices": [
+      "Cook",
+      "Order in"
+    ]
+  },
+  {
+    "id": "life-food-same",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Meals",
+    "format": "this_or_that",
+    "text": "Favourite meals on repeat, or something new?",
+    "choices": [
+      "Favourites",
+      "Something new"
+    ]
+  },
+  {
+    "id": "life-food-texture",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Food textures",
+    "format": "pick_any",
+    "text": "Which food textures do you avoid?",
+    "choices": [
+      "Mushy",
+      "Slimy",
+      "Crunchy",
+      "Mixed textures",
+      "Lumpy",
+      "None really"
+    ]
+  },
+  {
+    "id": "life-food-time",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Eating pattern",
+    "format": "pick_one",
+    "text": "How regular are your meals?",
+    "choices": [
+      "Very regular",
+      "Mostly regular",
+      "I forget to eat",
+      "I graze all day"
+    ]
+  },
+  {
+    "id": "life-move-kind",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "movement",
+    "title": "Moving",
+    "format": "pick_any",
+    "text": "How do you like to move?",
+    "choices": [
+      "Walking",
+      "Gym",
+      "Cycling",
+      "Swimming",
+      "Team sport",
+      "Yoga or stretching",
+      "Not much"
+    ]
+  },
+  {
+    "id": "life-move-where",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "movement",
+    "title": "Exercise setting",
+    "format": "this_or_that",
+    "text": "Indoors or outdoors?",
+    "choices": [
+      "Indoors",
+      "Outdoors"
+    ]
+  },
+  {
+    "id": "life-move-who",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "movement",
+    "title": "Exercise company",
+    "format": "this_or_that",
+    "text": "Exercise alone or with others?",
+    "choices": [
+      "Alone",
+      "With others"
+    ]
+  },
+  {
+    "id": "life-move-why",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "movement",
+    "title": "Why you move",
+    "format": "pick_any",
+    "text": "What do you get from moving?",
+    "choices": [
+      "Calmer head",
+      "Better sleep",
+      "Fitness",
+      "Time outside",
+      "Time alone",
+      "Social time"
+    ]
+  },
+  {
+    "id": "life-home-tidy",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "home",
+    "title": "Tidiness",
+    "format": "this_or_that",
+    "text": "Tidy and minimal, or cosy and full?",
+    "choices": [
+      "Tidy and minimal",
+      "Cosy and full"
+    ]
+  },
+  {
+    "id": "life-home-sound",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "home",
+    "title": "Background sound",
+    "format": "pick_one",
+    "text": "What do you like in the background at home?",
+    "choices": [
+      "Silence",
+      "Music",
+      "TV or podcast",
+      "Nature sounds",
+      "Depends on my mood"
+    ]
+  },
+  {
+    "id": "life-home-light",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "home",
+    "title": "Lighting",
+    "format": "this_or_that",
+    "text": "Bright lights or soft lamps?",
+    "choices": [
+      "Bright",
+      "Soft"
+    ]
+  },
+  {
+    "id": "life-home-spot",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "home",
+    "title": "Favourite spot",
+    "format": "pick_one",
+    "text": "Where do you like to unwind at home?",
+    "choices": [
+      "Bedroom",
+      "Couch",
+      "Desk",
+      "Outside",
+      "Kitchen",
+      "Anywhere quiet"
+    ]
+  },
+  {
+    "id": "life-screen-time",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "screens",
+    "title": "Screen time",
+    "format": "pick_one",
+    "text": "How do you feel about your screen time?",
+    "choices": [
+      "Happy with it",
+      "A bit too much",
+      "Way too much",
+      "Don't think about it"
+    ]
+  },
+  {
+    "id": "life-screen-bed",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "screens",
+    "title": "Phone at night",
+    "format": "this_or_that",
+    "text": "Phone in the bedroom or outside it?",
+    "choices": [
+      "In the bedroom",
+      "Outside it"
+    ]
+  },
+  {
+    "id": "life-screen-use",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "screens",
+    "title": "Screens for",
+    "format": "pick_any",
+    "text": "What are screens mostly for, for you?",
+    "choices": [
+      "Unwinding",
+      "Keeping in touch",
+      "Learning",
+      "Games",
+      "News",
+      "Work"
+    ]
+  },
+  {
+    "id": "life-notifications",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "screens",
+    "title": "Notifications",
+    "format": "this_or_that",
+    "text": "Notifications on or mostly off?",
+    "choices": [
+      "Mostly on",
+      "Mostly off"
+    ]
+  },
+  {
+    "id": "life-weekend-pace",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "title": "Weekend pace",
+    "format": "this_or_that",
+    "text": "Busy weekend or slow weekend?",
+    "choices": [
+      "Busy",
+      "Slow"
+    ]
+  },
+  {
+    "id": "life-weekend-plan",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "title": "Weekend plans",
+    "format": "this_or_that",
+    "text": "Plan the weekend or decide on the day?",
+    "choices": [
+      "Plan it",
+      "On the day"
+    ]
+  },
+  {
+    "id": "life-weekend-best",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "title": "Ideal weekend",
+    "format": "pick_any",
+    "text": "What's in an ideal weekend?",
+    "choices": [
+      "Lie-in",
+      "Time outside",
+      "Seeing people",
+      "Hobbies",
+      "Getting jobs done",
+      "Doing nothing"
+    ]
+  },
+  {
+    "id": "life-holiday",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "title": "Holidays",
+    "format": "this_or_that",
+    "text": "Holiday: explore or relax?",
+    "choices": [
+      "Explore",
+      "Relax"
+    ]
+  },
+  {
+    "id": "life-learn-how",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "learning",
+    "title": "How you learn",
+    "format": "pick_any",
+    "text": "How do you learn best?",
+    "choices": [
+      "Reading",
+      "Videos",
+      "Doing it",
+      "Being shown",
+      "Taking notes",
+      "Talking it through"
+    ]
+  },
+  {
+    "id": "life-learn-instr",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "learning",
+    "title": "Instructions",
+    "format": "this_or_that",
+    "text": "Read the manual or figure it out?",
+    "choices": [
+      "Read the manual",
+      "Figure it out"
+    ]
+  },
+  {
+    "id": "life-learn-now",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "learning",
+    "title": "Learning now",
+    "format": "pick_one",
+    "text": "Are you learning anything at the moment?",
+    "choices": [
+      "Yes, and loving it",
+      "Yes, it's hard going",
+      "I'd like to",
+      "Not right now"
+    ]
+  },
+  {
+    "id": "life-learn-mistake",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "learning",
+    "title": "Getting it wrong",
+    "format": "pick_one",
+    "text": "When learning, how do you feel about mistakes?",
+    "choices": [
+      "Fine, part of it",
+      "Frustrating",
+      "I avoid trying until I'm sure",
+      "Depends who's watching"
+    ]
+  },
+  {
+    "id": "life-comm-call",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "communication",
+    "title": "Calls or texts",
+    "format": "this_or_that",
+    "text": "Call or text?",
+    "choices": [
+      "Call",
+      "Text"
+    ]
+  },
+  {
+    "id": "life-comm-reply",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "communication",
+    "title": "Replying",
+    "format": "pick_one",
+    "text": "How quickly do you usually reply to messages?",
+    "choices": [
+      "Right away",
+      "Within a few hours",
+      "When I have the energy",
+      "I often forget"
+    ]
+  },
+  {
+    "id": "life-comm-style",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "communication",
+    "title": "Talking style",
+    "format": "this_or_that",
+    "text": "Straight to the point, or a bit of small talk first?",
+    "choices": [
+      "Straight to the point",
+      "Small talk first"
+    ]
+  },
+  {
+    "id": "life-comm-news",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "communication",
+    "title": "Hearing news",
+    "format": "this_or_that",
+    "text": "Bad news: all at once, or gently?",
+    "choices": [
+      "All at once",
+      "Gently"
     ]
   }
 ]

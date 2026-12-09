@@ -32,6 +32,10 @@ data class Entry(
     val reflection: String? = null,
     val landed: Boolean? = null,
     val tags: EntryTags? = null,
+    /** Which wording was shown: 0 is the main text, then the variants in order. */
+    val variant: Int = 0,
+    /** Set when this answers a follow-up on an earlier entry. */
+    val followUpOf: String? = null,
 )
 
 @Serializable
@@ -163,6 +167,7 @@ object Journal {
             today = today,
             stress = stress,
             personRole = personRole,
+            maxDepth = Variety.maxDepth(state, byId),
         )
     }
 }

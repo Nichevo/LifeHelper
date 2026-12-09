@@ -31,6 +31,8 @@ import app.lifehelper.core.Entry
 import app.lifehelper.core.Journal
 import app.lifehelper.core.LibraryItem
 import app.lifehelper.core.Matcher
+import app.lifehelper.core.Format
+import app.lifehelper.core.Variety
 import app.lifehelper.ui.Navigation
 import kotlin.random.Random
 import app.lifehelper.core.PersonRole
@@ -70,7 +72,7 @@ private data class Who(val role: PersonRole, val name: String?)
 fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) -> Unit) {
     val state by Repo.state.collectAsState()
     val today = Repo.today()
-    val todays = Journal.entriesForDay(state, today).sortedBy { it.createdAt }
+    val todays = Journal.entriesForDay(state, today).filter { it.followUpOf == null }.sortedBy { it.createdAt }
     val latest = todays.lastOrNull()
 
     var answeringAnother by rememberSaveable { mutableStateOf(false) }
@@ -92,7 +94,10 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
             .sortedByDescending { it.item.id == preferred }
     }
     val current = ranked.getOrNull(skips % ranked.size.coerceAtLeast(1))
+    val variant = current?.let { Variety.wordingIndex(state, it.item) } ?: 0
     val quickQuestion = ProfileLogic.nextQuickQuestion(state, Repo.library, today)
+    val lifestyleQuestion = ProfileLogic.nextQuickQuestion(state, Repo.library, today, lifestyle = true)
+    val followUp = Variety.dueFollowUp(state, Repo.byId, today)
 
     fun save() {
         val item = current?.item ?: return
@@ -108,6 +113,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
             choice = choice,
             text = answer.trim(),
             reflection = Reflections.forEntry(item, choice, answer),
+            variant = variant,
         )
         Repo.update { Journal.addEntry(it, entry) }
         safety = Safety.check(listOfNotNull(entry.text, entry.choice).joinToString(" "))
@@ -130,7 +136,9 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
         }
     }
     val quick: @Composable () -> Unit = {
+        if (followUp != null) FollowUpCard(followUp.first, followUp.second, today, mood, stress)
         if (quickQuestion != null) QuickQuestionCard(quickQuestion, today)
+        if (lifestyleQuestion != null) LifestyleQuestionCard(lifestyleQuestion, today)
     }
     val stressNow: @Composable () -> Unit = {
         SecondaryButton("Stressed right now? 2-minute reset", { onOpenPractice("slow-breathing") }, Modifier.fillMaxWidth())
@@ -145,7 +153,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
                 people = state.profile.people.map { Who(it.role, it.name) },
                 onWho = { w -> whoRole = w?.role; whoName = w?.name; skips = 0 },
             )
-            if (current != null) PromptCard(current.item, current.reasons) { skips++; choice = null }
+            if (current != null) PromptCard(current.item, variant, current.reasons) { skips++; choice = null }
         }
         right = {
             if (current != null) {
@@ -207,10 +215,12 @@ private fun CheckInCard(
 }
 
 @Composable
-private fun PromptCard(item: LibraryItem, reasons: List<String>, onAnother: () -> Unit) {
+private fun PromptCard(item: LibraryItem, variant: Int, reasons: List<String>, onAnother: () -> Unit) {
     LhCard(dark = true) {
-        Text("TODAY'S PROMPT", color = Palette.Mint, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        Text(item.text, color = Palette.NightText, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp)
+        val kind = item.format?.label?.uppercase()?.let { " · $it" } ?: ""
+        Text("TODAY'S PROMPT$kind", color = Palette.Mint, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        if (item.depth > 1) Hint(if (item.depth == 3) "Deeper prompt (level 3)" else "Deeper prompt (level 2)", Palette.NightMuted)
+        Text(Variety.text(item, variant), color = Palette.NightText, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp)
         if (reasons.isNotEmpty()) Hint("Why this one: ${reasons.first()}.", Palette.NightMuted)
         item.source?.let { Hint("From: $it", Palette.NightMuted) }
         SecondaryButton("Another prompt", onAnother, onDark = true)
@@ -238,7 +248,15 @@ private fun AnswerCard(
             value = answer,
             onValueChange = onAnswer,
             modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
-            placeholder = { Text("A sentence is enough.") },
+            placeholder = {
+                Text(
+                    when (item.format) {
+                        Format.FINISH -> "Finish it in your own words."
+                        Format.LIST -> "1.\n2.\n3."
+                        else -> "A sentence is enough."
+                    },
+                )
+            },
         )
         PrimaryButton("Save", onSave, enabled = choice != null || answer.isNotBlank())
         Hint("Saved only on this phone, encrypted.")
@@ -249,7 +267,7 @@ private fun AnswerCard(
 private fun ReflectionCard(entry: Entry, onOpenPractice: (String) -> Unit) {
     val item = Repo.byId[entry.promptId]
     LhCard {
-        Hint(item?.text ?: "")
+        Hint(item?.let { Variety.text(it, entry.variant) } ?: "")
         CardTitle("Reflection")
         Text(entry.reflection ?: "", fontSize = 14.sp, color = Palette.Ink, lineHeight = 21.sp)
         val working by Assistant.working.collectAsState()
@@ -298,5 +316,81 @@ private fun QuickQuestionCard(item: LibraryItem, today: Long) {
             }, enabled = picked.isNotEmpty())
             SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
         }
+    }
+}
+
+/** A short check-back on an answer from a few days ago. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FollowUpCard(original: Entry, item: LibraryItem, today: Long, mood: Int, stress: Int) {
+    var picked by rememberSaveable(original.id) { mutableStateOf<String?>(null) }
+    var text by rememberSaveable(original.id) { mutableStateOf("") }
+    val date = LocalDate.ofEpochDay(original.day).format(DateTimeFormatter.ofPattern("EEEE d MMMM"))
+    LhCard {
+        Text("FOLLOWING UP", color = Palette.Teal, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Hint("On $date you answered: ${Variety.text(item, original.variant)}")
+        val said = listOfNotNull(original.choice, original.text.takeIf { it.isNotBlank() }?.let { if (it.length > 140) it.take(139) + "…" else it })
+        if (said.isNotEmpty()) Hint("You said: " + said.joinToString(" · "), Palette.TealDeep)
+        Text(item.followUp ?: "", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Palette.Ink)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Better", "About the same", "Harder", "Didn't get to it").forEach { c ->
+                SelectChip(c, picked == c, { picked = if (picked == c) null else c }, pill = false)
+            }
+        }
+        OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), placeholder = { Text("Anything to add? (optional)") })
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrimaryButton("Save", {
+                val entry = Entry(
+                    id = UUID.randomUUID().toString(),
+                    day = today,
+                    createdAt = System.currentTimeMillis(),
+                    promptId = item.id,
+                    mood = mood,
+                    stress = stress,
+                    personRole = original.personRole,
+                    personName = original.personName,
+                    choice = picked,
+                    text = text.trim(),
+                    followUpOf = original.id,
+                )
+                Repo.update { Journal.addEntry(it, entry) }
+                Assistant.afterSave(entry.id, Safety.check(listOfNotNull(entry.text, entry.choice).joinToString(" ")))
+            }, Modifier.weight(1f), enabled = picked != null || text.isNotBlank())
+            SecondaryButton("Not now", { Repo.update { Variety.skipFollowUp(it, original.id, today) } }, Modifier.weight(1f))
+        }
+    }
+}
+
+/** The casual daily question: this-or-that, pick one, or pick any. Tapping answers straight away where it can. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LifestyleQuestionCard(item: LibraryItem, today: Long) {
+    val picked = remember(item.id) { mutableStateListOf<String>() }
+    fun answer(choices: List<String>) = Repo.update { ProfileLogic.answerQuickQuestion(it, item, choices, today) }
+    LhCard {
+        Text("JUST FOR FUN · ${(item.format?.label ?: "Pick one").uppercase()}", color = Palette.Teal, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
+        when (item.format) {
+            Format.THIS_OR_THAT -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item.choices.forEach { c -> PrimaryButton(c, { answer(listOf(c)) }, Modifier.weight(1f)) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SecondaryButton("Depends", { answer(listOf("Depends")) }, Modifier.weight(1f))
+                    SecondaryButton("Both", { answer(listOf("Both")) }, Modifier.weight(1f))
+                }
+            }
+            Format.PICK_ANY -> {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item.choices.forEach { c -> SelectChip(c, c in picked, { if (c in picked) picked.remove(c) else picked.add(c) }, pill = false) }
+                }
+                PrimaryButton("Save", { answer(picked.toList()) }, enabled = picked.isNotEmpty())
+            }
+            else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                item.choices.forEach { c -> SelectChip(c, false, { answer(listOf(c)) }, pill = false) }
+            }
+        }
+        SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
+        Hint("Builds up the lifestyle part of your profile. You can see and change it under Me.")
     }
 }

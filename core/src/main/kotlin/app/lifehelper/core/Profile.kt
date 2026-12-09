@@ -88,9 +88,21 @@ object ProfileLogic {
         ProfileArea.CARE -> "Feeling cared for"
         ProfileArea.VALUES -> "Values"
         ProfileArea.FAMILY -> "Family patterns"
+        ProfileArea.ROUTINES -> "Routines"
+        ProfileArea.SLEEP -> "Sleep"
+        ProfileArea.ENERGY_TIMES -> "Best times of day"
+        ProfileArea.SOCIAL -> "Social life"
+        ProfileArea.INTERESTS -> "Interests"
+        ProfileArea.FOOD -> "Food"
+        ProfileArea.MOVEMENT -> "Moving"
+        ProfileArea.HOME -> "Home"
+        ProfileArea.SCREENS -> "Screens"
+        ProfileArea.WEEKENDS -> "Weekends"
+        ProfileArea.LEARNING -> "Learning"
+        ProfileArea.COMMUNICATION -> "Talking and messaging"
     }
 
-    private fun factText(area: ProfileArea, choice: String): String = when (area) {
+    private fun factText(item: LibraryItem, area: ProfileArea, choice: String): String = when (area) {
         ProfileArea.STRESS_SIGNALS -> "An early sign of stress for you: ${choice.lowercase()}"
         ProfileArea.RECHARGE -> "You recharge with: ${choice.lowercase()}"
         ProfileArea.SENSORY -> "Wears you down: ${choice.lowercase()}"
@@ -98,25 +110,35 @@ object ProfileLogic {
         ProfileArea.CARE -> "You feel cared for through: ${choice.lowercase()}"
         ProfileArea.VALUES -> "Something you value: ${choice.lowercase()}"
         ProfileArea.FAMILY -> "From family: ${choice.lowercase()}"
+        else -> "${item.title ?: areaLabel(area)}: ${choice.lowercase()}"
     }
 
-    /** True if a quick question was already answered (or skipped) today. */
-    fun quickQuestionDoneToday(state: JournalState, today: Long): Boolean =
-        state.profile.answers.any { it.day == today } || state.shown.any { (id, day) -> id.startsWith(SKIP_PREFIX) && day == today }
+    /** Lifestyle questions have ids starting with this, so a skip can be told apart. */
+    const val LIFESTYLE_PREFIX = "life-"
+
+    /** True if a quick question of this kind was already answered (or skipped) today. */
+    fun quickQuestionDoneToday(state: JournalState, today: Long, lifestyle: Boolean = false): Boolean =
+        state.profile.answers.any { it.day == today && it.area.lifestyle == lifestyle } ||
+            state.shown.any { (id, day) ->
+                day == today && id.startsWith(SKIP_PREFIX) && id.removePrefix(SKIP_PREFIX).startsWith(LIFESTYLE_PREFIX) == lifestyle
+            }
 
     /**
      * Today's quick question: from the area with the fewest answers (that is not turned off),
      * preferring questions never answered. Null if already done today or nothing is left.
+     * One reflective question and one casual lifestyle question a day, each on its own.
      */
-    fun nextQuickQuestion(state: JournalState, library: List<LibraryItem>, today: Long): LibraryItem? {
-        if (quickQuestionDoneToday(state, today)) return null
+    fun nextQuickQuestion(state: JournalState, library: List<LibraryItem>, today: Long, lifestyle: Boolean = false): LibraryItem? {
+        if (quickQuestionDoneToday(state, today, lifestyle)) return null
         val answered = state.profile.answers.map { it.questionId }.toSet()
         val questions = library.filter {
-            it.type == ItemType.QUICK_QUESTION && it.area != null && it.area !in state.profile.areasOff
+            it.type == ItemType.QUICK_QUESTION && it.area != null && it.area.lifestyle == lifestyle && it.area !in state.profile.areasOff
         }
         if (questions.isEmpty()) return null
         val countByArea = state.profile.answers.groupingBy { it.area }.eachCount()
         val fresh = questions.filter { it.id !in answered }
+        // Once every lifestyle question is answered, they rest instead of repeating.
+        if (lifestyle && fresh.isEmpty()) return null
         val pool = fresh.ifEmpty { questions }
         return pool.minWithOrNull(
             compareBy<LibraryItem> { countByArea[it.area] ?: 0 }
@@ -124,6 +146,13 @@ object ProfileLogic {
                 .thenBy { it.id },
         )
     }
+
+    /** Lifestyle answers so far, grouped by area, for the "your lifestyle" card. */
+    fun lifestyleSummary(state: JournalState): List<Pair<ProfileArea, List<ProfileFact>>> =
+        state.profile.activeFacts().filter { it.area?.lifestyle == true }
+            .groupBy { it.area!! }
+            .toList()
+            .sortedBy { it.first.ordinal }
 
     fun skipQuickQuestion(state: JournalState, item: LibraryItem, today: Long): JournalState =
         Journal.markShown(Journal.markShown(state, item.id, today), SKIP_PREFIX + item.id, today)
@@ -135,7 +164,7 @@ object ProfileLogic {
         val newFacts = choices.map { c ->
             ProfileFact(
                 id = "qq:${item.id}:$c",
-                text = factText(area, c),
+                text = factText(item, area, c),
                 source = FactSource.QUICK_QUESTION,
                 day = today,
                 status = FactStatus.CONFIRMED,

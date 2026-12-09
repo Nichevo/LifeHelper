@@ -111,6 +111,16 @@ fun RemindersCard() {
             SecondaryButton("Quiet from ${clock(s.quietStart)}", { pickTime(s.quietStart) { m -> save { it.copy(quietStart = m) } } }, Modifier.weight(1f))
             SecondaryButton("until ${clock(s.quietEnd)}", { pickTime(s.quietEnd) { m -> save { it.copy(quietEnd = m) } } }, Modifier.weight(1f))
         }
+        val lateRiser = state.profile.activeFacts().any {
+            (it.questionId == "life-mornings" && it.value == "Sleep in") || (it.questionId == "life-bedtime" && it.value == "Night owl")
+        }
+        val morning = s.reminders.firstOrNull { it.kind == ReminderKind.MORNING }
+        if (lateRiser && morning != null && morning.enabled && morning.minute < 9 * 60) {
+            Hint("You said you're more of a late riser. Want the morning check-in a bit later?", Palette.TealDeep)
+            SecondaryButton("Move it to 9:30 am", {
+                save { st -> st.copy(reminders = st.reminders.map { if (it.kind == ReminderKind.MORNING) it.copy(minute = 9 * 60 + 30) else it }) }
+            }, Modifier.fillMaxWidth())
+        }
         if (allowed) {
             SecondaryButton("Send a test reminder", { Reminders.show(context, ReminderKind.MORNING) }, Modifier.fillMaxWidth())
         }
