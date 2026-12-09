@@ -1,0 +1,41 @@
+package app.lifehelper.ui.theme
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+
+/** Colours from the screen mockups. */
+object Palette {
+    val Ground = Color(0xFFEEF2F4)
+    val Card = Color(0xFFFFFFFF)
+    val Ink = Color(0xFF1B2630)
+    val Muted = Color(0xFF52606B)
+    val Line = Color(0xFFD3DCE1)
+    val Teal = Color(0xFF1F6F6B)
+    val TealSoft = Color(0xFFE3EFEC)
+    val TealDeep = Color(0xFF16524F)
+    val Night = Color(0xFF1F3A44)
+    val Mint = Color(0xFF9FD3CC)
+    val NightText = Color(0xFFF3F7F8)
+    val NightMuted = Color(0xFFB9CCD1)
+    val Tense = Color(0xFFC25B3F)
+    val Mixed = Color(0xFFC9962B)
+}
+
+private val colors = lightColorScheme(
+    primary = Palette.Teal,
+    onPrimary = Color.White,
+    secondary = Palette.Night,
+    background = Palette.Ground,
+    surface = Palette.Card,
+    onBackground = Palette.Ink,
+    onSurface = Palette.Ink,
+    surfaceVariant = Palette.TealSoft,
+    outline = Palette.Line,
+)
+
+@Composable
+fun LifeHelperTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = colors, content = content)
+}
