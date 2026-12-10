@@ -21,6 +21,32 @@ enum class ItemType {
     @SerialName("learn") LEARN,
 }
 
+/**
+ * When in the day a prompt fits. Questions that look back on the day ("what stressed you
+ * today?") wait until later; questions about last night or the day ahead fit the morning.
+ */
+@Serializable
+enum class DayPart {
+    @SerialName("morning") MORNING,
+    @SerialName("later") LATER,
+    @SerialName("anytime") ANYTIME;
+
+    /** Whether a prompt tagged with this part fits at [hour] (0 to 23, local time). */
+    fun fits(hour: Int): Boolean = when (this) {
+        ANYTIME -> true
+        MORNING -> hour in MORNING_START until MORNING_END
+        LATER -> hour >= LATER_START || hour < MORNING_START
+    }
+
+    companion object {
+        /** Morning prompts show from 4am until midday. */
+        const val MORNING_START = 4
+        const val MORNING_END = 12
+        /** Look-back-on-the-day prompts show from 2pm until 4am. */
+        const val LATER_START = 14
+    }
+}
+
 /** Areas the daily quick questions build up in the profile. Lifestyle areas are the casual ones. */
 @Serializable
 enum class ProfileArea(val lifestyle: Boolean = false) {
@@ -100,6 +126,8 @@ data class LibraryItem(
     /** Asked a few days after answering, to see how things went. */
     val followUp: String? = null,
     val format: Format? = null,
+    /** Prompts: when in the day it fits. */
+    val time: DayPart = DayPart.ANYTIME,
 )
 
 /** The quick daily check-in. Mood and stress are 1 to 5. */
