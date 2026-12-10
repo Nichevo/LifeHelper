@@ -26,7 +26,7 @@ enum class ItemType {
  * today?") wait until later; questions about last night or the day ahead fit the morning.
  */
 @Serializable
-enum class DayPart {
+enum class PromptTime {
     @SerialName("morning") MORNING,
     @SerialName("later") LATER,
     @SerialName("anytime") ANYTIME;
@@ -127,7 +127,7 @@ data class LibraryItem(
     val followUp: String? = null,
     val format: Format? = null,
     /** Prompts: when in the day it fits. */
-    val time: DayPart = DayPart.ANYTIME,
+    val time: PromptTime = PromptTime.ANYTIME,
 )
 
 /** The quick daily check-in. Mood and stress are 1 to 5. */
