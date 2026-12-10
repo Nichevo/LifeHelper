@@ -28,7 +28,8 @@
     "variants": [
       "Who tried to get your attention today, and what did you do?"
     ],
-    "followUp": "You noticed bids for attention a few days ago. Have you caught more since?"
+    "followUp": "You noticed bids for attention a few days ago. Have you caught more since?",
+    "time": "later"
   },
   {
     "id": "eft-001",
@@ -111,7 +112,8 @@
       "Fun"
     ],
     "source": "Rosenberg, Nonviolent Communication",
-    "practice": "dear-man"
+    "practice": "dear-man",
+    "time": "later"
   },
   {
     "id": "stress-001",
@@ -138,7 +140,8 @@
     "source": "Meichenbaum, stress inoculation training",
     "variants": [
       "What stressed you most today?"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "stress-002",
@@ -163,7 +166,8 @@
       "Didn't notice"
     ],
     "practice": "slow-breathing",
-    "source": "Kabat-Zinn, MBSR"
+    "source": "Kabat-Zinn, MBSR",
+    "time": "later"
   },
   {
     "id": "stress-003",
@@ -211,7 +215,8 @@
       "I'm topped up"
     ],
     "source": "Energy accounting, autistic-led practice",
-    "practice": "sensory-break"
+    "practice": "sensory-break",
+    "time": "later"
   },
   {
     "id": "act-001",
@@ -264,7 +269,8 @@
       "No story today"
     ],
     "source": "Beck, cognitive therapy",
-    "practice": "thought-check"
+    "practice": "thought-check",
+    "time": "later"
   },
   {
     "id": "compassion-001",
@@ -287,7 +293,8 @@
       "That was hard"
     ],
     "source": "Neff, self-compassion",
-    "practice": "self-compassion-break"
+    "practice": "self-compassion-break",
+    "time": "later"
   },
   {
     "id": "arrival-pause",
@@ -798,7 +805,8 @@
       "Didn't happen today"
     ],
     "practice": "time-out",
-    "source": "Gottman & Silver, The Seven Principles for Making Marriage Work"
+    "source": "Gottman & Silver, The Seven Principles for Making Marriage Work",
+    "time": "later"
   },
   {
     "id": "gottman-turning-2",
@@ -824,7 +832,8 @@
       "I didn't reach out"
     ],
     "practice": "arrival-pause",
-    "source": "Gottman & Silver, The Seven Principles for Making Marriage Work"
+    "source": "Gottman & Silver, The Seven Principles for Making Marriage Work",
+    "time": "later"
   },
   {
     "id": "gottman-dreams-1",
@@ -931,7 +940,8 @@
       "Feeling not good enough",
       "Not sure"
     ],
-    "source": "Johnson, Hold Me Tight"
+    "source": "Johnson, Hold Me Tight",
+    "time": "later"
   },
   {
     "id": "attach-secure-1",
@@ -1064,7 +1074,8 @@
       "Order or predictability",
       "Fun"
     ],
-    "source": "Rosenberg, Nonviolent Communication"
+    "source": "Rosenberg, Nonviolent Communication",
+    "time": "later"
   },
   {
     "id": "assert-no-1",
@@ -1092,7 +1103,8 @@
       "Nothing came up"
     ],
     "practice": "broken-record",
-    "source": "Alberti & Emmons, Your Perfect Right"
+    "source": "Alberti & Emmons, Your Perfect Right",
+    "time": "later"
   },
   {
     "id": "assert-boundary-1",
@@ -1148,7 +1160,8 @@
       "No mismatches today"
     ],
     "practice": "clear-meaning",
-    "source": "Milton, The double empathy problem (2012)"
+    "source": "Milton, The double empathy problem (2012)",
+    "time": "later"
   },
   {
     "id": "de-explain-1",
@@ -1204,7 +1217,8 @@
       "Didn't need to today"
     ],
     "practice": "sensory-break",
-    "source": "Pearson & Rose, autistic masking research (2021)"
+    "source": "Pearson & Rose, autistic masking research (2021)",
+    "time": "later"
   },
   {
     "id": "de-routine-1",
@@ -1232,7 +1246,8 @@
       "No changes today"
     ],
     "practice": "plan-b",
-    "source": "Meichenbaum, Stress Inoculation Training"
+    "source": "Meichenbaum, Stress Inoculation Training",
+    "time": "later"
   },
   {
     "id": "de-info-1",
@@ -1255,7 +1270,8 @@
       "A little",
       "No time today"
     ],
-    "source": "Energy accounting, autistic-led practice"
+    "source": "Energy accounting, autistic-led practice",
+    "time": "later"
   },
   {
     "id": "sensory-2",
@@ -1282,7 +1298,8 @@
       "Nothing much"
     ],
     "practice": "sensory-break",
-    "source": "Dunn, sensory processing framework"
+    "source": "Dunn, sensory processing framework",
+    "time": "later"
   },
   {
     "id": "sensory-3",
@@ -1309,7 +1326,8 @@
       "Nothing yet"
     ],
     "practice": "sensory-break",
-    "source": "Dunn, sensory processing framework"
+    "source": "Dunn, sensory processing framework",
+    "time": "later"
   },
   {
     "id": "de-shutdown-1",
@@ -1363,7 +1381,8 @@
       "Nowhere"
     ],
     "practice": "slow-breathing",
-    "source": "Kabat-Zinn, Full Catastrophe Living"
+    "source": "Kabat-Zinn, Full Catastrophe Living",
+    "time": "later"
   },
   {
     "id": "stress-trigger-1",
@@ -1390,7 +1409,8 @@
       "Nothing big"
     ],
     "practice": "control-circle",
-    "source": "Meichenbaum, Stress Inoculation Training"
+    "source": "Meichenbaum, Stress Inoculation Training",
+    "time": "later"
   },
   {
     "id": "stress-rehearse-1",
@@ -1469,7 +1489,8 @@
     ],
     "practice": "worry-window",
     "source": "Borkovec, worry postponement studies",
-    "followUp": "You wrote down a worry recently. How did it actually turn out?"
+    "followUp": "You wrote down a worry recently. How did it actually turn out?",
+    "time": "later"
   },
   {
     "id": "stress-recovery-1",
@@ -1493,7 +1514,8 @@
       "Talked to someone",
       "Nothing yet"
     ],
-    "source": "Sonnentag, recovery from work stress"
+    "source": "Sonnentag, recovery from work stress",
+    "time": "later"
   },
   {
     "id": "stress-sleep-1",
@@ -1518,7 +1540,8 @@
       "Woke a lot"
     ],
     "practice": "wind-down",
-    "source": "Perlis et al., CBT for insomnia"
+    "source": "Perlis et al., CBT for insomnia",
+    "time": "morning"
   },
   {
     "id": "stress-ba-1",
@@ -1543,7 +1566,8 @@
       "Nothing yet"
     ],
     "practice": "one-small-thing",
-    "source": "Martell et al., Behavioral Activation"
+    "source": "Martell et al., Behavioral Activation",
+    "time": "later"
   },
   {
     "id": "stress-work-2",
@@ -1566,7 +1590,8 @@
       "Tomorrow is a day off"
     ],
     "practice": "control-circle",
-    "source": "Nezu, Problem-Solving Therapy"
+    "source": "Nezu, Problem-Solving Therapy",
+    "time": "later"
   },
   {
     "id": "stress-after-2",
@@ -1593,7 +1618,8 @@
       "Didn't work today"
     ],
     "practice": "arrival-pause",
-    "source": "Meichenbaum, Stress Inoculation Training"
+    "source": "Meichenbaum, Stress Inoculation Training",
+    "time": "later"
   },
   {
     "id": "dbt-tipp-1",
@@ -1617,7 +1643,8 @@
       "Didn't happen today"
     ],
     "practice": "tipp",
-    "source": "Linehan, DBT Skills Training Manual"
+    "source": "Linehan, DBT Skills Training Manual",
+    "time": "later"
   },
   {
     "id": "dbt-opposite-1",
@@ -1641,7 +1668,8 @@
       "Not ready",
       "Nothing avoided"
     ],
-    "source": "Linehan, DBT Skills Training Manual"
+    "source": "Linehan, DBT Skills Training Manual",
+    "time": "later"
   },
   {
     "id": "cbt-evidence-1",
@@ -1666,7 +1694,8 @@
       "No big thought"
     ],
     "practice": "thought-check",
-    "source": "Beck, Cognitive Therapy"
+    "source": "Beck, Cognitive Therapy",
+    "time": "later"
   },
   {
     "id": "cbt-friend-1",
@@ -1689,7 +1718,8 @@
       "Not sure"
     ],
     "practice": "self-compassion-break",
-    "source": "Beck, Cognitive Therapy"
+    "source": "Beck, Cognitive Therapy",
+    "time": "later"
   },
   {
     "id": "cbt-should-1",
@@ -1713,7 +1743,8 @@
       "Didn't notice any"
     ],
     "practice": "thought-check",
-    "source": "Beck, Cognitive Therapy"
+    "source": "Beck, Cognitive Therapy",
+    "time": "later"
   },
   {
     "id": "act-defusion-1",
@@ -1736,7 +1767,8 @@
       "No loud story today"
     ],
     "practice": "leaves-on-stream",
-    "source": "Hayes, Get Out of Your Mind and Into Your Life"
+    "source": "Hayes, Get Out of Your Mind and Into Your Life",
+    "time": "later"
   },
   {
     "id": "act-values-2",
@@ -1763,7 +1795,8 @@
     ],
     "practice": "values-action",
     "source": "Harris, The Happiness Trap",
-    "followUp": "You picked a value-based action. Did you take it?"
+    "followUp": "You picked a value-based action. Did you take it?",
+    "time": "later"
   },
   {
     "id": "act-willing-1",
@@ -1788,7 +1821,8 @@
       "Not today"
     ],
     "practice": "values-action",
-    "source": "Harris, The Happiness Trap"
+    "source": "Harris, The Happiness Trap",
+    "time": "later"
   },
   {
     "id": "cft-critic-1",
@@ -1811,7 +1845,8 @@
       "Critic was quiet today"
     ],
     "practice": "self-compassion-break",
-    "source": "Gilbert, The Compassionate Mind"
+    "source": "Gilbert, The Compassionate Mind",
+    "time": "later"
   },
   {
     "id": "cft-common-1",
@@ -1835,7 +1870,8 @@
       "Nothing hard today"
     ],
     "practice": "self-compassion-break",
-    "source": "Neff, Self-Compassion"
+    "source": "Neff, Self-Compassion",
+    "time": "later"
   },
   {
     "id": "pos-three-1",
@@ -1859,7 +1895,8 @@
       "Something that just happened",
       "Hard to find one"
     ],
-    "source": "Seligman et al., 2005, three good things"
+    "source": "Seligman et al., 2005, three good things",
+    "time": "later"
   },
   {
     "id": "pos-savour-1",
@@ -1883,7 +1920,8 @@
       "A moment of achievement",
       "None today"
     ],
-    "source": "Bryant & Veroff, Savoring"
+    "source": "Bryant & Veroff, Savoring",
+    "time": "later"
   },
   {
     "id": "pos-strength-1",
@@ -1909,7 +1947,8 @@
       "Curiosity",
       "Fairness"
     ],
-    "source": "Peterson & Seligman, Character Strengths"
+    "source": "Peterson & Seligman, Character Strengths",
+    "time": "later"
   },
   {
     "id": "narr-chapter-1",
@@ -2053,7 +2092,8 @@
       "Maybe",
       "Not today"
     ],
-    "source": "Bowlby, attachment theory"
+    "source": "Bowlby, attachment theory",
+    "time": "later"
   },
   {
     "id": "work-rel-1",
@@ -2078,7 +2118,8 @@
       "Didn't work today"
     ],
     "practice": "clear-meaning",
-    "source": "Rosenberg, Nonviolent Communication"
+    "source": "Rosenberg, Nonviolent Communication",
+    "time": "later"
   },
   {
     "id": "friend-1",
@@ -2125,7 +2166,8 @@
     ],
     "practice": "appreciation-note",
     "source": "Gottman & Silver, The Seven Principles for Making Marriage Work",
-    "followUp": "You thought about a ritual together. Has it happened?"
+    "followUp": "You thought about a ritual together. Has it happened?",
+    "time": "later"
   },
   {
     "id": "appreciation-note",
@@ -2763,7 +2805,8 @@
       "A quick hug",
       "A good chat",
       "Couldn't find one"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "rel-bid-3",
@@ -2789,7 +2832,8 @@
       "A bit tense",
       "Didn't see each other"
     ],
-    "practice": "arrival-pause"
+    "practice": "arrival-pause",
+    "time": "later"
   },
   {
     "id": "rel-lovemap-2",
@@ -2871,7 +2915,8 @@
       "Made me laugh",
       "Gave me space",
       "Checked in on me"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "rel-fondness-2",
@@ -3313,7 +3358,8 @@
       "Done it",
       "Hard to leave out judgement",
       "Nothing bothered me"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "rel-nvc-4",
@@ -3343,7 +3389,8 @@
       "Help",
       "To be heard",
       "Space"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "rel-nvc-5",
@@ -3505,7 +3552,8 @@
       "Someone patient",
       "Someone with shared interests",
       "Nobody today"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "rel-de-3",
@@ -3532,7 +3580,8 @@
       "Done",
       "I can't see their side yet",
       "No mix-ups"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "rel-de-4",
@@ -3723,7 +3772,8 @@
     ],
     "variants": [
       "Which work interaction went smoothly today?"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "rel-work-3",
@@ -3846,7 +3896,8 @@
       "At work",
       "With a friend",
       "Didn't get the chance"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "rel-listen-2",
@@ -3895,7 +3946,8 @@
       "Needed more alone time",
       "Needed more together time",
       "Didn't think about it"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "rel-space-2",
@@ -4024,7 +4076,8 @@
       "Someone at work",
       "A stranger",
       "Nobody today"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "rel-scale-1",
@@ -4321,7 +4374,8 @@
       "Racing thoughts",
       "Tired",
       "Didn't notice"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-signal-2",
@@ -4373,7 +4427,8 @@
       "Running late",
       "Bad news",
       "Nothing big"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-trigger-3",
@@ -4423,7 +4478,8 @@
       "Plan the morning",
       "Prepare tonight",
       "Can't think of any"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-worry-2",
@@ -4517,7 +4573,8 @@
     ],
     "variants": [
       "What helped you unwind today?"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-recover-3",
@@ -4591,7 +4648,8 @@
       "Too short",
       "Too much on my mind"
     ],
-    "practice": "wind-down"
+    "practice": "wind-down",
+    "time": "morning"
   },
   {
     "id": "str-sleep-3",
@@ -4614,7 +4672,8 @@
       "Same bedtime",
       "Writing worries down",
       "It's already calm"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-load-1",
@@ -4713,7 +4772,8 @@
       "Replaying a conversation",
       "A to-do list",
       "Nothing much"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-thoughts-2",
@@ -4753,7 +4813,8 @@
       "Yes, a should",
       "Softened it",
       "No shoulds today"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-calm-1",
@@ -4777,7 +4838,8 @@
       "Outside",
       "Evening",
       "Not today"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-calm-2",
@@ -4871,7 +4933,8 @@
       "Tiredness",
       "It was just big",
       "Nothing ran over"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-time-2",
@@ -4896,7 +4959,8 @@
     "practice": "sensory-break",
     "variants": [
       "Did you get a proper pause today?"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-change-1",
@@ -4989,7 +5053,8 @@
       "Getting there on time",
       "Sleep",
       "Nothing today"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-good-2",
@@ -5012,7 +5077,8 @@
       "Got some",
       "Just one",
       "Hard to find any"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-ba-2",
@@ -5081,7 +5147,8 @@
       "My full tank",
       "Both",
       "Wasn't irritable"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-overwhelm-1",
@@ -5127,7 +5194,8 @@
       "3",
       "4",
       "5"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-exception-1",
@@ -5192,7 +5260,8 @@
     ],
     "variants": [
       "How did you look after the basics today?"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "str-week-1",
@@ -5287,7 +5356,8 @@
       "Honesty",
       "Learning",
       "Fun"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-value-2",
@@ -5336,7 +5406,8 @@
       "Kept going",
       "Rested",
       "Learned something"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-value-4",
@@ -5383,7 +5454,8 @@
       "Done",
       "My critic was quiet",
       "Too hard to rewrite"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-critic-3",
@@ -5450,7 +5522,8 @@
       "Said no",
       "Did something fun",
       "Not today"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-kind-2",
@@ -5498,7 +5571,8 @@
       "Focus",
       "Creativity",
       "Persistence"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-strength-3",
@@ -5544,7 +5618,8 @@
       "Got three",
       "Got one or two",
       "Hard today"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-savour-2",
@@ -5566,7 +5641,8 @@
       "Food",
       "Quiet time",
       "A laugh"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-narr-2",
@@ -5651,7 +5727,8 @@
       "Feeling calm",
       "Getting things done",
       "Good time with someone"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-sf-3",
@@ -5739,7 +5816,8 @@
       "Rest",
       "Reach out",
       "Take care"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-emotion-3",
@@ -5761,7 +5839,8 @@
       "Overate",
       "Scrolled too much",
       "No"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-opposite-2",
@@ -5872,7 +5951,8 @@
       "Rested but felt guilty",
       "Didn't rest",
       "Not sure"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-joy-1",
@@ -5897,7 +5977,8 @@
       "Something funny",
       "Something I made",
       "Nothing today"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-alone-1",
@@ -5922,7 +6003,8 @@
     ],
     "variants": [
       "Did you get enough time to yourself today?"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-change-1",
@@ -6081,7 +6163,8 @@
       "A skill",
       "A fact",
       "Nothing new"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-body-1",
@@ -6102,7 +6185,8 @@
       "Rested",
       "Healed",
       "Kept me going"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "self-routine-1",
@@ -6243,7 +6327,8 @@
       "Textures or clothes",
       "None"
     ],
-    "practice": "sensory-break"
+    "practice": "sensory-break",
+    "time": "later"
   },
   {
     "id": "nd-sensory-5",
@@ -6266,7 +6351,8 @@
       "Being outside",
       "Warm drink",
       "Dim light"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "nd-sensory-6",
@@ -6337,7 +6423,8 @@
       "Spent: work",
       "Back: quiet",
       "Back: interests"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "nd-energy-3",
@@ -6382,7 +6469,8 @@
       "Planned",
       "Too unpredictable to plan",
       "Day off"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "nd-energy-5",
@@ -6431,7 +6519,8 @@
       "With family",
       "Out in public",
       "Didn't mask today"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "nd-mask-3",
@@ -6500,7 +6589,8 @@
       "It threw me off",
       "Needed time to recover",
       "No surprises"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "nd-routine-3",
@@ -6568,7 +6658,8 @@
     ],
     "variants": [
       "Did you get to do something you love today?"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "nd-interest-2",
@@ -6635,7 +6726,8 @@
     ],
     "variants": [
       "Was anything said today that left you guessing?"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "nd-comm-3",
@@ -6778,7 +6870,8 @@
       "Coming home",
       "Going to bed"
     ],
-    "practice": "arrival-pause"
+    "practice": "arrival-pause",
+    "time": "later"
   },
   {
     "id": "nd-focus-1",
@@ -6804,7 +6897,8 @@
     ],
     "variants": [
       "What helped you concentrate today?"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "nd-focus-2",
@@ -6942,7 +7036,8 @@
       "How long it lasts",
       "What's expected",
       "All was clear"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "nd-demand-1",
@@ -6963,7 +7058,8 @@
       "Yes, too many at once",
       "Yes, it was unclear",
       "No"
-    ]
+    ],
+    "time": "later"
   },
   {
     "id": "nd-stim-1",
@@ -8267,5 +8363,203 @@
       "Short bits",
       "Long stretches"
     ]
+  },
+  {
+    "id": "morning-intent-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "act",
+    "text": "What would make today feel worthwhile?",
+    "themes": [
+      "values"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Time with someone",
+      "Getting one thing done",
+      "Some rest",
+      "Something fun",
+      "Not sure yet"
+    ],
+    "practice": "values-action",
+    "variants": [
+      "What's one thing you'd like today to have in it?"
+    ],
+    "time": "morning"
+  },
+  {
+    "id": "morning-energy-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "energy-accounting",
+    "text": "How much energy are you starting the day with?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Plenty",
+      "Some",
+      "Low",
+      "Running on empty"
+    ],
+    "variants": [
+      "What's your battery level this morning?"
+    ],
+    "time": "morning"
+  },
+  {
+    "id": "morning-ahead-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "stress-inoculation",
+    "text": "What's likely to be the trickiest part of today, and what will help?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 1,
+    "choices": [
+      "A busy stretch",
+      "A conversation",
+      "Being around lots of people",
+      "Nothing big today"
+    ],
+    "practice": "slow-breathing",
+    "followUp": "You planned for a tricky part of the day. How did it go?",
+    "time": "morning"
+  },
+  {
+    "id": "morning-connect-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "skill": "turning-toward",
+    "text": "Who could you check in with today, even with a short message?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 1,
+    "choices": [
+      "My partner",
+      "Family",
+      "A friend",
+      "Someone at work"
+    ],
+    "practice": "appreciation-note",
+    "variants": [
+      "Who would be glad to hear from you today?"
+    ],
+    "followUp": "You thought about checking in with someone. Did you get to?",
+    "time": "morning"
+  },
+  {
+    "id": "morning-kind-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "compassion-focused",
+    "text": "What's one kind thing you can do for yourself today?",
+    "themes": [
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Take a proper break",
+      "Eat well",
+      "Get outside",
+      "Go easy on myself",
+      "Do something I enjoy"
+    ],
+    "practice": "one-small-thing",
+    "time": "morning"
+  },
+  {
+    "id": "morning-sensory-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "sensory-awareness",
+    "text": "What could make today easier on your senses?",
+    "themes": [
+      "sensory"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Headphones",
+      "Quiet breaks",
+      "Comfy clothes",
+      "Less screen time",
+      "Nothing needed"
+    ],
+    "practice": "sensory-break",
+    "time": "morning"
+  },
+  {
+    "id": "morning-quality-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "act",
+    "text": "How do you want to show up with people today?",
+    "themes": [
+      "values",
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "work"
+    ],
+    "depth": 1,
+    "choices": [
+      "Patient",
+      "Warm",
+      "Honest",
+      "Playful",
+      "Calm"
+    ],
+    "practice": "values-action",
+    "time": "morning"
+  },
+  {
+    "id": "morning-plan-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "problem-solving",
+    "text": "Which one task would make today feel like a success?",
+    "themes": [
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "A work task",
+      "A job at home",
+      "Something for me",
+      "Something for someone else"
+    ],
+    "practice": "one-small-thing",
+    "time": "morning"
   }
 ]

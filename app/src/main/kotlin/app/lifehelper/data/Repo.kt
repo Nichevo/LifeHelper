@@ -54,6 +54,9 @@ object Repo {
 
     fun today(): Long = LocalDate.now().toEpochDay()
 
+    /** Local hour, 0 to 23, so prompts fit the time of day. */
+    fun hour(): Int = java.time.LocalTime.now().hour
+
     @Synchronized
     fun update(change: (JournalState) -> JournalState) {
         val next = change(_state.value)

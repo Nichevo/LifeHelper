@@ -161,6 +161,7 @@ object Journal {
         today: Long,
         stress: Int?,
         personRole: PersonRole?,
+        hour: Int? = null,
     ): MatchContext {
         val byId = library.associateBy { it.id }
         val (landed, missed) = approachFeedback(state, byId)
@@ -174,6 +175,7 @@ object Journal {
             stress = stress,
             personRole = personRole,
             maxDepth = Variety.maxDepth(state, byId),
+            hour = hour,
         )
     }
 }

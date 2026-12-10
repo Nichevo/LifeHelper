@@ -26,18 +26,21 @@ data class WidgetSummary(
     val intention: String?,
 ) {
     companion object {
-        /** The same prompt all day, so the widget and the app agree. */
-        fun todaysPrompt(state: JournalState, library: List<LibraryItem>, today: Long): LibraryItem? {
+        /**
+         * Seeded by the day so the widget and the app agree. [hour] keeps end-of-day
+         * prompts out of the morning; null ignores the time of day.
+         */
+        fun todaysPrompt(state: JournalState, library: List<LibraryItem>, today: Long, hour: Int? = null): LibraryItem? {
             val answered = Journal.entriesForDay(state, today).map { it.promptId }.toSet()
             return Matcher(Random(today))
-                .rank(library, Journal.matchContext(state, library, today, stress = null, personRole = null))
+                .rank(library, Journal.matchContext(state, library, today, stress = null, personRole = null, hour = hour))
                 .firstOrNull { it.item.id !in answered }?.item
         }
 
-        fun build(state: JournalState, library: List<LibraryItem>, today: Long): WidgetSummary {
+        fun build(state: JournalState, library: List<LibraryItem>, today: Long, hour: Int? = null): WidgetSummary {
             val private = state.settings.widgetPrivate
             val checkedIn = Journal.entriesForDay(state, today).isNotEmpty()
-            val prompt = if (checkedIn) null else todaysPrompt(state, library, today)
+            val prompt = if (checkedIn) null else todaysPrompt(state, library, today, hour)
             val week = state.entries.filter { it.day in (today - 6)..today }
             val weekStress = (today - 6..today).map { d -> Feelings.dayStress(state, d) }
             val weekFeelings = state.feelings.filter { it.day in (today - 6)..today }

@@ -80,7 +80,7 @@ object Widgets {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    private fun summary(): WidgetSummary = WidgetSummary.build(Repo.state.value, Repo.library, Repo.today())
+    private fun summary(): WidgetSummary = WidgetSummary.build(Repo.state.value, Repo.library, Repo.today(), Repo.hour())
 
     private fun days(d: WidgetSummary) = "${d.daysThisWeek} of 7 days"
 

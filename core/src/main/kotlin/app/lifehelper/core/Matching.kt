@@ -15,6 +15,8 @@ data class MatchContext(
     val personRole: PersonRole? = null,
     /** Deepest prompt level open per track. Empty means no limit. */
     val maxDepth: Map<Track, Int> = emptyMap(),
+    /** Local hour, 0 to 23, so prompts fit the time of day. Null shows prompts for any time. */
+    val hour: Int? = null,
 )
 
 data class Scored(val item: LibraryItem, val score: Double, val reasons: List<String>)
@@ -25,10 +27,12 @@ data class Scored(val item: LibraryItem, val score: Double, val reasons: List<St
  */
 class Matcher(private val random: Random = Random.Default) {
 
-    fun rank(items: List<LibraryItem>, ctx: MatchContext): List<Scored> =
-        items.filter { it.type == ItemType.PROMPT && it.depth <= (ctx.maxDepth[it.track] ?: Int.MAX_VALUE) }
-            .map { score(it, ctx) }
-            .sortedByDescending { it.score }
+    fun rank(items: List<LibraryItem>, ctx: MatchContext): List<Scored> {
+        val open = items.filter { it.type == ItemType.PROMPT && it.depth <= (ctx.maxDepth[it.track] ?: Int.MAX_VALUE) }
+        val hour = ctx.hour
+        val fitting = if (hour == null) open else open.filter { it.time.fits(hour) }.ifEmpty { open }
+        return fitting.map { score(it, ctx) }.sortedByDescending { it.score }
+    }
 
     fun pick(items: List<LibraryItem>, ctx: MatchContext): Scored? = rank(items, ctx).firstOrNull()
 

@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import app.lifehelper.core.Entry
 import app.lifehelper.core.Feelings
 import app.lifehelper.core.ItemType
@@ -43,6 +45,7 @@ import app.lifehelper.core.PersonRole
 import app.lifehelper.core.ProfileLogic
 import app.lifehelper.core.Reflections
 import app.lifehelper.core.Safety
+import app.lifehelper.core.Scored
 import app.lifehelper.ai.Assistant
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
@@ -77,6 +80,13 @@ private data class Who(val role: PersonRole, val name: String?)
 fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) -> Unit, onPanic: () -> Unit) {
     val state by Repo.state.collectAsState()
     val today = Repo.today()
+    // Rechecked each minute so end-of-day prompts appear once the afternoon starts.
+    val hour by produceState(Repo.hour()) {
+        while (true) {
+            delay(60_000)
+            value = Repo.hour()
+        }
+    }
     val todays = Journal.entriesForDay(state, today).filter { it.followUpOf == null }.sortedBy { it.createdAt }
     val latest = todays.lastOrNull()
 
@@ -94,15 +104,23 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
 
     val composing = latest == null || answeringAnother
     val preferred by Navigation.preferredPrompt.collectAsState()
-    val ranked = remember(state.shown, state.entries.size, stress, whoRole, state.profile.focus, preferred) {
+    val ranked = remember(state.shown, state.entries.size, stress, whoRole, state.profile.focus, preferred, hour) {
         // Seeded by the day so the app and the Today widget suggest the same prompt.
-        Matcher(Random(today)).rank(Repo.library, Journal.matchContext(state, Repo.library, today, stress, whoRole))
+        val fitting = Matcher(Random(today)).rank(Repo.library, Journal.matchContext(state, Repo.library, today, stress, whoRole, hour))
+        // A prompt tapped on the widget opens even if the time of day has moved on since it was drawn.
+        val tapped = preferred?.takeIf { id -> fitting.none { it.item.id == id } }?.let { Repo.byId[it] }
+            ?.let { Scored(it, 0.0, emptyList()) }
+        (listOfNotNull(tapped) + fitting)
             .filter { s -> todays.none { it.promptId == s.item.id } }
             .sortedByDescending { it.item.id == preferred }
     }
     // Once you start answering, the prompt stays put even if a new check-in changes the ranking.
     var pinned by rememberSaveable { mutableStateOf<String?>(null) }
-    val current = pinned?.let { id -> ranked.firstOrNull { it.item.id == id } } ?: ranked.getOrNull(skips % ranked.size.coerceAtLeast(1))
+    val current = pinned?.let { id ->
+        ranked.firstOrNull { it.item.id == id }
+            // Keep a half-written answer's prompt even if the hour changes underneath it.
+            ?: Repo.byId[id]?.takeIf { item -> todays.none { it.promptId == id } }?.let { Scored(it, 0.0, emptyList()) }
+    } ?: ranked.getOrNull(skips % ranked.size.coerceAtLeast(1))
     val variant = current?.let { Variety.wordingIndex(state, it.item) } ?: 0
     val quickQuestion = ProfileLogic.nextQuickQuestion(state, Repo.library, today)
     val lifestyleQuestion = ProfileLogic.nextQuickQuestion(state, Repo.library, today, lifestyle = true)
