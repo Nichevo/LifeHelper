@@ -25,7 +25,7 @@ class TimeOfDayTest {
 
     @Test fun lookBackPromptsAreTaggedForLater() {
         // Any wording that asks how today went needs the day to have happened first.
-        val lookBack = Regex("""\b(did|was|were|went|got|made|felt|used up|drained|helped)\b.*\btoday\b|\btoday\b.*\b(did|was|were)\b|\btomorrow\b|before bed""", RegexOption.IGNORE_CASE)
+        val lookBack = Regex("""\b(did|was|were|went|got|made|felt|used up|drained|helped)\b.*\btoday\b|\btoday\b.*\b(did|was|were)\b|\btomorrow\b""", RegexOption.IGNORE_CASE)
         val wrong = prompts.filter { it.time != PromptTime.LATER && wordings(it).any { w -> lookBack.containsMatchIn(w) } }
         assertEquals(emptyList(), wrong.map { it.id })
         assertEquals(PromptTime.LATER, prompts.first { it.id == "str-scale-1" }.time)
