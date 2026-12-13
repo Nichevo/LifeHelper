@@ -9,8 +9,10 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -45,13 +47,34 @@ object Widgets {
     const val EXTRA_PROMPT = "prompt"
     const val EXTRA_NOTIFICATION = "notification"
 
-    /** The four feeling-grid buttons, in the order of [Quadrant]. */
-    val feelIds = mapOf(
-        Quadrant.WOUND_UP to R.id.feel_wound,
-        Quadrant.LIT_UP to R.id.feel_lit,
-        Quadrant.LOW to R.id.feel_low,
-        Quadrant.SETTLED to R.id.feel_settled,
+    /** The four feeling-grid cells, in the order of [Quadrant]: the tap target, its label and its count on the week widget. */
+    private class Cell(val tap: Int, val label: Int, val count: Int, val text: Int, val bg: Int, val bgOn: Int)
+
+    private val cells = mapOf(
+        Quadrant.WOUND_UP to Cell(R.id.feel_wound, R.id.label_wound, R.id.count_wound, R.string.feel_wound, R.drawable.widget_cell_wound, R.drawable.widget_cell_wound_on),
+        Quadrant.LIT_UP to Cell(R.id.feel_lit, R.id.label_lit, R.id.count_lit, R.string.feel_lit, R.drawable.widget_cell_lit, R.drawable.widget_cell_lit_on),
+        Quadrant.LOW to Cell(R.id.feel_low, R.id.label_low, R.id.count_low, R.string.feel_low, R.drawable.widget_cell_low, R.drawable.widget_cell_low_on),
+        Quadrant.SETTLED to Cell(R.id.feel_settled, R.id.label_settled, R.id.count_settled, R.string.feel_settled, R.drawable.widget_cell_settled, R.drawable.widget_cell_settled_on),
     )
+
+    /*
+     * Each widget hands the launcher one layout per size and the launcher shows the biggest one
+     * that fits, so a resize changes the layout at once, with no update from the app. Sizes are in dp.
+     */
+    private val todayStrip = SizeF(200f, 40f)
+    private val todaySmall = SizeF(100f, 100f)
+    private val todayWide = SizeF(200f, 100f)
+    private val todayTall = SizeF(200f, 230f)
+    private val weekSmall = SizeF(100f, 100f)
+    private val weekWide = SizeF(200f, 100f)
+    private val weekTall = SizeF(200f, 230f)
+    private val actionIcon = SizeF(40f, 40f)
+    private val actionRow = SizeF(100f, 40f)
+    private val actionStacked = SizeF(100f, 100f)
+
+    /** The four feeling buttons by id, used by the morning reminder. */
+    val feelIds: Map<Quadrant, Int> = cells.mapValues { it.value.tap }
+
     @Volatile private var last: WidgetSummary? = null
 
     fun open(context: Context, action: String, code: Int, prompt: String? = null): PendingIntent =
@@ -84,45 +107,110 @@ object Widgets {
 
     private fun days(d: WidgetSummary) = "${d.daysThisWeek} of 7 days"
 
-    fun todayViews(context: Context, d: WidgetSummary = summary()): RemoteViews =
-        RemoteViews(context.packageName, R.layout.widget_today).apply {
-            setTextViewText(R.id.widget_date, LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())))
-            val top = when {
-                d.private -> ""
-                d.checkInsToday > 0 -> "${d.checkInsToday} check-in${if (d.checkInsToday == 1) "" else "s"} today"
-                else -> days(d)
+    /**
+     * Today: 4x1 is a row of four feeling buttons, 2x2 and 4x2 are the feeling grid with today's
+     * check-ins drawn on it as numbered dots, and 4x3 or taller puts today's question over the grid.
+     */
+    fun todayViews(context: Context, d: WidgetSummary = summary()): RemoteViews = RemoteViews(
+        mapOf(
+            todayStrip to todayLayout(context, d, R.layout.widget_today_strip, header = false, labelsOnTap = true),
+            todaySmall to todayLayout(context, d, R.layout.widget_today_small, header = false, path = SizeF(150f, 150f)),
+            todayWide to todayLayout(context, d, R.layout.widget_today, header = false, path = SizeF(330f, 155f)),
+            todayTall to todayLayout(context, d, R.layout.widget_today_tall, header = true, path = SizeF(310f, 150f)),
+        ),
+    )
+
+    /**
+     * [labelsOnTap] is for the 4x1 row, where each button is its own label. [path] is the rough size
+     * of the grid in dp, for drawing today's dots; null where the layout has no grid.
+     */
+    private fun todayLayout(
+        context: Context,
+        d: WidgetSummary,
+        layout: Int,
+        header: Boolean,
+        labelsOnTap: Boolean = false,
+        path: SizeF? = null,
+    ): RemoteViews =
+        RemoteViews(context.packageName, layout).apply {
+            if (header) {
+                setTextViewText(R.id.widget_date, LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())))
+                val top = when {
+                    d.private -> ""
+                    d.checkInsToday > 0 -> "${d.checkInsToday} check-in${if (d.checkInsToday == 1) "" else "s"} today"
+                    else -> days(d)
+                }
+                setTextViewText(R.id.widget_days, top)
+                val prompt = when {
+                    d.checkedIn -> context.getString(R.string.widget_checked_in)
+                    d.private || d.promptText == null -> context.getString(R.string.widget_prompt_ready)
+                    else -> d.promptText
+                }
+                setTextViewText(R.id.widget_prompt, prompt)
+                setOnClickPendingIntent(R.id.widget_prompt, open(context, ACTION_CHECK_IN, 1, d.promptId))
+                setOnClickPendingIntent(R.id.widget_date, open(context, ACTION_CHECK_IN, 1, d.promptId))
             }
-            setTextViewText(R.id.widget_days, top)
-            val prompt = when {
-                d.checkedIn -> context.getString(R.string.widget_checked_in)
-                d.private || d.promptText == null -> context.getString(R.string.widget_prompt_ready)
-                else -> d.promptText
+            // Private mode still offers the grid, but doesn't show where today's check-ins landed.
+            val dots = path != null && !d.private && d.pathToday.isNotEmpty()
+            if (path != null) {
+                setViewVisibility(R.id.widget_path, if (dots) View.VISIBLE else View.GONE)
+                if (dots) setImageViewBitmap(R.id.widget_path, pathBitmap(context, d.pathToday, path))
             }
-            setTextViewText(R.id.widget_prompt, prompt)
-            setOnClickPendingIntent(R.id.widget_prompt, open(context, ACTION_CHECK_IN, 1, d.promptId))
-            setOnClickPendingIntent(R.id.widget_date, open(context, ACTION_CHECK_IN, 1, d.promptId))
-            feelIds.forEach { (q, id) ->
-                val selected = !d.private && d.quadrantToday == q
-                setInt(id, "setBackgroundResource", if (selected) R.drawable.widget_button else R.drawable.widget_button_soft)
-                setOnClickPendingIntent(id, logFeeling(context, q, "widget"))
+            cells.forEach { (q, cell) ->
+                // The 4x1 row has no room for dots, so it marks the area of the latest check-in instead.
+                val selected = labelsOnTap && !d.private && d.quadrantToday == q
+                setInt(cell.tap, "setBackgroundResource", if (selected) cell.bgOn else cell.bg)
+                val name = context.getString(cell.text)
+                setTextViewText(if (labelsOnTap) cell.tap else cell.label, if (selected) "✓ $name" else name)
+                val latest = !d.private && d.quadrantToday == q
+                setContentDescription(cell.tap, if (latest) "$name, latest check-in. Tap to check in." else "$name. Tap to check in.")
+                setOnClickPendingIntent(cell.tap, logFeeling(context, q, "widget"))
             }
         }
 
-    fun weekViews(context: Context, d: WidgetSummary = summary()): RemoteViews =
-        RemoteViews(context.packageName, R.layout.widget_week).apply {
+    /**
+     * My week: 2x2 is the number of days with the averages, 4x2 adds the stress bars, and 4x3 or taller
+     * adds how this week's check-ins spread over the feeling grid.
+     */
+    fun weekViews(context: Context, d: WidgetSummary = summary()): RemoteViews {
+        // One bitmap shared by both layouts that show the bars.
+        val chart = if (d.private) null else bars(context, d.weekStress)
+        return RemoteViews(
+            mapOf(
+                weekSmall to weekLayout(context, d, R.layout.widget_week_small, chart = null, grid = false),
+                weekWide to weekLayout(context, d, R.layout.widget_week, chart = chart, grid = false),
+                weekTall to weekLayout(context, d, R.layout.widget_week_tall, chart = chart, grid = true),
+            ),
+        )
+    }
+
+    private fun weekLayout(context: Context, d: WidgetSummary, layout: Int, chart: Bitmap?, grid: Boolean): RemoteViews =
+        RemoteViews(context.packageName, layout).apply {
             setOnClickPendingIntent(R.id.widget_root, open(context, ACTION_WEEK, 3))
+            val bars = layout != R.layout.widget_week_small
             if (d.private) {
-                setViewVisibility(R.id.widget_bars, View.GONE)
+                if (bars) setViewVisibility(R.id.widget_bars, View.GONE)
+                if (grid) setViewVisibility(R.id.widget_week_grid, View.GONE)
                 setViewVisibility(R.id.widget_private, View.VISIBLE)
                 setViewVisibility(R.id.widget_avgs, View.GONE)
                 setViewVisibility(R.id.widget_intention, View.GONE)
                 setTextViewText(R.id.widget_days, "")
+                if (!bars) setViewVisibility(R.id.widget_days, View.GONE)
                 return@apply
             }
-            setViewVisibility(R.id.widget_bars, View.VISIBLE)
             setViewVisibility(R.id.widget_private, View.GONE)
             setTextViewText(R.id.widget_days, days(d))
-            setImageViewBitmap(R.id.widget_bars, bars(context, d.weekStress))
+            if (bars && chart != null) {
+                setViewVisibility(R.id.widget_bars, View.VISIBLE)
+                setImageViewBitmap(R.id.widget_bars, chart)
+            }
+            if (grid) {
+                setViewVisibility(R.id.widget_week_grid, View.VISIBLE)
+                cells.forEach { (q, cell) ->
+                    val n = d.quadrantsWeek.getOrElse(q.ordinal) { 0 }
+                    setTextViewText(cell.count, "${context.getString(cell.text)}  $n")
+                }
+            }
             val avgs = listOfNotNull(
                 d.avgMood?.let { "Mood %.1f".format(it) },
                 d.avgStress?.let { "Stress %.1f".format(it) },
@@ -133,6 +221,71 @@ object Widgets {
             setViewVisibility(R.id.widget_intention, if (d.intention != null) View.VISIBLE else View.GONE)
             setTextViewText(R.id.widget_intention, d.intention?.let { "This week: $it" } ?: "")
         }
+
+    /**
+     * Today's check-ins as numbered dots joined in time order, on a clear bitmap laid over the grid,
+     * as in the app. It isn't clickable, so taps still reach the area underneath. [size] is in dp and
+     * is stretched to the grid, so it is drawn at about the grid's shape for each layout.
+     */
+    private fun pathBitmap(context: Context, path: List<Pair<Int, Int>>, size: SizeF): Bitmap {
+        // Capped so three layouts' worth of bitmaps stay well inside what a widget update may carry.
+        val dp = minOf(context.resources.displayMetrics.density, 2f)
+        val w = (size.width * dp).toInt()
+        val h = (size.height * dp).toInt()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val deep = ContextCompat.getColor(context, R.color.lh_teal_deep)
+        val r = 10 * dp
+        // Keep dots inside the grid's edge so a check-in in a corner is still a whole dot.
+        fun x(pleasant: Int) = r + (pleasant + 100) / 200f * (w - 2 * r)
+        fun y(energy: Int) = r + (1 - (energy + 100) / 200f) * (h - 2 * r)
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = deep
+            alpha = 140
+            strokeWidth = 3 * dp
+            strokeCap = Paint.Cap.ROUND
+        }
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = deep }
+        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = 2 * dp
+        }
+        val num = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = 10 * dp
+            textAlign = Paint.Align.CENTER
+            isFakeBoldText = true
+        }
+        // A long day shows its latest dots; the numbers still count from the first check-in.
+        // Widget taps all land in the middle of an area, so a dot that would cover another is
+        // moved along beside it.
+        val placed = mutableListOf<Pair<Float, Float>>()
+        fun free(px: Float, py: Float) = placed.none { (ox, oy) -> (ox - px) * (ox - px) + (oy - py) * (oy - py) < (1.6f * r) * (1.6f * r) }
+        val spots = path.map { p ->
+            var px = x(p.second)
+            val py = y(p.first)
+            var step = 0
+            while (!free(px, py) && step < 8) {
+                step++
+                val dx = 1.8f * r * ((step + 1) / 2) * if (step % 2 == 1) 1 else -1
+                px = (x(p.second) + dx).coerceIn(r, w - r)
+            }
+            placed += px to py
+            px to py
+        }
+        val shown = path.indices.toList().takeLast(MAX_DOTS)
+        spots.zipWithNext().drop(path.size - minOf(path.size, MAX_DOTS)).forEach { (a, b) -> c.drawLine(a.first, a.second, b.first, b.second, line) }
+        shown.forEach { i ->
+            val (cx, cy) = spots[i]
+            c.drawCircle(cx, cy, r - dp, fill)
+            c.drawCircle(cx, cy, r - dp, ring)
+            c.drawText("${i + 1}", cx, cy - (num.descent() + num.ascent()) / 2, num)
+        }
+        return bmp
+    }
+
+    private const val MAX_DOTS = 12
 
     /** Seven stress bars with day initials, drawn as a bitmap (RemoteViews has no charts). */
     private fun bars(context: Context, stress: List<Double?>): Bitmap {
@@ -173,14 +326,25 @@ object Widgets {
     }
 
     fun resetViews(context: Context): RemoteViews =
-        RemoteViews(context.packageName, R.layout.widget_reset).apply {
-            setOnClickPendingIntent(R.id.widget_root, open(context, ACTION_RESET, 2))
-        }
+        actionViews(context, R.layout.widget_reset, R.string.widget_reset_label, open(context, ACTION_RESET, 2))
 
     fun panicViews(context: Context): RemoteViews =
-        RemoteViews(context.packageName, R.layout.widget_panic).apply {
-            setOnClickPendingIntent(R.id.widget_root, open(context, ACTION_PANIC, 4))
+        actionViews(context, R.layout.widget_panic, R.string.widget_panic_label, open(context, ACTION_PANIC, 4))
+
+    /** One-tap widgets: an icon at 1x1, icon and label side by side at 2x1, stacked and larger at 2x2. */
+    private fun actionViews(context: Context, row: Int, label: Int, tap: PendingIntent): RemoteViews {
+        val text = context.getString(label)
+        val icon = RemoteViews(context.packageName, R.layout.widget_action_icon).apply {
+            setContentDescription(R.id.widget_icon, text)
+            setOnClickPendingIntent(R.id.widget_root, tap)
         }
+        val side = RemoteViews(context.packageName, row).apply { setOnClickPendingIntent(R.id.widget_root, tap) }
+        val stacked = RemoteViews(context.packageName, R.layout.widget_action_stacked).apply {
+            setTextViewText(R.id.widget_label, text)
+            setOnClickPendingIntent(R.id.widget_root, tap)
+        }
+        return RemoteViews(mapOf(actionIcon to icon, actionRow to side, actionStacked to stacked))
+    }
 
     /** Redraws the widgets if what they show has changed. */
     fun refresh(context: Context, force: Boolean = false) {
