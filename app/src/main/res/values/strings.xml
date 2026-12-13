@@ -23,6 +23,12 @@
     <string name="feel_lit">Lit up</string>
     <string name="feel_low">Low</string>
     <string name="feel_settled">Settled</string>
+    <string name="hint_wound">angry, anxious, tense</string>
+    <string name="hint_lit">excited, proud, playful</string>
+    <string name="hint_low">sad, lonely, drained</string>
+    <string name="hint_settled">calm, content, safe</string>
+    <string name="widget_grid_axes">Up is more energy · right is more pleasant</string>
+    <string name="widget_week_grid">On the grid this week</string>
     <string name="widget_panic_name">Panic help</string>
     <string name="widget_panic_desc">One tap opens Panic help, without unlocking.</string>
     <string name="widget_panic_label">Panic help</string>

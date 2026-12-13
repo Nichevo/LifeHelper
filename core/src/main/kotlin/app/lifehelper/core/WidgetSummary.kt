@@ -19,6 +19,8 @@ data class WidgetSummary(
     val moodToday: Int?,
     /** Where the latest feeling check-in today sits on the grid. */
     val quadrantToday: Quadrant?,
+    /** Feeling check-ins in the last 7 days in each area of the grid, in the order of [Quadrant]. */
+    val quadrantsWeek: List<Int> = List(Quadrant.entries.size) { 0 },
     /** Average stress for each of the last 7 days, oldest first. Null where nothing was logged. */
     val weekStress: List<Double?>,
     val avgMood: Double?,
@@ -57,6 +59,7 @@ data class WidgetSummary(
                 promptText = prompt?.text,
                 moodToday = Journal.moodToday(state, today),
                 quadrantToday = Feelings.latestToday(state, today)?.quadrant,
+                quadrantsWeek = Quadrant.entries.map { q -> weekFeelings.count { it.quadrant == q } },
                 weekStress = weekStress,
                 avgMood = moods.takeIf { it.isNotEmpty() }?.average(),
                 avgStress = stresses.takeIf { it.isNotEmpty() }?.average(),

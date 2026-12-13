@@ -13,4 +13,13 @@
     <color name="lh_tense">#E08A6E</color>
     <color name="lh_mixed">#E3B75A</color>
     <color name="lh_low">#9FBFA6</color>
+    <!-- Feeling grid areas, as in the app -->
+    <color name="lh_q_wound">#F6DDD3</color>
+    <color name="lh_q_lit">#F7E9C6</color>
+    <color name="lh_q_low">#DDE5EE</color>
+    <color name="lh_q_settled">#D6ECE6</color>
+    <color name="lh_q_wound_ink">#8A3B22</color>
+    <color name="lh_q_lit_ink">#7A5A12</color>
+    <color name="lh_q_low_ink">#3B4F66</color>
+    <color name="lh_q_settled_ink">#1D5A52</color>
 </resources>

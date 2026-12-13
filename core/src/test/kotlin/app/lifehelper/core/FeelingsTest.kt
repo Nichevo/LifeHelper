@@ -84,6 +84,9 @@ class FeelingsTest {
         assertEquals(1, w.checkInsToday)
         assertEquals(1, w.checkInsWeek)
         assertEquals(1, w.daysThisWeek)
+        assertEquals(listOf(1, 0, 0, 0), w.quadrantsWeek)
+        val later = WidgetSummary.build(Feelings.add(Feelings.add(s, check(9, 20 * 60, -40, 40)), check(2, 600, -40, 40)), emptyList(), 10)
+        assertEquals(listOf(1, 0, 0, 1), later.quadrantsWeek)
         assertEquals(s, Journal.decode(Journal.encode(s)))
     }
 
