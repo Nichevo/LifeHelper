@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">LifeHelper</string>
     <string name="widget_today_name">Today</string>
-    <string name="widget_today_desc">Today\'s question and a one-tap feeling check-in.</string>
+    <string name="widget_today_desc">A one-tap feeling grid showing today\'s check-ins, with today\'s question when it\'s tall enough.</string>
     <string name="widget_week_name">My week</string>
     <string name="widget_week_desc">Stress over the last 7 days from check-ins and answers, averages and your intention.</string>
     <string name="widget_reset_name">2-minute reset</string>

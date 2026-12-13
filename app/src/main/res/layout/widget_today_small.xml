@@ -7,101 +7,112 @@
     android:background="@drawable/widget_bg"
     android:orientation="vertical"
     android:padding="8dp">
-    <LinearLayout
-        android:id="@+id/widget_grid"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="match_parent">
         <LinearLayout
+            android:id="@+id/widget_grid"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:orientation="horizontal">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
             <LinearLayout
-                android:id="@+id/feel_wound"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
                 android:layout_weight="1"
-                android:background="@drawable/widget_cell_wound"
-                android:gravity="top|start"
-                android:orientation="vertical"
-                android:padding="8dp">
-                <TextView
-                    android:id="@+id/label_wound"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/feel_wound"
-                    android:textColor="@color/lh_q_wound_ink"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:maxLines="1" />
+                android:orientation="horizontal">
+                <LinearLayout
+                    android:id="@+id/feel_wound"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/widget_cell_wound"
+                    android:gravity="top|start"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+                    <TextView
+                        android:id="@+id/label_wound"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/feel_wound"
+                        android:textColor="@color/lh_q_wound_ink"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:maxLines="1" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/feel_lit"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/widget_cell_lit"
+                    android:gravity="top|end"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+                    <TextView
+                        android:id="@+id/label_lit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/feel_lit"
+                        android:textColor="@color/lh_q_lit_ink"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:maxLines="1" />
+                </LinearLayout>
             </LinearLayout>
             <LinearLayout
-                android:id="@+id/feel_lit"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
                 android:layout_weight="1"
-                android:layout_marginStart="4dp"
-                android:background="@drawable/widget_cell_lit"
-                android:gravity="top|end"
-                android:orientation="vertical"
-                android:padding="8dp">
-                <TextView
-                    android:id="@+id/label_lit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/feel_lit"
-                    android:textColor="@color/lh_q_lit_ink"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:maxLines="1" />
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+                <LinearLayout
+                    android:id="@+id/feel_low"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/widget_cell_low"
+                    android:gravity="bottom|start"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+                    <TextView
+                        android:id="@+id/label_low"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/feel_low"
+                        android:textColor="@color/lh_q_low_ink"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:maxLines="1" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/feel_settled"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/widget_cell_settled"
+                    android:gravity="bottom|end"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+                    <TextView
+                        android:id="@+id/label_settled"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/feel_settled"
+                        android:textColor="@color/lh_q_settled_ink"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:maxLines="1" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
-        <LinearLayout
+        <ImageView
+            android:id="@+id/widget_path"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal">
-            <LinearLayout
-                android:id="@+id/feel_low"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/widget_cell_low"
-                android:gravity="bottom|start"
-                android:orientation="vertical"
-                android:padding="8dp">
-                <TextView
-                    android:id="@+id/label_low"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/feel_low"
-                    android:textColor="@color/lh_q_low_ink"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:maxLines="1" />
-            </LinearLayout>
-            <LinearLayout
-                android:id="@+id/feel_settled"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginStart="4dp"
-                android:background="@drawable/widget_cell_settled"
-                android:gravity="bottom|end"
-                android:orientation="vertical"
-                android:padding="8dp">
-                <TextView
-                    android:id="@+id/label_settled"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/feel_settled"
-                    android:textColor="@color/lh_q_settled_ink"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:maxLines="1" />
-            </LinearLayout>
-        </LinearLayout>
-    </LinearLayout>
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>
