@@ -52,15 +52,27 @@ fun Hint(text: String, color: androidx.compose.ui.graphics.Color = Palette.Muted
 }
 
 @Composable
-fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, pill: Boolean = true) {
+fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, pill: Boolean = true, onDark: Boolean = false) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 44.dp),
         shape = if (pill) RoundedCornerShape(50) else RoundedCornerShape(12.dp),
-        border = BorderStroke(1.5.dp, if (selected) Palette.Teal else Palette.Line),
+        border = BorderStroke(
+            1.5.dp,
+            when {
+                onDark -> if (selected) Palette.Mint else Palette.NightMuted
+                else -> if (selected) Palette.Teal else Palette.Line
+            },
+        ),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (selected) Palette.TealSoft else Palette.Card,
-            contentColor = if (selected) Palette.TealDeep else Palette.Ink,
+            containerColor = when {
+                onDark -> if (selected) Palette.Mint else Palette.Night
+                else -> if (selected) Palette.TealSoft else Palette.Card
+            },
+            contentColor = when {
+                onDark -> if (selected) Palette.TealDeep else Palette.NightText
+                else -> if (selected) Palette.TealDeep else Palette.Ink
+            },
         ),
     ) { Text(label, fontWeight = FontWeight.Bold) }
 }

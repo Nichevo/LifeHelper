@@ -49,9 +49,7 @@ object Variety {
      * question, and it hasn't been followed up or skipped. At most one a day; oldest first.
      */
     fun dueFollowUp(state: JournalState, library: Map<String, LibraryItem>, today: Long): Pair<Entry, LibraryItem>? {
-        val doneToday = state.entries.any { it.day == today && it.followUpOf != null } ||
-            state.shown.any { (k, d) -> k.startsWith(FOLLOW_UP_SKIP) && d == today }
-        if (doneToday) return null
+        if (followUpDoneToday(state, today)) return null
         val followed = state.entries.mapNotNull { it.followUpOf }.toSet()
         return state.entries
             .filter { it.followUpOf == null && it.id !in followed && (FOLLOW_UP_SKIP + it.id) !in state.shown }
@@ -59,6 +57,11 @@ object Variety {
             .sortedBy { it.createdAt }
             .firstNotNullOfOrNull { e -> library[e.promptId]?.takeIf { it.followUp != null }?.let { e to it } }
     }
+
+    /** One follow-up a day: true once today's was answered or skipped. */
+    fun followUpDoneToday(state: JournalState, today: Long): Boolean =
+        state.entries.any { it.day == today && it.followUpOf != null } ||
+            state.shown.any { (k, d) -> k.startsWith(FOLLOW_UP_SKIP) && d == today }
 
     fun skipFollowUp(state: JournalState, entryId: String, today: Long): JournalState =
         Journal.markShown(state, FOLLOW_UP_SKIP + entryId, today)

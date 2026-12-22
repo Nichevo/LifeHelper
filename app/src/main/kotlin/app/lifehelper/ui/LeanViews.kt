@@ -387,21 +387,28 @@ private fun MonthDots(hist: List<Pair<Long, Int?>>, dark: Boolean) {
 private fun monthName(day: Long) = LocalDate.ofEpochDay(day).month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
 
 /** Today: what the quick questions answered today added to the lenses. */
+/** Profile clues that today's quick answers added. */
+@Composable
+fun todaysClues(state: JournalState, today: Long) = remember(state.profile.answers, today) {
+    state.profile.answers.filter { it.day == today }.flatMap { Lenses.cluesFromAnswer(state, Repo.byId, it.questionId, today) }
+}
+
+/** One line per clue: "DISC: Pace, towards steady". */
+fun clueLine(c: app.lifehelper.core.Clue): String {
+    val dim = Lenses.byId.getValue(c.dim)
+    val toward = if (c.value < 42) dim.left else if (c.value > 58) dim.right else "in between"
+    return "${dim.lens.title}${dim.name?.let { ": $it" } ?: ""}, towards ${toward.lowercase()}"
+}
+
 @Composable
 fun AddedCluesCard(state: JournalState, today: Long, onOpen: () -> Unit) {
     val seenKey = "clues-seen:$today"
     if (seenKey in state.shown) return
-    val clues = remember(state.profile.answers) {
-        state.profile.answers.filter { it.day == today }.flatMap { Lenses.cluesFromAnswer(state, Repo.byId, it.questionId, today) }
-    }
+    val clues = todaysClues(state, today)
     if (clues.isEmpty()) return
     LhCard {
         CardTitle("Today's answers added ${clues.size} clue${if (clues.size == 1) "" else "s"}")
-        clues.take(5).forEach { c ->
-            val dim = Lenses.byId.getValue(c.dim)
-            val toward = if (c.value < 42) dim.left else if (c.value > 58) dim.right else "in between"
-            Hint("• ${dim.lens.title}${dim.name?.let { ": $it" } ?: ""}, towards ${toward.lowercase()}")
-        }
+        clues.take(5).forEach { c -> Hint("• " + clueLine(c)) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PrimaryButton("See how you lean", onOpen, Modifier.weight(1f))
             SecondaryButton("Got it", { Repo.update { app.lifehelper.core.Journal.markShown(it, seenKey, today) } }, Modifier.weight(1f))
