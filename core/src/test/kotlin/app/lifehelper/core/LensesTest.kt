@@ -14,8 +14,8 @@ class LensesTest {
         ProfileLogic.answerSpectrum(s, byId.getValue(id), usual, usual, usual, day)
 
     @Test fun everyLensHasQuestionsForEverySpectrum() {
-        val linked = library.flatMap { it.lenses }.map { it.dim }.toSet()
-        val missing = Lenses.dims.map { it.id }.filter { it !in linked }
+        val linked = library.flatMap { it.lenses }.flatMap { Lenses.targets(it.dim) }.toSet()
+        val missing = Lenses.dims.filter { it.base == null }.map { it.id }.filter { it !in linked }
         assertEquals(emptyList(), missing)
     }
 
@@ -258,7 +258,8 @@ class CommunicationAndLearningTest {
     @Test fun bothLensesHaveSeveralQuestionsPerSpectrum() {
         for (lens in listOf(Lens.COMMUNICATION, Lens.LEARNING)) {
             for (dim in Lenses.dimsOf(lens)) {
-                val n = library.count { q -> q.lenses.any { it.dim == dim.id } }
+                if (dim.base != null) continue
+                val n = library.count { q -> q.lenses.any { dim.id in Lenses.targets(it.dim) } }
                 assertTrue(n >= 2, "${dim.id} has only $n questions")
             }
         }
@@ -270,5 +271,70 @@ class CommunicationAndLearningTest {
         val clues = Lenses.clues(s, byId).associateBy { it.dim }
         assertEquals(85, clues.getValue("comm.reading").value)
         assertEquals(80, clues.getValue("learn.doing").value)
+    }
+}
+
+class DiscTest {
+    private val library = Library.parse(java.io.File("../app/src/main/assets/library/library.json").readText())
+    private val byId = library.associateBy { it.id }
+
+    @Test fun styleNeedsAFewCluesAndComesFromBothSpectrums() {
+        var s = JournalState()
+        assertNull(Lenses.discStyle(Lenses.estimates(s, byId, 200)))
+        val grid = byId.getValue("qq-lens-disc-grid")
+        // Leaning to people and steady: S.
+        listOf("qq-lens-disc-project", "qq-lens-disc-good-day", "qq-lens-disc-praise").forEachIndexed { i, id ->
+            s = ProfileLogic.answerSpectrum(s, byId.getValue(id), 80, 80, 80, 100L + i)
+        }
+        listOf("qq-lens-disc-group", "qq-lens-disc-speed", "qq-lens-disc-pushback").forEachIndexed { i, id ->
+            s = ProfileLogic.answerSpectrum(s, byId.getValue(id), 20, 20, 20, 110L + i)
+        }
+        s = ProfileLogic.answerGrid(s, grid, 80, 20, 120)
+        assertEquals(Lenses.DiscStyle.S, Lenses.discStyle(Lenses.estimates(s, byId, 130)))
+    }
+}
+
+class GroupReadingTest {
+    private val library = Library.parse(java.io.File("../app/src/main/assets/library/library.json").readText())
+    private val byId = library.associateBy { it.id }
+
+    @Test fun everyGroupReadingHasQuestions() {
+        val linked = library.flatMap { it.lenses }.map { it.dim }.toSet()
+        val missing = Lenses.dims.filter { it.base != null }.map { it.id }.filter { it !in linked }
+        assertEquals(emptyList(), missing)
+    }
+
+    @Test fun groupAnswersFeedTheGroupAndTheOverallSpectrum() {
+        var s = ProfileLogic.answerSpectrum(JournalState(), byId.getValue("qq-lens-comm-ask-work"), 90, 90, 90, 100)
+        val est = Lenses.estimates(s, byId, 101)
+        assertEquals(90, est.getValue("comm.direct.work").usual)
+        assertEquals(90, est.getValue("comm.direct").usual)
+        assertNull(est["comm.direct.partner"])
+        // One answer is not enough for its own dot; two are.
+        assertTrue(Lenses.shownGroups("comm.direct", est).isEmpty())
+        s = ProfileLogic.answerQuickQuestion(s, byId.getValue("qq-lens-comm-bother-work"), listOf("Say so"), 102)
+        assertEquals(listOf("comm.direct.work"), Lenses.shownGroups("comm.direct", Lenses.estimates(s, byId, 103)).map { it.dim.id })
+    }
+
+    @Test fun generalAnswersDoNotMakeGroupDots() {
+        val s = ProfileLogic.answerSpectrum(JournalState(), byId.getValue("qq-lens-comm-ask"), 20, 20, 20, 100)
+        val est = Lenses.estimates(s, byId, 101)
+        assertEquals(20, est.getValue("comm.direct").usual)
+        assertTrue(Lenses.dims.filter { it.base != null }.none { it.id in est })
+    }
+
+    @Test fun workAndPartnerCanDiffer() {
+        var s = JournalState()
+        for ((i, k) in listOf("work", "partner").withIndex()) {
+            val bold = if (k == "work") 85 else 20
+            val people = if (k == "work") 20 else 85
+            s = ProfileLogic.answerGrid(s, byId.getValue("qq-lens-disc-grid-$k"), people, bold, 100L + i)
+            s = ProfileLogic.answerSpectrum(s, byId.getValue("qq-lens-disc-lead-$k"), bold, bold, bold, 102L + i)
+        }
+        s = ProfileLogic.answerSpectrum(s, byId.getValue("qq-lens-disc-time-partner"), 85, 85, 85, 104)
+        s = ProfileLogic.answerSpectrum(s, byId.getValue("qq-lens-disc-project"), 20, 20, 20, 105)
+        val est = Lenses.estimates(s, byId, 106)
+        assertEquals(Lenses.DiscStyle.D, Lenses.discStyle(est, PersonRole.WORK))
+        assertEquals(Lenses.DiscStyle.S, Lenses.discStyle(est, PersonRole.PARTNER))
     }
 }

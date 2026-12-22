@@ -9,8 +9,10 @@ needs and stressors that come up, and uses that to choose better prompts.
 
 The Me tab's Profiles section builds personality lenses (Myers-Briggs style, Big Five,
 attachment for each kind of relationship, conflict, love languages, handling feelings,
-self-compassion, values, sensory sensitivity, communication and learning preferences) from clues in daily answers and check-ins.
+self-compassion, values, sensory sensitivity, communication, DISC and learning preferences) from clues in daily answers and check-ins.
 Each spectrum shows how sure the app is, what it is based on, and how it has changed.
+DISC, communication and conflict can also read differently with a partner, family, friends or at
+work: each group gets its own dot once it has a couple of answers of its own.
 
 - Platform: Android (Kotlin, Jetpack Compose), built for a foldable phone.
 - AI: on-device Gemini Nano through Google's ML Kit GenAI APIs, with rule-based fallbacks.

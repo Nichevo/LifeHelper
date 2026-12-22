@@ -4,6 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -83,7 +85,7 @@ private fun sureText(e: Estimate): String =
 
 @Composable
 private fun LensCard(lens: Lens, est: Map<String, Estimate>, clues: List<Clue>, state: JournalState, today: Long) {
-    val dims = Lenses.dimsOf(lens)
+    val dims = Lenses.dimsOf(lens).filter { it.base == null }
     val known = dims.mapNotNull { est[it.id] }
     val dark = lens == Lens.TYPE
     val ink = if (dark) Palette.NightText else Palette.Ink
@@ -107,6 +109,7 @@ private fun LensCard(lens: Lens, est: Map<String, Estimate>, clues: List<Clue>, 
                     )
                 }
                 Lens.ATTACHMENT -> AttachmentGrid(est)
+                Lens.DISC -> DiscGrid(est)
                 else -> Unit
             }
             if (lens == Lens.LOVE) {
@@ -116,12 +119,97 @@ private fun LensCard(lens: Lens, est: Map<String, Estimate>, clues: List<Clue>, 
                 dims.filter { it.giving }.sortedByDescending { est[it.id]?.usual ?: -1 }.forEach { DimRow(it, est[it.id], clues, state, today, dark) }
             } else {
                 val ordered = if (lens == Lens.VALUES) dims.sortedByDescending { est[it.id]?.usual ?: -1 } else dims
-                ordered.forEach { DimRow(it, est[it.id], clues, state, today, dark) }
+                ordered.forEach {
+                    DimRow(it, est[it.id], clues, state, today, dark)
+                    if (lens in Lenses.splitLenses && lens != Lens.DISC) GroupDots(it.id, est, dark)
+                }
+                if (lens in Lenses.splitLenses && Lenses.groups.none { r -> dims.any { d -> Lenses.shownGroups(d.id, est).any { it.dim.role == r } } }) {
+                    Text("Answers about a partner, family, friends or work will add their own dots here when they differ.", fontSize = 12.sp, color = muted)
+                }
             }
         }
         lens.note?.let { Text(it, fontSize = 12.sp, color = muted, lineHeight = 17.sp) }
         TextButton(onClick = { Repo.update { Lenses.setLensOff(it, lens, true) } }) {
             Text("Hide this lens", color = if (dark) Palette.Mint else Palette.TealDeep, fontSize = 13.sp)
+        }
+    }
+}
+
+private fun groupColor(role: PersonRole?): Color = when (role) {
+    PersonRole.PARTNER -> Palette.Teal
+    PersonRole.FAMILY -> Palette.LowInk
+    PersonRole.FRIEND -> Palette.Mixed
+    PersonRole.WORK -> Palette.Ink
+    else -> Palette.Muted
+}
+
+/** One small dot per group of people that has enough answers of its own. */
+@Composable
+private fun GroupDots(base: String, est: Map<String, Estimate>, dark: Boolean) {
+    val shown = Lenses.shownGroups(base, est)
+    if (shown.isEmpty()) return
+    val ink = if (dark) Palette.NightText else Palette.Ink
+    val track = if (dark) Color(0xFF2D4E5A) else Palette.Line
+    shown.forEach { e ->
+        val role = e.dim.role ?: return@forEach
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(Lenses.withWhom(role), fontSize = 12.sp, color = ink, modifier = Modifier.width(96.dp))
+            Canvas(Modifier.weight(1f).height(14.dp).semantics { contentDescription = "${e.dim.label}: usually ${e.usual} of 100" }) {
+                val cy = size.height / 2
+                drawRoundRect(track, Offset(0f, cy - 3f), Size(size.width, 6f), CornerRadius(3f, 3f))
+                val o = Offset(e.usual / 100f * size.width, cy)
+                drawCircle(Color.White, 9f, o)
+                drawCircle(groupColor(role), 6.5f, o)
+            }
+        }
+    }
+}
+
+/** The two DISC spectrums as dots on a grid: one overall, and one for each group with enough answers. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DiscGrid(est: Map<String, Estimate>) {
+    val style = Lenses.discStyle(est)
+    Text(style?.let { "${it.letter} · ${it.title}" } ?: "Style still unclear", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
+    Hint(style?.line ?: "A style shows once both spectrums have a few clues.")
+    val overall = est["disc.pace"]?.usual?.let { p -> est["disc.focus"]?.usual?.let { f -> f to p } } ?: return
+    val groups = Lenses.groups.mapNotNull { r ->
+        val k = Lenses.groupKey(r)
+        val p = est["disc.pace.$k"]?.takeIf { it.clues >= Lenses.GROUP_MIN_CLUES || it.setByYou }?.usual ?: return@mapNotNull null
+        val f = est["disc.focus.$k"]?.takeIf { it.clues >= Lenses.GROUP_MIN_CLUES || it.setByYou }?.usual ?: return@mapNotNull null
+        r to (f to p)
+    }
+    val description = (listOf("Overall" to overall) + groups.map { (r, p) -> Lenses.withWhom(r) to p })
+        .joinToString("; ") { (n, p) -> "$n: focus ${p.first} towards people, pace ${p.second} towards bold" }
+    Canvas(Modifier.fillMaxWidth().aspectRatio(1.6f).semantics { contentDescription = "DISC grid. $description" }) {
+        drawRoundRect(Palette.TealSoft, cornerRadius = CornerRadius(24f, 24f))
+        drawLine(Palette.Line, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 3f)
+        drawLine(Palette.Line, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 3f)
+        fun at(p: Pair<Int, Int>) = Offset(p.first / 100f * size.width, (1 - p.second / 100f) * size.height)
+        groups.forEach { (r, p) ->
+            drawCircle(Color.White, 15f, at(p))
+            drawCircle(groupColor(r), 11f, at(p))
+        }
+        drawCircle(Color.White, 20f, at(overall))
+        drawCircle(Palette.Teal, 15f, at(overall), style = Stroke(6f))
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Hint("D top left · I top right")
+        Hint("C bottom left · S bottom right")
+    }
+    if (groups.isNotEmpty()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Canvas(Modifier.width(10.dp).height(10.dp)) { drawCircle(Palette.Teal, style = Stroke(3f)) }
+                Text("Overall", fontSize = 12.sp, color = Palette.Ink)
+            }
+            groups.forEach { (r, p) ->
+                val g = Lenses.discStyle(est, r)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Canvas(Modifier.width(10.dp).height(10.dp)) { drawCircle(groupColor(r)) }
+                    Text(Lenses.withWhom(r) + (g?.let { " · ${it.letter}" } ?: ""), fontSize = 12.sp, color = Palette.Ink)
+                }
+            }
         }
     }
 }
