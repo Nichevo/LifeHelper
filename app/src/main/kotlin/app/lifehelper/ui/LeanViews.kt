@@ -1,6 +1,7 @@
 package app.lifehelper.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import kotlinx.coroutines.launch
+import app.lifehelper.core.Hogan
+import app.lifehelper.core.StrengthsFinder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,26 +54,45 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** Me > How you lean: the lenses that fill in from daily answers. */
+/** Me > Profiles: one bold section per lens, each with a link to an explainer of its types. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LeanCards(state: JournalState) {
     val today = Repo.today()
     val clues = remember(state) { Lenses.clues(state, Repo.byId) }
     val est = remember(state) { Lenses.estimates(state, Repo.byId, today) }
     val answered = clues.map { it.day }.toSet().size
+    val off = state.profile.lensesOff
+    val shown = Lens.entries.filter { it !in off }
+    val requesters = remember { Lens.entries.associateWith { BringIntoViewRequester() } }
+    val scope = rememberCoroutineScope()
+    var explain by rememberSaveable { mutableStateOf<Lens?>(null) }
+    var entering by rememberSaveable { mutableStateOf<String?>(null) }
     Hint(
         if (clues.isEmpty()) "These fill in slowly from your daily quick questions, answers and check-ins. Answer today's quick question to start."
         else "Built from ${clues.size} clues over $answered days. The dot is where you usually sit. The band is how much it depends. Tap any line to see why, or to correct it.",
     )
-    val off = state.profile.lensesOff
-    Lens.entries.filter { it !in off }.forEach { lens -> LensCard(lens, est, clues, state, today) }
+    JumpChips(shown) { lens -> scope.launch { requesters.getValue(lens).bringIntoView() } }
+    shown.forEach { lens ->
+        LensCard(
+            lens, est, clues, state, today,
+            onExplain = { explain = lens },
+            onEnter = { entering = it },
+            modifier = Modifier.bringIntoViewRequester(requesters.getValue(lens)),
+        )
+    }
     StillFillingIn(state, est)
     if (off.isNotEmpty()) {
         TextButton(onClick = { Repo.update { s -> off.fold(s) { acc, l -> Lenses.setLensOff(acc, l, false) } } }) {
-            Text("Show ${off.size} hidden lens${if (off.size == 1) "" else "es"}", color = Palette.TealDeep)
+            Text("Show ${off.size} hidden section${if (off.size == 1) "" else "s"}", color = Palette.TealDeep)
         }
     }
     Hint("These are ways of looking at yourself, not scores or diagnoses. Everything here stays on this phone.")
+    explain?.let { ExplainerDialog(it, est) { explain = null } }
+    when (entering) {
+        "strengths" -> StrengthsEntryDialog(state) { entering = null }
+        "hogan" -> HoganEntryDialog(state) { entering = null }
+    }
 }
 
 @Composable
@@ -84,25 +110,45 @@ private fun sureText(e: Estimate): String =
     "${e.sure.label} · " + if (e.sure == Sureness.EARLY) "${e.clues} clue${if (e.clues == 1) "" else "s"}" else "${e.agreeing} of ${e.recent.size} recent clues agree"
 
 @Composable
-private fun LensCard(lens: Lens, est: Map<String, Estimate>, clues: List<Clue>, state: JournalState, today: Long) {
+private fun LensCard(
+    lens: Lens,
+    est: Map<String, Estimate>,
+    clues: List<Clue>,
+    state: JournalState,
+    today: Long,
+    onExplain: () -> Unit,
+    onEnter: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val dims = Lenses.dimsOf(lens).filter { it.base == null }
     val known = dims.mapNotNull { est[it.id] }
-    val dark = lens == Lens.TYPE
-    val ink = if (dark) Palette.NightText else Palette.Ink
-    val muted = if (dark) Palette.NightMuted else Palette.Muted
-    LhCard(dark = dark) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            CardTitle(lens.title, ink)
-            Text("${clues.count { c -> dims.any { it.id == c.dim } }} clues", fontSize = 12.sp, color = muted)
+    val muted = Palette.Muted
+    val accent = lensAccent(lens)
+    val count = clues.count { c -> dims.any { it.id == c.dim } }
+    val hogan = Hogan.inventoryOf(lens)
+    SectionCard(lens, "$count clue${if (count == 1) "" else "s"}", onExplain, modifier) {
+        if (lens == Lens.STRENGTHS) {
+            if (state.profile.themeRanks.isEmpty()) {
+                Text("Add your StrengthsFinder ranking to start from your real result.", fontSize = 13.sp, color = muted)
+                PrimaryButton("Add your ranking", { onEnter("strengths") })
+            }
+            TopStrengths(est, state)
         }
-        Text(lens.blurb, fontSize = 13.sp, color = muted, lineHeight = 18.sp)
+        if (hogan != null) {
+            if (state.profile.hogan.isEmpty()) {
+                Text("Add your Hogan results to start from your real report.", fontSize = 13.sp, color = muted)
+                PrimaryButton("Add your Hogan results", { onEnter("hogan") })
+            } else {
+                HoganReportRow(hogan, state)
+            }
+        }
         if (known.isEmpty()) {
             Text("Nothing yet. Quick questions will start filling this in.", fontSize = 13.sp, color = muted)
         } else {
             when (lens) {
                 Lens.TYPE -> {
                     val letters = Lenses.typeLetters(est)
-                    Text(letters.toList().joinToString(" "), fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, color = ink, letterSpacing = 4.sp)
+                    Text(letters.toList().joinToString(" "), fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, color = accent, letterSpacing = 6.sp)
                     Text(
                         if ('?' in letters) "Closest letters so far. A ? means that one is still unclear." else "Closest letters so far.",
                         fontSize = 12.sp, color = muted,
@@ -112,27 +158,61 @@ private fun LensCard(lens: Lens, est: Map<String, Estimate>, clues: List<Clue>, 
                 Lens.DISC -> DiscGrid(est)
                 else -> Unit
             }
-            if (lens == Lens.LOVE) {
-                Text("How you like to receive care", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
-                dims.filter { !it.giving }.sortedByDescending { est[it.id]?.usual ?: -1 }.forEach { DimRow(it, est[it.id], clues, state, today, dark) }
-                Text("How you tend to give it", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
-                dims.filter { it.giving }.sortedByDescending { est[it.id]?.usual ?: -1 }.forEach { DimRow(it, est[it.id], clues, state, today, dark) }
-            } else {
-                val ordered = if (lens == Lens.VALUES) dims.sortedByDescending { est[it.id]?.usual ?: -1 } else dims
-                ordered.forEach {
-                    DimRow(it, est[it.id], clues, state, today, dark)
-                    if (lens in Lenses.splitLenses && lens != Lens.DISC) GroupDots(it.id, est, dark)
+            when {
+                lens == Lens.LOVE -> {
+                    SubHeading("How you like to receive care", accent)
+                    dims.filter { !it.giving }.sortedByDescending { est[it.id]?.usual ?: -1 }.forEach { DimRow(it, est[it.id], clues, state, today, false) }
+                    SubHeading("How you tend to give it", accent)
+                    dims.filter { it.giving }.sortedByDescending { est[it.id]?.usual ?: -1 }.forEach { DimRow(it, est[it.id], clues, state, today, false) }
                 }
-                if (lens in Lenses.splitLenses && Lenses.groups.none { r -> dims.any { d -> Lenses.shownGroups(d.id, est).any { it.dim.role == r } } }) {
-                    Text("Answers about a partner, family, friends or work will add their own dots here when they differ.", fontSize = 12.sp, color = muted)
+                lens == Lens.STRENGTHS -> StrengthGroups(dims, est, clues, state, today)
+                else -> {
+                    val ordered = if (lens == Lens.VALUES || lens == Lens.HOGAN_MVPI) dims.sortedByDescending { est[it.id]?.usual ?: -1 } else dims
+                    ordered.forEach {
+                        DimRow(it, est[it.id], clues, state, today, false)
+                        if (lens in Lenses.splitLenses && lens != Lens.DISC) GroupDots(it.id, est, false)
+                    }
+                    if (lens in Lenses.splitLenses && Lenses.groups.none { r -> dims.any { d -> Lenses.shownGroups(d.id, est).any { it.dim.role == r } } }) {
+                        Text("Answers about a partner, family, friends or work will add their own dots here when they differ.", fontSize = 12.sp, color = muted)
+                    }
                 }
             }
         }
         lens.note?.let { Text(it, fontSize = 12.sp, color = muted, lineHeight = 17.sp) }
-        TextButton(onClick = { Repo.update { Lenses.setLensOff(it, lens, true) } }) {
-            Text("Hide this lens", color = if (dark) Palette.Mint else Palette.TealDeep, fontSize = 13.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (lens == Lens.STRENGTHS && state.profile.themeRanks.isNotEmpty()) {
+                TextButton(onClick = { onEnter("strengths") }) { Text("Edit your ranking", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+            }
+            if (hogan != null && state.profile.hogan.isNotEmpty()) {
+                TextButton(onClick = { onEnter("hogan") }) { Text("Edit your results", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+            }
+            TextButton(onClick = { Repo.update { Lenses.setLensOff(it, lens, true) } }) {
+                Text("Hide this section", color = muted, fontSize = 13.sp)
+            }
         }
     }
+}
+
+@Composable
+private fun SubHeading(text: String, color: Color) {
+    Text(text, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = color)
+}
+
+/** All 34 themes, in their four groups, strongest first within each. Folded until opened. */
+@Composable
+private fun StrengthGroups(dims: List<Dim>, est: Map<String, Estimate>, clues: List<Clue>, state: JournalState, today: Long) {
+    var all by rememberSaveable { mutableStateOf(false) }
+    if (!all) {
+        SecondaryButton("Show all 34 themes", { all = true })
+        return
+    }
+    StrengthsFinder.domains.forEach { domain ->
+        SubHeading(domain, domainColor(domain))
+        dims.filter { StrengthsFinder.themeOf(it.id)?.domain == domain }
+            .sortedByDescending { est[it.id]?.usual ?: -1 }
+            .forEach { DimRow(it, est[it.id], clues, state, today, false) }
+    }
+    TextButton(onClick = { all = false }) { Text("Show fewer", color = Palette.TealDeep) }
 }
 
 private fun groupColor(role: PersonRole?): Color = when (role) {
@@ -279,7 +359,7 @@ private fun DimRow(dim: Dim, e: Estimate?, clues: List<Clue>, state: JournalStat
             }
         }
         BandBar(e, then.takeIf { e != null && it != null && kotlin.math.abs(it - e.usual) >= 8 }, dark, dim.label)
-        Text(e?.let(::sureText) ?: "No clues yet", fontSize = 11.5.sp, color = muted)
+        Text(listOfNotNull(e?.let(::sureText) ?: "No clues yet", reportNote(state, dim.id)).joinToString(" · "), fontSize = 11.5.sp, color = muted)
     }
     if (open) DimDetail(dim, e, clues.filter { it.dim == dim.id }.sortedByDescending { it.day }, state, today, dark)
 }

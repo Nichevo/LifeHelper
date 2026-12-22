@@ -11759,5 +11759,1906 @@
         }
       }
     ]
+  },
+  {
+    "id": "qq-sf-achiever",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "A slow day",
+    "text": "At the end of a day where I got little done, I feel…",
+    "choices": [
+      "Fine, it happens",
+      "Restless and itchy"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.achiever"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-arranger",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Juggling",
+    "text": "When lots of people and pieces need sorting at once, I…",
+    "choices": [
+      "Find it stressful",
+      "Enjoy fitting it together"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.arranger"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-belief",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Core values",
+    "text": "How much do a few deep values steer my choices?",
+    "choices": [
+      "Now and then",
+      "Almost always"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.belief"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-consistency",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Same rules",
+    "text": "When someone gets special treatment, I…",
+    "choices": [
+      "Don't mind much",
+      "Feel it isn't fair"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.consistency"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-deliberative",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Big decisions",
+    "text": "Before a big decision, I…",
+    "choices": [
+      "Go with my gut",
+      "Weigh every risk first"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.deliberative"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-discipline",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Routine",
+    "text": "My days run best…",
+    "choices": [
+      "Loose and open",
+      "With a routine and order"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.discipline"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-focus",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Staying on track",
+    "text": "When a side-track comes up, I…",
+    "choices": [
+      "Follow it happily",
+      "Steer back to the goal"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.focus"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-responsibility",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Owning it",
+    "text": "If I've promised something and it goes wrong, I…",
+    "choices": [
+      "Let it go",
+      "Can't rest till I've made it right"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.responsibility"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-restorative",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Something broken",
+    "text": "When something's broken or not working, I…",
+    "choices": [
+      "Leave it to someone else",
+      "Want to dive in and fix it"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.restorative"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-activator",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Getting started",
+    "text": "When a plan is talked about for ages, I…",
+    "choices": [
+      "Am happy to keep talking",
+      "Want to just start"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.activator"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-command",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Taking charge",
+    "text": "In a tense moment with no one leading, I…",
+    "choices": [
+      "Hang back",
+      "Take control"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.command"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-communication",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Explaining",
+    "text": "Putting my thoughts into words is…",
+    "choices": [
+      "Hard work",
+      "Easy and enjoyable"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.communication"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-competition",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Keeping score",
+    "text": "Knowing how I compare with others…",
+    "choices": [
+      "Doesn't matter to me",
+      "Drives me"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.competition"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-maximizer",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Good to great",
+    "text": "I'd rather spend time…",
+    "choices": [
+      "Fixing what's weak",
+      "Making what's good even better"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.maximizer"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-self-assurance",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Trusting myself",
+    "text": "When I make a call, I…",
+    "choices": [
+      "Second-guess it",
+      "Trust it"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.self-assurance"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-significance",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Making a mark",
+    "text": "Being seen as someone who made a difference…",
+    "choices": [
+      "Isn't important to me",
+      "Matters a lot"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.significance"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-woo",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Strangers",
+    "text": "Meeting new people and winning them over is…",
+    "choices": [
+      "Draining",
+      "Fun"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.woo"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-adaptability",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Plans change",
+    "text": "When plans change at the last minute, I…",
+    "choices": [
+      "Get thrown",
+      "Roll with it"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.adaptability"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-connectedness",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Bigger picture",
+    "text": "I feel that people and events are linked…",
+    "choices": [
+      "Not really",
+      "Deeply"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.connectedness"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-developer",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Others growing",
+    "text": "Seeing someone improve, even a little, is…",
+    "choices": [
+      "Nice",
+      "Really rewarding"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.developer"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-empathy",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Feeling it too",
+    "text": "When someone near me is upset, I…",
+    "choices": [
+      "Notice if they say so",
+      "Feel it as if it were mine"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.empathy"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-harmony",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Disagreement",
+    "text": "In a group argument, I'd rather…",
+    "choices": [
+      "Have it out",
+      "Find what we agree on"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.harmony"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-includer",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "On the edge",
+    "text": "When someone's left out of a group, I…",
+    "choices": [
+      "Don't always notice",
+      "Bring them in"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.includer"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-individualization",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Each person",
+    "text": "I treat people…",
+    "choices": [
+      "Much the same",
+      "Each in their own way"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.individualization"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-positivity",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "The mood",
+    "text": "In a flat room, I'm the one who…",
+    "choices": [
+      "Goes along with it",
+      "Lifts it"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.positivity"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-relator",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Close friends",
+    "text": "I'd rather have…",
+    "choices": [
+      "A wide circle",
+      "A few people I know deeply"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.relator"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-analytical",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Proof",
+    "text": "When someone makes a claim, I want…",
+    "choices": [
+      "To take it on trust",
+      "To see the evidence"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.analytical"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-context",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Looking back",
+    "text": "To understand a problem, I first look at…",
+    "choices": [
+      "Where it's going",
+      "How it got here"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.context"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-futuristic",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "What could be",
+    "text": "I get excited about…",
+    "choices": [
+      "What's happening now",
+      "What the future could hold"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.futuristic"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-ideation",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "New ideas",
+    "text": "New ideas and odd connections come to me…",
+    "choices": [
+      "Now and then",
+      "All the time"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.ideation"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-input",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Collecting",
+    "text": "I collect facts, articles or things that might be useful…",
+    "choices": [
+      "Rarely",
+      "All the time"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.input"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-intellection",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Thinking time",
+    "text": "Time alone just to think is…",
+    "choices": [
+      "Not something I seek",
+      "Something I need"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.intellection"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-learner",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Learning",
+    "text": "Learning something new is…",
+    "choices": [
+      "A means to an end",
+      "A joy in itself"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.learner"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-strategic",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Finding a way",
+    "text": "When a path is blocked, I…",
+    "choices": [
+      "Push on",
+      "Quickly see other routes"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.strategic"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-adjustment",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Under pressure",
+    "text": "When the pressure's on, I…",
+    "choices": [
+      "Feel tense and on edge",
+      "Stay calm"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.adjustment"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-ambition",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Getting ahead",
+    "text": "Moving up and leading is…",
+    "choices": [
+      "Not a big goal for me",
+      "Something I push for"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.ambition"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-sociability",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Company",
+    "text": "At work or home, I'd rather…",
+    "choices": [
+      "Have quiet time alone",
+      "Be around people talking"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.sociability"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-sensitivity",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Tact",
+    "text": "When I give feedback, I tend to be…",
+    "choices": [
+      "Frank and blunt",
+      "Tactful and warm"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.sensitivity"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-prudence",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Rules",
+    "text": "With rules and procedures, I…",
+    "choices": [
+      "Bend them when they get in the way",
+      "Follow them closely"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.prudence"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-inquisitive",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Curiosity",
+    "text": "I'm more…",
+    "choices": [
+      "Practical and focused",
+      "Curious and full of ideas"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.inquisitive"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-learning",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Study",
+    "text": "Reading, courses and keeping up to date are…",
+    "choices": [
+      "Not for me",
+      "Things I enjoy"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.learning"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-excitable",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Highs and lows",
+    "text": "When tired or stressed, my mood…",
+    "choices": [
+      "Stays level",
+      "Swings up and down"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.excitable"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-skeptical",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Trust",
+    "text": "Under strain, I suspect others' motives…",
+    "choices": [
+      "Rarely",
+      "Often"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.skeptical"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-cautious",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Taking a risk",
+    "text": "When stressed, trying something new feels…",
+    "choices": [
+      "Fine",
+      "Too risky"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.cautious"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-reserved",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Pulling away",
+    "text": "When stressed, I…",
+    "choices": [
+      "Reach out to people",
+      "Go quiet and withdraw"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.reserved"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-leisurely",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Quiet resistance",
+    "text": "When asked to do something I don't agree with, I…",
+    "choices": [
+      "Say so openly",
+      "Agree, then do it my way"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.leisurely"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-bold",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Mistakes",
+    "text": "When I've got something wrong, admitting it is…",
+    "choices": [
+      "Easy",
+      "Hard"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.bold"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-mischievous",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Limits",
+    "text": "Under pressure, I'm tempted to bend rules or take a chance…",
+    "choices": [
+      "Rarely",
+      "Often"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.mischievous"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-colorful",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Spotlight",
+    "text": "When stressed, I…",
+    "choices": [
+      "Keep a low profile",
+      "Get louder and more dramatic"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.colorful"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-imaginative",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Unusual ideas",
+    "text": "Under pressure, my ideas get…",
+    "choices": [
+      "More practical",
+      "More out there"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.imaginative"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-diligent",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Perfect",
+    "text": "When the stakes are high, letting go of the details is…",
+    "choices": [
+      "Easy",
+      "Very hard"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.diligent"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-dutiful",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Saying no",
+    "text": "Saying no to someone above me is…",
+    "choices": [
+      "Easy",
+      "Very hard"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.dutiful"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-recognition",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Being noticed",
+    "text": "Getting credit and being noticed…",
+    "choices": [
+      "Doesn't matter much",
+      "Matters a lot"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.recognition"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-power",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Impact",
+    "text": "Making things happen and outdoing the competition…",
+    "choices": [
+      "Isn't me",
+      "Drives me"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.power"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-hedonism",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Fun",
+    "text": "A place full of fun and good times is…",
+    "choices": [
+      "Not my thing",
+      "Where I thrive"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.hedonism"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-altruistic",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Helping",
+    "text": "Helping people who are struggling is…",
+    "choices": [
+      "Not a big driver",
+      "Very important to me"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.altruistic"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-affiliation",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Belonging",
+    "text": "Lots of contact and being part of a group is…",
+    "choices": [
+      "Not needed",
+      "Important"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.affiliation"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-tradition",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "The old ways",
+    "text": "Customs and doing things the proper way are…",
+    "choices": [
+      "Not important",
+      "Very important"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.tradition"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-security",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Certainty",
+    "text": "A safe, predictable path is…",
+    "choices": [
+      "Not that important",
+      "Very important"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.security"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-commerce",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Money",
+    "text": "Earning money and seeing profits…",
+    "choices": [
+      "Doesn't drive me",
+      "Motivates me a lot"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.commerce"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-aesthetics",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Look and feel",
+    "text": "How things look and feel, and the quality of the finish…",
+    "choices": [
+      "Doesn't matter much",
+      "Matters a lot"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.aesthetics"
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-science",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "title": "Evidence",
+    "text": "I'd rather decide by…",
+    "choices": [
+      "Gut feel",
+      "Data and reason"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.science"
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-thanked",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "pick_any",
+    "text": "What do people most often thank you for?",
+    "choices": [
+      "Getting it done",
+      "Organising things",
+      "Keeping my word",
+      "Taking charge",
+      "Explaining things well",
+      "Making them feel welcome"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.achiever",
+        "values": {
+          "Getting it done": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.arranger",
+        "values": {
+          "Organising things": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.responsibility",
+        "values": {
+          "Keeping my word": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.command",
+        "values": {
+          "Taking charge": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.communication",
+        "values": {
+          "Explaining things well": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.woo",
+        "values": {
+          "Making them feel welcome": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-friends",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "pick_any",
+    "text": "Friends come to you when they need…",
+    "choices": [
+      "Someone who gets how they feel",
+      "Encouragement to grow",
+      "Help patching things up",
+      "A plan for what's next",
+      "Help working out a problem",
+      "Fresh ideas"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.empathy",
+        "values": {
+          "Someone who gets how they feel": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.developer",
+        "values": {
+          "Encouragement to grow": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.harmony",
+        "values": {
+          "Help patching things up": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.strategic",
+        "values": {
+          "A plan for what's next": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.analytical",
+        "values": {
+          "Help working out a problem": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.ideation",
+        "values": {
+          "Fresh ideas": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-energy",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "pick_any",
+    "text": "Which of these give you energy rather than drain it?",
+    "choices": [
+      "Ticking things off",
+      "Fixing what's broken",
+      "Starting something",
+      "Winning",
+      "Deep talks with a close friend",
+      "Teaching someone",
+      "Learning something new",
+      "Dreaming about the future"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.achiever",
+        "values": {
+          "Ticking things off": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.restorative",
+        "values": {
+          "Fixing what's broken": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.activator",
+        "values": {
+          "Starting something": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.competition",
+        "values": {
+          "Winning": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.relator",
+        "values": {
+          "Deep talks with a close friend": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.developer",
+        "values": {
+          "Teaching someone": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.learner",
+        "values": {
+          "Learning something new": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.futuristic",
+        "values": {
+          "Dreaming about the future": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-group",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "text": "In a group, you usually end up…",
+    "choices": [
+      "Keeping it on track",
+      "Making sure it's fair",
+      "Bringing quiet people in",
+      "Keeping spirits up",
+      "Spotting the risks",
+      "Working out who's best at what"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.focus",
+        "values": {
+          "Keeping it on track": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.consistency",
+        "values": {
+          "Making sure it's fair": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.includer",
+        "values": {
+          "Bringing quiet people in": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.positivity",
+        "values": {
+          "Keeping spirits up": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.deliberative",
+        "values": {
+          "Spotting the risks": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.individualization",
+        "values": {
+          "Working out who's best at what": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-free",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "pick_any",
+    "text": "With a free afternoon, you'd rather…",
+    "choices": [
+      "Read up on something",
+      "Think something through",
+      "Dig into some history",
+      "Set up a better routine",
+      "Do something that matters to me",
+      "Make something good even better"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.input",
+        "values": {
+          "Read up on something": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.intellection",
+        "values": {
+          "Think something through": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.context",
+        "values": {
+          "Dig into some history": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.discipline",
+        "values": {
+          "Set up a better routine": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.belief",
+        "values": {
+          "Do something that matters to me": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.maximizer",
+        "values": {
+          "Make something good even better": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      }
+    ]
+  },
+  {
+    "id": "qq-sf-proud",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "pick_any",
+    "text": "What are you quietly proud of?",
+    "choices": [
+      "Trusting my own judgement",
+      "Making a difference people notice",
+      "Handling change well",
+      "Seeing how it all connects",
+      "Fitting lots of pieces together",
+      "Never giving up"
+    ],
+    "lenses": [
+      {
+        "dim": "sf.self-assurance",
+        "values": {
+          "Trusting my own judgement": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.significance",
+        "values": {
+          "Making a difference people notice": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.adaptability",
+        "values": {
+          "Handling change well": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.connectedness",
+        "values": {
+          "Seeing how it all connects": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.arranger",
+        "values": {
+          "Fitting lots of pieces together": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "sf.focus",
+        "values": {
+          "Never giving up": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-stress",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "pick_any",
+    "text": "When you're worn out or stressed, what shows?",
+    "choices": [
+      "My mood swings",
+      "I trust people less",
+      "I avoid risks",
+      "I go quiet",
+      "I dig in my heels quietly",
+      "I get overconfident"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.excitable",
+        "values": {
+          "My mood swings": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.skeptical",
+        "values": {
+          "I trust people less": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.cautious",
+        "values": {
+          "I avoid risks": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.reserved",
+        "values": {
+          "I go quiet": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.leisurely",
+        "values": {
+          "I dig in my heels quietly": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.bold",
+        "values": {
+          "I get overconfident": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-stress2",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "pick_any",
+    "text": "And which of these, under strain?",
+    "choices": [
+      "I take chances",
+      "I play to the crowd",
+      "My ideas get odd",
+      "I micromanage",
+      "I can't say no"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.mischievous",
+        "values": {
+          "I take chances": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.colorful",
+        "values": {
+          "I play to the crowd": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.imaginative",
+        "values": {
+          "My ideas get odd": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.diligent",
+        "values": {
+          "I micromanage": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.dutiful",
+        "values": {
+          "I can't say no": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-drives",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "pick_any",
+    "text": "Which of these drive you most?",
+    "choices": [
+      "Being recognised",
+      "Making an impact",
+      "Having fun",
+      "Helping others",
+      "Belonging",
+      "Doing things properly",
+      "Security",
+      "Money",
+      "Beauty and quality",
+      "Understanding how things work"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.recognition",
+        "values": {
+          "Being recognised": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.power",
+        "values": {
+          "Making an impact": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.hedonism",
+        "values": {
+          "Having fun": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.altruistic",
+        "values": {
+          "Helping others": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.affiliation",
+        "values": {
+          "Belonging": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.tradition",
+        "values": {
+          "Doing things properly": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.security",
+        "values": {
+          "Security": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.commerce",
+        "values": {
+          "Money": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.aesthetics",
+        "values": {
+          "Beauty and quality": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.science",
+        "values": {
+          "Understanding how things work": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      }
+    ]
+  },
+  {
+    "id": "qq-hog-everyday",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "pick_any",
+    "text": "Which describe you on a normal day?",
+    "choices": [
+      "Calm",
+      "Driven to lead",
+      "Chatty",
+      "Warm and tactful",
+      "Careful and organised",
+      "Full of ideas",
+      "Always reading or learning"
+    ],
+    "lenses": [
+      {
+        "dim": "hogan.adjustment",
+        "values": {
+          "Calm": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.ambition",
+        "values": {
+          "Driven to lead": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.sociability",
+        "values": {
+          "Chatty": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.sensitivity",
+        "values": {
+          "Warm and tactful": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.prudence",
+        "values": {
+          "Careful and organised": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.inquisitive",
+        "values": {
+          "Full of ideas": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      },
+      {
+        "dim": "hogan.learning",
+        "values": {
+          "Always reading or learning": 85
+        },
+        "others": 45,
+        "weight": 0.7
+      }
+    ]
   }
 ]
