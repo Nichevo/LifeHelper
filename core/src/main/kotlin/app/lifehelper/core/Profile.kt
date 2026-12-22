@@ -148,18 +148,22 @@ object ProfileLogic {
      * Today's quick question: from the area with the fewest answers (that is not turned off),
      * preferring questions never answered. Null if already done today or nothing is left.
      * One reflective question and one casual lifestyle question a day, each on its own.
+     * With [more], the day's limit is lifted so questions can be answered one after another:
+     * only new ones are offered, and none answered or skipped today.
      */
-    fun nextQuickQuestion(state: JournalState, library: List<LibraryItem>, today: Long, lifestyle: Boolean = false): LibraryItem? {
-        if (quickQuestionDoneToday(state, today, lifestyle)) return null
+    fun nextQuickQuestion(state: JournalState, library: List<LibraryItem>, today: Long, lifestyle: Boolean = false, more: Boolean = false): LibraryItem? {
+        if (!more && quickQuestionDoneToday(state, today, lifestyle)) return null
         val answered = state.profile.answers.map { it.questionId }.toSet()
         val questions = library.filter {
-            it.type == ItemType.QUICK_QUESTION && it.area != null && it.area.lifestyle == lifestyle && it.area !in state.profile.areasOff
+            it.type == ItemType.QUICK_QUESTION && it.area != null && it.area.lifestyle == lifestyle && it.area !in state.profile.areasOff &&
+                // When chaining, nothing already answered or skipped today comes back.
+                !(more && state.shown[it.id] == today)
         }
         if (questions.isEmpty()) return null
         val countByArea = state.profile.answers.groupingBy { it.area }.eachCount()
         val fresh = questions.filter { it.id !in answered }
-        // Once every lifestyle question is answered, they rest instead of repeating.
-        if (lifestyle && fresh.isEmpty()) return null
+        // Once every lifestyle question is answered, they rest instead of repeating. Extra questions are only new ones.
+        if ((lifestyle || more) && fresh.isEmpty()) return null
         val pool = fresh.ifEmpty { questions }
         // Rotate formats so two days in a row don't feel the same: this-or-that, spectrum, grid, pick.
         val lastFormat = state.profile.answers.filter { it.area.lifestyle == lifestyle }
