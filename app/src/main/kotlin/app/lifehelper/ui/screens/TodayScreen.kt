@@ -127,6 +127,12 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     val variant = current?.let { Variety.wordingIndex(state, it.item) } ?: 0
     val quickQuestion = ProfileLogic.nextQuickQuestion(state, Repo.library, today)
     val lifestyleQuestion = ProfileLogic.nextQuickQuestion(state, Repo.library, today, lifestyle = true)
+    // After the day's question, more can follow one after another until you stop.
+    var chaining by rememberSaveable { mutableStateOf(false) }
+    val moreQuestion = if (quickQuestion != null) null else
+        ProfileLogic.nextQuickQuestion(state, Repo.library, today, more = true)
+            ?: if (lifestyleQuestion == null) ProfileLogic.nextQuickQuestion(state, Repo.library, today, lifestyle = true, more = true) else null
+    val answeredToday = state.profile.answers.count { it.day == today }
     val followUp = Variety.dueFollowUp(state, Repo.byId, today)
 
     fun save() {
@@ -172,6 +178,18 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     val quick: @Composable () -> Unit = {
         if (followUp != null) FollowUpCard(followUp.first, followUp.second, today, mood, stress)
         if (quickQuestion != null) QuickQuestionCard(quickQuestion, today)
+        else if (moreQuestion != null) {
+            if (chaining) {
+                QuickQuestionCard(moreQuestion, today, startOpen = true, label = "KEEP GOING · $answeredToday ANSWERED TODAY", onStop = { chaining = false })
+            } else {
+                LhCard {
+                    Text("GETTING TO KNOW YOU", color = Palette.Teal, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    CardTitle("Keep going?")
+                    Hint("Answer a few more quick questions in a row. Stop whenever you like.")
+                    PrimaryButton("Next question", { chaining = true })
+                }
+            }
+        }
         AddedCluesCard(state, today) { Navigation.request.value = Navigation.Lean }
         if (lifestyleQuestion != null) LifestyleQuestionCard(lifestyleQuestion, today)
     }
@@ -332,11 +350,18 @@ private fun ReflectionCard(entry: Entry, onOpenPractice: (String) -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun QuickQuestionCard(item: LibraryItem, today: Long) {
-    var open by rememberSaveable(item.id) { mutableStateOf(false) }
+private fun QuickQuestionCard(
+    item: LibraryItem,
+    today: Long,
+    startOpen: Boolean = false,
+    label: String = "GETTING TO KNOW YOU · 30 SEC",
+    /** Set when chaining: shows a "Done for now" button. */
+    onStop: (() -> Unit)? = null,
+) {
+    var open by rememberSaveable(item.id) { mutableStateOf(startOpen) }
     val picked = remember(item.id) { mutableStateListOf<String>() }
     LhCard {
-        Text("GETTING TO KNOW YOU · 30 SEC", color = Palette.Teal, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Text(label, color = Palette.Teal, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         if (!open) {
             CardTitle("One quick question about you")
             val lenses = item.lenses.mapNotNull { Lenses.byId[it.dim]?.lens?.title }.distinct()
@@ -348,7 +373,7 @@ private fun QuickQuestionCard(item: LibraryItem, today: Long) {
         } else if (item.format == Format.SPECTRUM || item.format == Format.GRID) {
             Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
             ScaledQuestionBody(item, today)
-            SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
+            SecondaryButton(if (onStop != null) "Skip this one" else "Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
         } else if (item.format == Format.THIS_OR_THAT || item.format == Format.PICK_ONE) {
             Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
             Hint("Tap the closest.")
@@ -357,7 +382,7 @@ private fun QuickQuestionCard(item: LibraryItem, today: Long) {
                     SelectChip(c, false, { Repo.update { ProfileLogic.answerQuickQuestion(it, item, listOf(c), today) } }, pill = false)
                 }
             }
-            SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
+            SecondaryButton(if (onStop != null) "Skip this one" else "Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
         } else {
             Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
             Hint("Pick any that fit.")
@@ -369,8 +394,9 @@ private fun QuickQuestionCard(item: LibraryItem, today: Long) {
             PrimaryButton("Save to my profile", {
                 Repo.update { ProfileLogic.answerQuickQuestion(it, item, picked.toList(), today) }
             }, enabled = picked.isNotEmpty())
-            SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
+            SecondaryButton(if (onStop != null) "Skip this one" else "Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
         }
+        onStop?.let { stop -> TextButton(onClick = stop) { Text("Done for now", color = Palette.TealDeep) } }
     }
 }
 

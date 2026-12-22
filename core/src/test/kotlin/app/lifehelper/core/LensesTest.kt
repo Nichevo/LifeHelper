@@ -231,3 +231,22 @@ class UnderstandingTest {
         assertEquals(60, moved.now)
     }
 }
+
+class ChainTest {
+    private val library = Library.parse(java.io.File("../app/src/main/assets/library/library.json").readText())
+
+    @Test fun questionsCanBeChained() {
+        var s = JournalState()
+        val first = ProfileLogic.nextQuickQuestion(s, library, 50)!!
+        s = ProfileLogic.skipQuickQuestion(s, first, 50)
+        assertNull(ProfileLogic.nextQuickQuestion(s, library, 50))
+        val seen = mutableSetOf(first.id)
+        repeat(5) {
+            val next = ProfileLogic.nextQuickQuestion(s, library, 50, more = true)
+            assertNotNull(next)
+            assertTrue(next.id !in seen, "no repeats in one day")
+            seen += next.id
+            s = ProfileLogic.answerQuickQuestion(s, next, next.choices.take(1), 50)
+        }
+    }
+}
