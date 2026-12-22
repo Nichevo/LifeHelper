@@ -97,10 +97,6 @@ enum class Format(val label: String?) {
 enum class PersonRole {
     @SerialName("partner") PARTNER,
     @SerialName("family") FAMILY,
-    /** Questions that fill in the personality lenses. */
-    @SerialName("personality") PERSONALITY,
-    @SerialName("closeness") CLOSENESS,
-    @SerialName("inner") INNER,
     @SerialName("friend") FRIEND,
     @SerialName("work") WORK,
     @SerialName("self") SELF,
