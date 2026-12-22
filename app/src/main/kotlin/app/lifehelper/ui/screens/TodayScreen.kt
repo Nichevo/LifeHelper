@@ -180,7 +180,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     }
     // Every small question lives in this one card, one at a time, so the main question stays the only big one.
     val quickCard: @Composable () -> Unit = {
-        QuickQuestionsCard(state, quick, today, mood, stress, chaining, onChain = { chaining = it })
+        QuickQuestionsCard(state, quick, today, mood, stress, chaining, onChain = { chaining = it }, onSafety = { safety = it })
     }
     val stressNow: @Composable () -> Unit = {
         SecondaryButton("Stressed right now? 2-minute reset", { onOpenPractice("slow-breathing") }, Modifier.fillMaxWidth())
@@ -358,6 +358,8 @@ private fun QuickQuestionsCard(
     stress: Int,
     chaining: Boolean,
     onChain: (Boolean) -> Unit,
+    /** A follow-up answer that needs the safety dialog. */
+    onSafety: (Safety.Level) -> Unit,
 ) {
     val waiting = if (quick.current != null) quick.total - quick.position + 1 else 0
     if (quick.paused && !chaining) {
@@ -405,7 +407,7 @@ private fun QuickQuestionsCard(
         Hint(slot.kindLabel + (slot.item.lenses.mapNotNull { Lenses.byId[it.dim]?.lens?.title }.distinct().takeIf { it.isNotEmpty() }
             ?.let { " · fills in " + it.joinToString(", ") } ?: ""), Palette.TealDeep)
         when (slot) {
-            is QuickStack.Slot.FollowUp -> FollowUpBody(slot.original, slot.item, today, mood, stress)
+            is QuickStack.Slot.FollowUp -> FollowUpBody(slot.original, slot.item, today, mood, stress, onSafety)
             is QuickStack.Slot.AboutYou -> QuickQuestionBody(slot.item, today)
             is QuickStack.Slot.JustForFun -> LifestyleBody(slot.item, today)
         }
@@ -474,7 +476,7 @@ private fun QuickQuestionBody(item: LibraryItem, today: Long) {
 /** A short check-back on an answer from a few days ago. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FollowUpBody(original: Entry, item: LibraryItem, today: Long, mood: Int, stress: Int) {
+private fun FollowUpBody(original: Entry, item: LibraryItem, today: Long, mood: Int, stress: Int, onSafety: (Safety.Level) -> Unit) {
     var picked by rememberSaveable(original.id) { mutableStateOf<String?>(null) }
     var text by rememberSaveable(original.id) { mutableStateOf("") }
     val date = LocalDate.ofEpochDay(original.day).format(DateTimeFormatter.ofPattern("EEEE d MMMM"))
@@ -503,7 +505,9 @@ private fun FollowUpBody(original: Entry, item: LibraryItem, today: Long, mood: 
             followUpOf = original.id,
         )
         Repo.update { Journal.addEntry(it, entry) }
-        Assistant.afterSave(entry.id, Safety.check(listOfNotNull(entry.text, entry.choice).joinToString(" ")))
+        val level = Safety.check(listOfNotNull(entry.text, entry.choice).joinToString(" "))
+        Assistant.afterSave(entry.id, level)
+        if (level != Safety.Level.NONE) onSafety(level)
     }, enabled = picked != null || text.isNotBlank())
 }
 
