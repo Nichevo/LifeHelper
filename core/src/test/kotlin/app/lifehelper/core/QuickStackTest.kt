@@ -25,7 +25,7 @@ class QuickStackTest {
         var s = Journal.addEntry(JournalState(), Entry(id = "orig", day = 100, createdAt = 100_000, promptId = prompt.id, mood = 3, stress = 3))
 
         var t = QuickStack.build(s, library, byId, 105)
-        assertIs<QuickStack.Slot.FollowUp>(t.current)
+        assertIs<QuickStack.Slot.AboutYou>(t.current)
         assertEquals(1, t.position)
         assertEquals(3, t.total)
         assertEquals(2, t.upNext.size)
@@ -33,13 +33,13 @@ class QuickStackTest {
 
         s = answer(s, t.current!!, 105)
         t = QuickStack.build(s, library, byId, 105)
-        assertIs<QuickStack.Slot.AboutYou>(t.current)
+        assertIs<QuickStack.Slot.JustForFun>(t.current)
         assertEquals(2, t.position)
         assertEquals(3, t.total)
 
         s = QuickStack.skip(s, t.current!!, 105)
         t = QuickStack.build(s, library, byId, 105)
-        assertIs<QuickStack.Slot.JustForFun>(t.current)
+        assertIs<QuickStack.Slot.FollowUp>(t.current)
         assertEquals(3, t.position)
         assertEquals(3, t.total)
 
@@ -69,13 +69,5 @@ class QuickStackTest {
         assertFalse(QuickStack.build(s, library, byId, 6).paused)
         s = QuickStack.resume(s, 5)
         assertFalse(QuickStack.build(s, library, byId, 5).paused)
-    }
-
-    @Test fun skippingTheWrittenQuestionLastsTheDay() {
-        var s = QuickStack.skipReflect(JournalState(), 5)
-        assertTrue(QuickStack.reflectSkipped(s, 5))
-        assertFalse(QuickStack.reflectSkipped(s, 6))
-        s = QuickStack.unskipReflect(s, 5)
-        assertFalse(QuickStack.reflectSkipped(s, 5))
     }
 }

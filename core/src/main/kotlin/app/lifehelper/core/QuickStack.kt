@@ -1,9 +1,9 @@
 package app.lifehelper.core
 
 /**
- * The small questions on the Today screen, shown one at a time in a single card so the
- * main question stays the only big one: a follow-up on an older answer, one question about
- * you, and one just for fun. Once those are done, more can follow one after another.
+ * The day's questions on the Today screen, shown one at a time in a single card: one question
+ * about you, one just for fun, and a follow-up on an older answer. Once those are done, more
+ * can follow one after another. The written question sits apart, in a box you open.
  */
 object QuickStack {
     sealed interface Slot {
@@ -35,13 +35,13 @@ object QuickStack {
     )
 
     private const val PAUSED = "quick-paused:"
-    private const val REFLECT_SKIPPED = "reflect-skipped:"
 
     fun build(state: JournalState, library: List<LibraryItem>, byId: Map<String, LibraryItem>, today: Long): Today {
         val followUp = Variety.dueFollowUp(state, byId, today)?.let { (e, item) -> Slot.FollowUp(e, item) }
         val aboutYou = ProfileLogic.nextQuickQuestion(state, library, today)?.let { Slot.AboutYou(it) }
         val forFun = ProfileLogic.nextQuickQuestion(state, library, today, lifestyle = true)?.let { Slot.JustForFun(it) }
-        val waiting = listOfNotNull(followUp, aboutYou, forFun)
+        // Profile-building questions first; a follow-up comes last.
+        val waiting = listOfNotNull(aboutYou, forFun, followUp)
 
         val done = listOf(
             Variety.followUpDoneToday(state, today),
@@ -79,10 +79,5 @@ object QuickStack {
 
     fun resume(state: JournalState, today: Long): JournalState = state.copy(shown = state.shown - (PAUSED + today))
 
-    /** Skipping the written question moves the card on to the quick ones for the rest of the day. */
-    fun skipReflect(state: JournalState, today: Long): JournalState = Journal.markShown(state, REFLECT_SKIPPED + today, today)
 
-    fun reflectSkipped(state: JournalState, today: Long): Boolean = (REFLECT_SKIPPED + today) in state.shown
-
-    fun unskipReflect(state: JournalState, today: Long): JournalState = state.copy(shown = state.shown - (REFLECT_SKIPPED + today))
 }
