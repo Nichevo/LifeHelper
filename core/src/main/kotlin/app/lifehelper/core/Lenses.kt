@@ -250,21 +250,21 @@ object Lenses {
                 if (abs(diff) >= 25) {
                     val v = if (diff > 0) 68 else 30
                     val text = if (diff > 0) "In $month, check-ins after social time felt better than after time alone." else "In $month, check-ins after time alone felt better than after social time."
-                    out += Clue("b:social:$m:ie", "type.ie", v, lastDay, ClueSource.CHECK_IN, text, 0.7)
-                    out += Clue("b:social:$m:extra", "b5.extra", v, lastDay, ClueSource.CHECK_IN, text, 0.7)
+                    out += Clue("b:social:$m:type.ie", "type.ie", v, lastDay, ClueSource.CHECK_IN, text, 0.7)
+                    out += Clue("b:social:$m:b5.extra", "b5.extra", v, lastDay, ClueSource.CHECK_IN, text, 0.7)
                 }
             }
             val noisy = checks.filter { "Noise or crowds" in it.tags }
             if (noisy.size >= 2) {
                 val hard = noisy.count { it.pleasant < 0 }
                 val v = if (hard * 3 >= noisy.size * 2) 78 else if (hard * 3 <= noisy.size) 35 else null
-                if (v != null) out += Clue("b:noise:$m", "sens.level", v, lastDay, ClueSource.CHECK_IN, "In $month, $hard of ${noisy.size} check-ins tagged noise or crowds felt unpleasant.")
+                if (v != null) out += Clue("b:noise:$m:sens.level", "sens.level", v, lastDay, ClueSource.CHECK_IN, "In $month, $hard of ${noisy.size} check-ins tagged noise or crowds felt unpleasant.")
             }
             val rated = checks.mapNotNull { it.intensity }
             if (rated.size >= 5) {
                 val avg = rated.average()
                 val v = when { avg >= 7 -> 72; avg <= 4 -> 32; else -> null }
-                if (v != null) out += Clue("b:intensity:$m", "b5.sens", v, lastDay, ClueSource.CHECK_IN, "In $month, feelings you rated averaged ${"%.1f".format(java.util.Locale.ROOT, avg)} out of 10 in strength.", 0.7)
+                if (v != null) out += Clue("b:intensity:$m:b5.sens", "b5.sens", v, lastDay, ClueSource.CHECK_IN, "In $month, feelings you rated averaged ${"%.1f".format(java.util.Locale.ROOT, avg)} out of 10 in strength.", 0.7)
             }
         }
         state.entries.groupBy { monthKey(it.day) }.forEach { (m, es) ->
@@ -275,21 +275,21 @@ object Lenses {
                 val harsh = tagged.count { "self-criticism" in it.tags!!.themes || "self-blame" in it.tags.traps }
                 val share = harsh.toDouble() / tagged.size
                 val v = (60 - share * 80).roundToInt().coerceIn(10, 70)
-                out += Clue("b:selftalk:$m", "kind.kind", v, lastDay, ClueSource.JOURNAL, "In $month, $harsh of ${tagged.size} journal answers had harsh self-talk.", 0.6)
+                out += Clue("b:selftalk:$m:kind.kind", "kind.kind", v, lastDay, ClueSource.JOURNAL, "In $month, $harsh of ${tagged.size} journal answers had harsh self-talk.", 0.6)
             }
             val partner = es.filter { it.personRole == PersonRole.PARTNER && it.tags?.tone != null }
             if (partner.size >= 3) {
                 val warm = partner.count { it.tags!!.tone == Tone.WARM }
                 val tense = partner.count { it.tags!!.tone == Tone.TENSE }
-                if (warm * 2 > partner.size) out += Clue("b:partner:$m", "att.worry.partner", 30, lastDay, ClueSource.JOURNAL, "In $month, most answers about your partner were warm.", 0.5)
-                else if (tense * 2 > partner.size) out += Clue("b:partner:$m", "att.worry.partner", 65, lastDay, ClueSource.JOURNAL, "In $month, most answers about your partner were tense.", 0.5)
+                if (warm * 2 > partner.size) out += Clue("b:partner:$m:att.worry.partner", "att.worry.partner", 30, lastDay, ClueSource.JOURNAL, "In $month, most answers about your partner were warm.", 0.5)
+                else if (tense * 2 > partner.size) out += Clue("b:partner:$m:att.worry.partner", "att.worry.partner", 65, lastDay, ClueSource.JOURNAL, "In $month, most answers about your partner were tense.", 0.5)
             }
         }
         state.thoughtRecords.groupBy { monthKey(it.day) }.forEach { (m, rs) ->
             val eased = rs.count { it.before != null && it.after != null && it.after < it.before }
             if (eased >= 2) {
                 val lastDay = rs.maxOf { it.day }
-                out += Clue("b:rethink:$m", "feel.reappraise", 72, lastDay, ClueSource.TOOL, "In ${monthName(lastDay)}, writing a fairer thought eased the feeling $eased times.", 0.8)
+                out += Clue("b:rethink:$m:feel.reappraise", "feel.reappraise", 72, lastDay, ClueSource.TOOL, "In ${monthName(lastDay)}, writing a fairer thought eased the feeling $eased times.", 0.8)
             }
         }
         return out

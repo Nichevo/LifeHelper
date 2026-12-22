@@ -36,6 +36,12 @@ data class Review(
     val newFacts: List<String>,
     val suggestions: List<Suggestion>,
     val summary: String,
+    /** Feeling-grid check-ins this week. */
+    val checkIns: Int = 0,
+    /** Lines joined from check-ins: what sat under a feeling, the body, and the time of day. */
+    val underneath: String? = null,
+    val body: String? = null,
+    val hardTime: String? = null,
 )
 
 data class Suggestion(val text: String, val practiceId: String?)
@@ -65,36 +71,61 @@ object WeeklyReview {
     )
 
     fun build(state: JournalState, library: Map<String, LibraryItem>, weekEnd: Long): Review {
-        val week = state.entries.filter { it.day in (weekEnd - 6)..weekEnd }
-        val before = state.entries.filter { it.day in (weekEnd - 13)..(weekEnd - 7) }
-        val avgMood = week.map { it.mood }.averageOrNull()
-        val avgStress = week.map { it.stress }.averageOrNull()
-        val prevStress = before.map { it.stress }.averageOrNull()
+        val range = (weekEnd - 6)..weekEnd
+        val week = state.entries.filter { it.day in range }
+        val checks = state.feelings.filter { it.day in range }
+        // Mood and stress come from every source: feeling check-ins and written answers.
+        fun avg(days: LongRange, f: (Long) -> Double?) = days.mapNotNull(f).takeIf { it.isNotEmpty() }?.average()
+        val avgMood = avg(range) { Feelings.dayMood(state, it) }
+        val avgStress = avg(range) { Feelings.dayStress(state, it) }
+        val prevStress = avg((weekEnd - 13)..(weekEnd - 7)) { Feelings.dayStress(state, it) }
 
-        val themes = week.flatMap { e -> e.tags?.themes ?: library[e.promptId]?.themes ?: emptyList() }
+        val themes = week.flatMap { e -> e.tags?.themes ?: library[e.promptId]?.themes ?: emptyList() } + checks.flatMap(Journal::checkThemes)
         val topThemes = top(themes, 3)
-        val topEmotions = top(week.flatMap { it.tags?.emotions ?: emptyList() }, 3)
+        val topEmotions = top(week.flatMap { it.tags?.emotions ?: emptyList() } + checks.mapNotNull { it.word?.lowercase() }, 3)
         val traps = top(week.flatMap { it.tags?.traps ?: emptyList() }, 2)
 
-        val logs = state.practiceLogs.filter { it.day in (weekEnd - 6)..weekEnd }
+        val logs = state.practiceLogs.filter { it.day in range }
         val best = logs.filter { it.helped != null }.groupBy { it.practiceId }
             .maxByOrNull { (_, l) -> l.mapNotNull { it.helped }.average() }
             ?.takeIf { (_, l) -> l.mapNotNull { it.helped }.average() >= 3.5 }
             ?.key?.let { library[it]?.title }
 
         val newFacts = state.profile.facts
-            .filter { it.day in (weekEnd - 6)..weekEnd && it.status != FactStatus.REMOVED }
+            .filter { it.day in range && it.status != FactStatus.REMOVED }
             .map { it.text }
 
-        val stressThemes = week.filter { it.stress >= 4 }.flatMap { it.tags?.themes ?: emptyList() }
+        val stressThemes = week.filter { it.stress >= 4 }.flatMap { it.tags?.themes ?: emptyList() } +
+            checks.filter { it.stress >= 4 }.flatMap(Journal::checkThemes)
         val suggestions = suggest(top(stressThemes, 2) + topThemes, traps, state, library)
 
+        val hard = checks.filter { it.pleasant < 0 }
+        val underneath = hard.filter { it.underneath != null && it.word != null }.groupBy { it.word!! to it.underneath!! }
+            .maxByOrNull { it.value.size }?.takeIf { it.value.size >= 2 }?.let { (k, v) -> Triple(k.first, k.second, v.size) }
+        val body = hard.flatMap { it.body }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.takeIf { it.value >= 2 }
+        val hardPart = hard.groupBy { it.part }.maxByOrNull { it.value.size }?.takeIf { it.value.size >= 3 && it.value.size * 2 > hard.size }
+
         val partial = Review(
-            weekEnd, week.map { it.day }.toSet().size, week.size, avgMood, avgStress,
-            if (avgStress != null && prevStress != null) avgStress - prevStress else null,
-            topThemes, topEmotions, traps, logs.size, best,
-            week.count { it.landed == true }, week.count { it.landed == false },
-            newFacts, suggestions, summary = "",
+            weekEnd = weekEnd,
+            daysAnswered = (week.map { it.day } + checks.map { it.day }).toSet().size,
+            entries = week.size,
+            avgMood = avgMood,
+            avgStress = avgStress,
+            stressChange = if (avgStress != null && prevStress != null) avgStress - prevStress else null,
+            topThemes = topThemes,
+            topEmotions = topEmotions,
+            traps = traps,
+            practicesDone = logs.size,
+            bestPractice = best,
+            landed = week.count { it.landed == true },
+            missed = week.count { it.landed == false },
+            newFacts = newFacts,
+            suggestions = suggestions,
+            summary = "",
+            checkIns = checks.size,
+            underneath = underneath?.let { "Under ${it.first.lowercase()} you found ${it.second.lowercase()} ${it.third} times." },
+            body = body?.let { "${it.key} came with hard moments ${it.value} times." },
+            hardTime = hardPart?.let { "Hard moments came mostly in the ${it.key.label.lowercase()}." },
         )
         return partial.copy(summary = summary(partial))
     }
@@ -111,9 +142,13 @@ object WeeklyReview {
     }
 
     private fun summary(r: Review): String {
-        if (r.entries == 0) return "No entries this week. That's fine. One short check-in is enough to start again."
+        if (r.entries == 0 && r.checkIns == 0) return "No entries this week. That's fine. One short check-in is enough to start again."
         val parts = mutableListOf<String>()
-        parts += "You checked in on ${r.daysAnswered} of 7 days."
+        val how = listOfNotNull(
+            r.checkIns.takeIf { it > 0 }?.let { "$it feeling check-in${if (it == 1) "" else "s"}" },
+            r.entries.takeIf { it > 0 }?.let { "$it written answer${if (it == 1) "" else "s"}" },
+        ).joinToString(" and ")
+        parts += "You checked in on ${r.daysAnswered} of 7 days ($how)."
         r.avgStress?.let { s ->
             val change = r.stressChange
             parts += when {
@@ -124,6 +159,9 @@ object WeeklyReview {
             }
         }
         if (r.topThemes.isNotEmpty()) parts += "Main topics: ${r.topThemes.joinToString(", ") { Tagger.themeLabels[it] ?: it }}."
+        r.hardTime?.let { parts += it }
+        r.underneath?.let { parts += it }
+        r.body?.let { parts += it }
         r.bestPractice?.let { parts += "$it helped most." }
         if (r.traps.isNotEmpty()) parts += "A thinking habit that came up: ${Tagger.trapLabels[r.traps.first()] ?: r.traps.first()}."
         return parts.joinToString(" ")

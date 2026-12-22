@@ -1,7 +1,7 @@
 package app.lifehelper.ai
 
-import app.lifehelper.core.FactStatus
 import app.lifehelper.core.Journal
+import app.lifehelper.core.Memory
 import app.lifehelper.core.ModelText
 import app.lifehelper.core.Patterns
 import app.lifehelper.core.Safety
@@ -45,7 +45,7 @@ object Assistant {
         val state = Repo.state.value
         val entry = state.entries.firstOrNull { it.id == entryId } ?: return
         val item = Repo.byId[entry.promptId]
-        val ruleTags = Tagger.tag(entry, item, state.profile.people)
+        val ruleTags = Tagger.tag(entry, item, state.profile.people, state.profile.tagIgnores)
         Repo.update { s ->
             Patterns.apply(Journal.updateEntry(s, entryId) { it.copy(tags = ruleTags) }, Repo.byId, Repo.today())
         }
@@ -64,8 +64,10 @@ object Assistant {
                 } else null
                 val tags = ModelText.mergeTags(ruleTags, modelTags, item?.themes ?: emptyList())
                 val reflection = if (item != null && entry.followUpOf == null) {
-                    val facts = Repo.state.value.profile.facts.filter { it.status == FactStatus.CONFIRMED }.map { it.text }
-                    ModelText.checkReflection(OnDeviceModel.generate(ModelText.reflectionPrompt(item, entry.choice, entry.text, facts), maxTokens = 160, temperature = 0.4f))
+                    val now = Repo.state.value
+                    val facts = Memory.relevantFacts(now, item)
+                    val memory = Memory.recall(now, Repo.byId, item, entry.day, excludeId = entry.id)
+                    ModelText.checkReflection(OnDeviceModel.generate(ModelText.reflectionPrompt(item, entry.choice, entry.text, facts, memory), maxTokens = 160, temperature = 0.4f))
                 } else null
                 Repo.update { s ->
                     val updated = Journal.updateEntry(s, entryId) { e ->

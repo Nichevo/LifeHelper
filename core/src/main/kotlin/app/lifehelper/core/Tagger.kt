@@ -42,8 +42,16 @@ object Tagger {
     val traps: Map<String, List<String>> = mapOf(
         "mind-reading" to listOf("they think", "he thinks", "she thinks", "must think", "probably thinks", "they must", "obviously thinks"),
         "catastrophising" to listOf("disaster", "ruined", "the worst", "never going to", "everything is falling apart", "can't cope"),
-        "all-or-nothing" to listOf("always", "never", "every time", "everyone", "nobody", "completely"),
-        "should-statements" to listOf("should", "shouldn't", "must", "have to"),
+        // "Always" and "never" only count with someone in front, so "I never got to the shop" alone isn't flagged.
+        "all-or-nothing" to listOf(
+            "you always", "they always", "he always", "she always", "you never", "they never",
+            "he never", "she never", "every single time", "nobody ever", "everyone always", "completely useless",
+        ),
+        // Rules about how things or you ought to be, not everyday plans like "I have to go shopping".
+        "should-statements" to listOf(
+            "i should have", "i shouldn't have", "should have known", "shouldn't have", "i should be", "i must be",
+            "i have to be", "i ought to", "i'm supposed to", "they should have", "you should have",
+        ),
         "self-blame" to listOf("my fault", "because of me", "i ruined", "i always mess"),
     )
 
@@ -74,16 +82,53 @@ object Tagger {
     private val tense = setOf("angry", "anxious", "hurt", "ashamed", "overwhelmed")
 
     private val patterns = HashMap<String, Regex>()
-    private fun has(text: String, cue: String): Boolean =
-        patterns.getOrPut(cue) { Regex("(?<![\\p{L}'])" + Regex.escape(cue) + "(?![\\p{L}'])") }.containsMatchIn(text)
+    private fun regex(cue: String) = patterns.getOrPut(cue) { Regex("(?<![\\p{L}'])" + Regex.escape(cue) + "(?![\\p{L}'])") }
+    private fun has(text: String, cue: String): Boolean = regex(cue).containsMatchIn(text)
 
-    private fun match(text: String, dict: Map<String, List<String>>): List<String> =
-        dict.filter { (_, cues) -> cues.any { has(text, it) } }.keys.toList()
+    /** Words that turn a feeling word around when they come just before it: "not angry", "wasn't upset". */
+    private val negators = setOf(
+        "not", "no", "never", "wasn't", "isn't", "aren't", "weren't", "didn't", "don't", "doesn't", "hardly",
+        "without", "nor", "wasnt", "isnt", "didnt", "dont", "doesnt", "neither", "less",
+    )
 
-    fun tag(entry: Entry, item: LibraryItem?, people: List<Person>): EntryTags {
-        val text = listOfNotNull(entry.choice, entry.text).joinToString(" ").lowercase()
-        val emotions = match(text, emotions)
-        return tagged(entry, text, emotions, match(text, themes).toSet(), item, people)
+    /** True if [cue] appears at least once without a negating word in the three words before it. */
+    private fun hasUnnegated(text: String, cue: String): Boolean =
+        regex(cue).findAll(text).any { m ->
+            // Only look back within the same clause: "I wasn't angry, just tired" still finds "tired".
+            val clause = text.substring(0, m.range.first).substringAfterLast(',').substringAfterLast('.').substringAfterLast(';').substringAfterLast('!').substringAfterLast('?')
+            val before = clause.split(Regex("[^\\p{L}']+")).filter { it.isNotEmpty() }.takeLast(3)
+            before.none { it in negators }
+        }
+
+    private fun match(text: String, dict: Map<String, List<String>>, kind: String, ignore: Set<String>, negatable: Boolean = false): List<String> =
+        dict.filter { (label, cues) ->
+            cues.any { cue -> "$kind:$label:$cue" !in ignore && if (negatable) hasUnnegated(text, cue) else has(text, cue) }
+        }.keys.toList()
+
+    /** Lower case, with curly apostrophes made straight so "wasn’t" reads like "wasn't". */
+    fun normalise(text: String): String = text.lowercase().replace('\u2019', '\'').replace('\u2018', '\'')
+
+    /**
+     * Tags an entry. [ignore] holds "kind:label:cue" triples the person has said were misread,
+     * such as "emotion:sad:down", so that word no longer counts for them.
+     */
+    fun tag(entry: Entry, item: LibraryItem?, people: List<Person>, ignore: Set<String> = emptySet()): EntryTags {
+        val text = normalise(listOfNotNull(entry.choice, entry.text).joinToString(" "))
+        val emotions = match(text, emotions, "emotion", ignore, negatable = true)
+        return tagged(entry, text, emotions, match(text, themes, "theme", ignore).toSet(), item, people, ignore)
+    }
+
+    /**
+     * After the person says the tags on an entry were wrong: remembers which words led to each
+     * feeling and thinking habit, so the same words don't trigger them again.
+     */
+    fun learnFrom(state: JournalState, entry: Entry): JournalState {
+        val tags = entry.tags ?: return state
+        val text = normalise(listOfNotNull(entry.choice, entry.text).joinToString(" "))
+        val learned = tags.emotions.flatMap { label -> emotions[label].orEmpty().filter { has(text, it) }.map { "emotion:$label:$it" } } +
+            tags.traps.flatMap { label -> traps[label].orEmpty().filter { has(text, it) }.map { "trap:$label:$it" } }
+        if (learned.isEmpty()) return state
+        return state.copy(profile = state.profile.copy(tagIgnores = state.profile.tagIgnores + learned))
     }
 
     private fun tagged(
@@ -93,6 +138,7 @@ object Tagger {
         themes: Set<String>,
         item: LibraryItem?,
         people: List<Person>,
+        ignore: Set<String>,
     ): EntryTags {
         val named = people.filter { it.name.isNotBlank() && has(text, it.name.lowercase()) }.map { it.name }
         val who = (listOfNotNull(entry.personName) + named).distinct()
@@ -100,7 +146,7 @@ object Tagger {
             people = who,
             emotions = emotions,
             themes = (themes + (item?.themes ?: emptyList())).toList().sorted(),
-            traps = match(text, traps),
+            traps = match(text, traps, "trap", ignore),
             tone = toneOf(emotions, entry),
             byModel = false,
         )

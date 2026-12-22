@@ -17,15 +17,18 @@ object Patterns {
     data class Found(val id: String, val text: String)
 
     fun find(state: JournalState, library: Map<String, LibraryItem>, today: Long): List<Found> {
-        val recent = state.entries.filter { it.day > today - WINDOW_DAYS }
+        val recent = state.entries.filter { it.day > today - WINDOW_DAYS && it.day <= today }
+        val checks = state.feelings.filter { it.day > today - WINDOW_DAYS && it.day <= today }
         val out = mutableListOf<Found>()
         if (recent.size >= MIN_ENTRIES) {
             val avgStress = recent.map { it.stress }.average()
             out += themeStress(recent, avgStress)
-            out += dayStress(recent, avgStress)
             out += personTone(recent)
             out += traps(recent)
         }
+        out += dayStress(state, today)
+        out += underneath(checks)
+        out += body(checks)
         out += practices(state, library, today)
         out += approaches(state, library)
         return out
@@ -57,15 +60,33 @@ object Patterns {
         }
     }
 
-    private fun dayStress(recent: List<Entry>, avg: Double): List<Found> =
-        recent.groupBy { LocalDate.ofEpochDay(it.day).dayOfWeek }.mapNotNull { (day: DayOfWeek, es) ->
-            if (es.size < MIN_ENTRIES) return@mapNotNull null
-            val s = es.map { it.stress }.average()
-            if (s >= avg + 1.0) {
+    /** Weekdays that run more stressed, from every source: check-ins and written answers. */
+    private fun dayStress(state: JournalState, today: Long): List<Found> {
+        val days = ((today - WINDOW_DAYS + 1)..today).mapNotNull { d -> Feelings.dayStress(state, d)?.let { d to it } }
+        if (days.size < MIN_ENTRIES * 2) return emptyList()
+        val avg = days.map { it.second }.average()
+        return days.groupBy { LocalDate.ofEpochDay(it.first).dayOfWeek }.mapNotNull { (day: DayOfWeek, ds) ->
+            if (ds.size < MIN_ENTRIES) return@mapNotNull null
+            val s = ds.map { it.second }.average()
+            if (s >= avg + 0.8) {
                 val name = day.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
                 Found("pattern:day-stress:${day.name.lowercase()}", "${name}s tend to be more stressful than other days.")
             } else null
         }
+    }
+
+    /** A softer feeling that keeps turning up under the same hard one. */
+    private fun underneath(checks: List<FeelingCheck>): List<Found> =
+        checks.filter { it.pleasant < 0 && it.word != null && it.underneath != null }
+            .groupBy { it.word!! to it.underneath!! }
+            .filter { it.value.size >= MIN_ENTRIES }
+            .map { (k, _) -> Found("pattern:under:${k.first.lowercase()}:${k.second.lowercase()}", "Under ${k.first.lowercase()}, there is often ${k.second.lowercase()}.") }
+
+    /** A body sensation that often comes with hard moments. */
+    private fun body(checks: List<FeelingCheck>): List<Found> =
+        checks.filter { it.pleasant < 0 }.flatMap { it.body }.groupingBy { it }.eachCount()
+            .filter { it.value >= MIN_ENTRIES + 1 }
+            .map { (b, _) -> Found("pattern:body:${b.lowercase()}", "${b} often comes with hard moments.") }
 
     private fun personTone(recent: List<Entry>): List<Found> =
         recent.filter { it.tags?.tone != null && (it.personName != null || it.personRole != null) }
@@ -88,7 +109,7 @@ object Patterns {
             }
 
     private fun practices(state: JournalState, library: Map<String, LibraryItem>, today: Long): List<Found> =
-        state.practiceLogs.filter { it.day > today - WINDOW_DAYS * 2 && it.helped != null }
+        state.practiceLogs.filter { it.day > today - WINDOW_DAYS * 2 && it.day <= today && it.helped != null }
             .groupBy { it.practiceId }
             .mapNotNull { (id, logs) ->
                 if (logs.size < 2) return@mapNotNull null
@@ -105,6 +126,44 @@ object Patterns {
         val (landed, _) = Journal.approachFeedback(state, library)
         return landed.map { Found("pattern:approach:$it", "Prompts based on ${approachLabel(it)} tend to land for you.") }
     }
+
+    // ---- Keeping patterns current ----------------------------------------------------------
+
+    enum class Trend(val label: String) { STRONGER("Getting stronger"), STEADY("Steady"), FADING("Fading") }
+
+    /** A pattern fact with whether it held in each of the last [WEEKS] weeks (oldest first). */
+    data class Living(val fact: ProfileFact, val weeks: List<Boolean>, val trend: Trend, val askStillTrue: Boolean) {
+        val held: Int get() = weeks.count { it }
+    }
+
+    const val WEEKS = 8
+    private const val KEEP_PREFIX = "keep:"
+
+    /** Rechecks every pattern the person still has, week by week. */
+    fun living(state: JournalState, library: Map<String, LibraryItem>, today: Long): List<Living> {
+        val facts = state.profile.activeFacts().filter { it.source == FactSource.PATTERN }
+        if (facts.isEmpty()) return emptyList()
+        val byWeek = (WEEKS - 1 downTo 0).map { w -> find(state, library, today - 7L * w).map { it.id }.toSet() }
+        return facts.map { f ->
+            val weeks = byWeek.map { f.id in it }
+            val recent = weeks.takeLast(4).count { it }
+            val older = weeks.take(4).count { it }
+            val trend = when {
+                recent == 0 || (recent <= 1 && older >= 3) -> Trend.FADING
+                recent > older && recent >= 3 -> Trend.STRONGER
+                else -> Trend.STEADY
+            }
+            val kept = state.shown[KEEP_PREFIX + f.id]
+            val ask = weeks.takeLast(5).none { it } && today - f.day >= 35 && (kept == null || today - kept > 60)
+            Living(f, weeks, trend, ask)
+        }.sortedWith(compareBy<Living> { it.trend.ordinal }.thenByDescending { it.held })
+    }
+
+    /** The person says a pattern still fits, even though it hasn't shown up lately. */
+    fun keep(state: JournalState, factId: String, today: Long): JournalState =
+        Journal.markShown(ProfileLogic.setFactStatus(state, factId, FactStatus.CONFIRMED), KEEP_PREFIX + factId, today)
+
+    fun letFade(state: JournalState, factId: String): JournalState = ProfileLogic.setFactStatus(state, factId, FactStatus.REMOVED)
 
     fun approachLabel(approach: String): String = approachNames[approach] ?: approach
 

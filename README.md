@@ -7,6 +7,11 @@ Each day it offers a short check-in, one prompt drawn from well-researched appro
 practice. Over time it builds an editable profile and a "connection web" of the people,
 needs and stressors that come up, and uses that to choose better prompts.
 
+The Me tab's Profiles section builds personality lenses (Myers-Briggs style, Big Five,
+attachment for each kind of relationship, conflict, love languages, handling feelings,
+self-compassion, values and sensory sensitivity) from clues in daily answers and check-ins.
+Each spectrum shows how sure the app is, what it is based on, and how it has changed.
+
 - Platform: Android (Kotlin, Jetpack Compose), built for a foldable phone.
 - AI: on-device Gemini Nano through Google's ML Kit GenAI APIs, with rule-based fallbacks.
 - Privacy: everything stays on the phone, encrypted. No accounts, no analytics.

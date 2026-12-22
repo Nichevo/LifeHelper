@@ -95,7 +95,8 @@ object Reflections {
     /** Approaches with their own lens; the rest use the default. */
     val approaches: Set<String> get() = lenses.keys
 
-    fun forEntry(item: LibraryItem, choice: String?, text: String): String {
+    /** [memory] is an optional line about what helped last time, from [Memory.recall]. */
+    fun forEntry(item: LibraryItem, choice: String?, text: String, memory: String? = null): String {
         val lens = lenses[item.approach] ?: default
         val opener = when {
             text.isNotBlank() && choice != null -> "Thanks for answering. You picked \"$choice\" and added some detail."
@@ -103,6 +104,6 @@ object Reflections {
             choice != null -> "You picked \"$choice\"."
             else -> "Thanks for checking in."
         }
-        return "$opener ${lens.skill} ${lens.question}"
+        return listOfNotNull(opener, memory, lens.skill, lens.question).joinToString(" ")
     }
 }

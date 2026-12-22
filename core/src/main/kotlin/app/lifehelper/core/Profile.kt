@@ -89,6 +89,8 @@ data class Profile(
     /** Clues you said don't fit. */
     val rejectedClues: Set<String> = emptySet(),
     val lensesOff: Set<Lens> = emptySet(),
+    /** Words the tagger misread for this person, as "kind:label:cue". */
+    val tagIgnores: Set<String> = emptySet(),
 ) {
     fun focusThemes(): Set<String> = focus.flatMap { it.themes }.toSet()
     fun activeFacts(): List<ProfileFact> = facts.filter { it.status != FactStatus.REMOVED }

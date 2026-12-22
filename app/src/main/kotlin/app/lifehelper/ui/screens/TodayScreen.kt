@@ -51,6 +51,9 @@ import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.FeelingCheckInCard
 import app.lifehelper.ui.ScaledQuestionBody
+import app.lifehelper.ui.AddedCluesCard
+import app.lifehelper.core.Lenses
+import app.lifehelper.core.Memory
 import app.lifehelper.ui.Hint
 import app.lifehelper.ui.TagsView
 import app.lifehelper.ui.TodayLearnCard
@@ -139,7 +142,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
             personName = whoName,
             choice = choice,
             text = answer.trim(),
-            reflection = Reflections.forEntry(item, choice, answer),
+            reflection = Reflections.forEntry(item, choice, answer, Memory.recall(state, Repo.byId, item, today)),
             variant = variant,
         )
         Repo.update { Journal.addEntry(it, entry) }
@@ -169,6 +172,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     val quick: @Composable () -> Unit = {
         if (followUp != null) FollowUpCard(followUp.first, followUp.second, today, mood, stress)
         if (quickQuestion != null) QuickQuestionCard(quickQuestion, today)
+        AddedCluesCard(state, today) { Navigation.request.value = Navigation.Lean }
         if (lifestyleQuestion != null) LifestyleQuestionCard(lifestyleQuestion, today)
     }
     val stressNow: @Composable () -> Unit = {
@@ -335,7 +339,8 @@ private fun QuickQuestionCard(item: LibraryItem, today: Long) {
         Text("GETTING TO KNOW YOU · 30 SEC", color = Palette.Teal, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         if (!open) {
             CardTitle("One quick question about you")
-            Hint(ProfileLogic.areaLabel(item.area!!))
+            val lenses = item.lenses.mapNotNull { Lenses.byId[it.dim]?.lens?.title }.distinct()
+            Hint(if (lenses.isEmpty()) ProfileLogic.areaLabel(item.area!!) else "Fills in: " + lenses.joinToString(", "))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrimaryButton("Answer", { open = true }, Modifier.weight(1f))
                 SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.weight(1f))
@@ -343,6 +348,15 @@ private fun QuickQuestionCard(item: LibraryItem, today: Long) {
         } else if (item.format == Format.SPECTRUM || item.format == Format.GRID) {
             Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
             ScaledQuestionBody(item, today)
+            SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
+        } else if (item.format == Format.THIS_OR_THAT || item.format == Format.PICK_ONE) {
+            Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
+            Hint("Tap the closest.")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                item.choices.forEach { c ->
+                    SelectChip(c, false, { Repo.update { ProfileLogic.answerQuickQuestion(it, item, listOf(c), today) } }, pill = false)
+                }
+            }
             SecondaryButton("Skip today", { Repo.update { ProfileLogic.skipQuickQuestion(it, item, today) } }, Modifier.fillMaxWidth())
         } else {
             Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)

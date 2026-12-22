@@ -128,3 +128,106 @@ class LensesTest {
         assertEquals(s, Journal.decode(Journal.encode(s)))
     }
 }
+
+class UnderstandingTest {
+    private val library = Library.parse(java.io.File("../app/src/main/assets/library/library.json").readText())
+    private val byId = library.associateBy { it.id }
+
+    private fun entry(id: String, day: Long, text: String, prompt: String = "bids-001") =
+        Entry(id = id, day = day, createdAt = day * 1000, promptId = prompt, mood = 3, stress = 3, text = text)
+
+    @Test fun negatedFeelingsAreNotTagged() {
+        val tags = Tagger.tag(entry("a", 1, "I wasn\u2019t angry, just tired."), null, emptyList())
+        assertTrue("angry" !in tags.emotions)
+        assertTrue("tired" in tags.emotions)
+    }
+
+    @Test fun everydayHaveToIsNotAShouldRule() {
+        val plain = Tagger.tag(entry("a", 1, "I have to go shopping later and I never got to the bank."), null, emptyList())
+        assertTrue(plain.traps.isEmpty())
+        val rule = Tagger.tag(entry("b", 1, "I should have known better. You always do this."), null, emptyList())
+        assertTrue("should-statements" in rule.traps)
+        assertTrue("all-or-nothing" in rule.traps)
+    }
+
+    @Test fun correctionsTeachTheTagger() {
+        val e = entry("a", 1, "Feeling a bit down about the weather").let { it.copy(tags = Tagger.tag(it, null, emptyList())) }
+        assertTrue("sad" in e.tags!!.emotions)
+        val s = Tagger.learnFrom(JournalState(entries = listOf(e)), e)
+        val again = Tagger.tag(entry("b", 2, "down to the shops"), null, emptyList(), s.profile.tagIgnores)
+        assertTrue("sad" !in again.emotions)
+    }
+
+    @Test fun checkInsCountInTheWeeklyReview() {
+        var s = JournalState()
+        repeat(4) { i ->
+            s = Feelings.add(s, FeelingCheck("c$i", 10L + i, 19 * 60, (10L + i) * 1000, 60, -60, word = "Frustrated", underneath = "Not mattering", tags = listOf("Work stress"), body = listOf("Tense shoulders")))
+        }
+        val r = WeeklyReview.build(s, byId, 16)
+        assertEquals(4, r.checkIns)
+        assertEquals(0, r.entries)
+        assertNotNull(r.avgStress)
+        assertTrue(r.topThemes.isNotEmpty())
+        assertTrue(r.summary.contains("4 feeling check-ins"))
+        assertNotNull(r.underneath)
+        assertNotNull(r.hardTime)
+    }
+
+    @Test fun checkInsSteerPromptThemes() {
+        val s = Feelings.add(JournalState(), FeelingCheck("c", 10, 600, 10_000, 50, -50, tags = listOf("Noise or crowds")))
+        assertTrue("sensory" in Journal.recentThemes(s, byId, 10, 7))
+    }
+
+    @Test fun profileShapesPromptChoice() {
+        var s = JournalState()
+        listOf("qq-spec-conflict-disagreeing", "qq-grid-conflict-after-a-disagreement").forEach { id ->
+            val item = byId.getValue(id)
+            s = if (item.format == Format.GRID) ProfileLogic.answerGrid(s, item, 90, 50, 5) else ProfileLogic.answerSpectrum(s, item, 90, 90, 90, 5)
+        }
+        s = Lenses.confirm(s, "conf.timing", 6)
+        val themes = ProfileThemes.from(s, byId, 6)
+        assertTrue(themes.getValue("conflict").contains("step back"))
+        val ctx = Journal.matchContext(s, library, 6, null, null)
+        val scored = Matcher(kotlin.random.Random(1)).rank(library, ctx).first { "conflict" in it.item.themes }
+        assertTrue(scored.reasons.any { it.contains("step back") })
+    }
+
+    @Test fun reflectionsRememberWhatHelped() {
+        val item = byId.getValue("bids-001")
+        val practice = library.first { it.type == ItemType.PRACTICE }
+        var s = Journal.addEntry(JournalState(), entry("old", 10, "busy evening"))
+        s = Journal.logPractice(s, PracticeLog(practice.id, 11, 11_000, helped = 5))
+        val line = Memory.recall(s, byId, item, 30)
+        assertNotNull(line)
+        assertTrue(line.contains(practice.title!!))
+        assertTrue(Reflections.forEntry(item, null, "x", line).contains(line))
+    }
+
+    @Test fun patternsAreRecheckedAndFade() {
+        var s = JournalState()
+        // Four Mondays of hard check-ins with tense shoulders, then nothing for weeks.
+        val monday = java.time.LocalDate.of(2026, 9, 7).toEpochDay()
+        repeat(5) { i ->
+            s = Feelings.add(s, FeelingCheck("c$i", monday + i, 600, (monday + i) * 1000, 50, -50, body = listOf("Tense shoulders")))
+        }
+        s = Patterns.apply(s, byId, monday + 5)
+        assertTrue(s.profile.facts.any { it.id == "pattern:body:tense shoulders" })
+        val later = Patterns.living(s, byId, monday + 80)
+        val living = later.single { it.fact.id == "pattern:body:tense shoulders" }
+        assertEquals(Patterns.Trend.FADING, living.trend)
+        assertTrue(living.askStillTrue)
+        val kept = Patterns.keep(s, living.fact.id, monday + 80)
+        assertTrue(!Patterns.living(kept, byId, monday + 81).single { it.fact.id == living.fact.id }.askStillTrue)
+        assertTrue(Patterns.letFade(s, living.fact.id).profile.activeFacts().none { it.id == living.fact.id })
+    }
+
+    @Test fun answersThatMovedShowUp() {
+        var s = JournalState()
+        val item = byId.getValue("qq-lens-kind-voice")
+        s = ProfileLogic.answerSpectrum(s, item, 20, 20, 20, 10)
+        s = ProfileLogic.answerSpectrum(s, item, 60, 60, 60, 100)
+        val moved = Changes.answersMoved(s, byId).single()
+        assertEquals(20, moved.then)
+        assertEquals(60, moved.now)
+    }
+}

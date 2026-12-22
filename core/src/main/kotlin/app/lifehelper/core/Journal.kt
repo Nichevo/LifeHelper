@@ -148,11 +148,37 @@ object Journal {
         return landed.filterNotNull().toSet() to missed.filterNotNull().toSet()
     }
 
-    /** Themes from the prompts answered and the tags found in the last [days] days. */
+    /**
+     * Themes from the prompts answered, the tags found, and feeling check-ins (their context tags,
+     * words and "what's underneath") in the last [days] days.
+     */
     fun recentThemes(state: JournalState, library: Map<String, LibraryItem>, today: Long, days: Int = 14): Set<String> =
-        state.entries.filter { it.day > today - days }
-            .flatMap { (library[it.promptId]?.themes ?: emptyList()) + (it.tags?.themes ?: emptyList()) }
-            .toSet()
+        (
+            state.entries.filter { it.day > today - days }
+                .flatMap { (library[it.promptId]?.themes ?: emptyList()) + (it.tags?.themes ?: emptyList()) } +
+                state.feelings.filter { it.day > today - days }.flatMap(::checkThemes)
+            ).toSet()
+
+    /** Themes a feeling check-in points to. */
+    fun checkThemes(c: FeelingCheck): List<String> =
+        c.tags.mapNotNull { tagThemes[it] } +
+            listOfNotNull(c.underneath?.let { underneathThemes[it] }, c.word?.let { wordThemes[it] }) +
+            (if (c.body.isNotEmpty() && c.pleasant < 0) listOf("body") else emptyList())
+
+    private val tagThemes = mapOf(
+        "Work stress" to "work-stress", "Busy day" to "energy", "Noise or crowds" to "sensory",
+        "Slept badly" to "energy", "Social time" to "connection", "Unwell or sore" to "body",
+    )
+    private val underneathThemes = mapOf(
+        "Not mattering" to "feeling-unheard", "Unheard" to "feeling-unheard", "Unappreciated" to "needs",
+        "Lonely" to "connection", "Alone with it" to "connection", "Rejected" to "connection",
+        "Tired" to "energy", "Overloaded" to "energy", "Not enough" to "self-criticism", "Hurt" to "needs",
+    )
+    private val wordThemes = mapOf(
+        "Angry" to "conflict", "Frustrated" to "conflict", "Irritated" to "conflict", "Resentful" to "conflict",
+        "Overwhelmed" to "energy", "Drained" to "energy", "Lonely" to "connection", "Hurt" to "needs",
+        "Ashamed" to "self-criticism", "Guilty" to "self-criticism",
+    )
 
     /** Builds what the matcher needs from saved data plus today's check-in. */
     fun matchContext(
@@ -166,6 +192,7 @@ object Journal {
         val byId = library.associateBy { it.id }
         val (landed, missed) = approachFeedback(state, byId)
         return MatchContext(
+            profileThemes = ProfileThemes.from(state, byId, today),
             focusThemes = state.profile.focusThemes(),
             recentThemes = recentThemes(state, byId, today, days = 7),
             landedApproaches = landed,

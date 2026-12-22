@@ -1,0 +1,322 @@
+package app.lifehelper.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.lifehelper.core.Clue
+import app.lifehelper.core.Dim
+import app.lifehelper.core.Estimate
+import app.lifehelper.core.JournalState
+import app.lifehelper.core.Lens
+import app.lifehelper.core.Lenses
+import app.lifehelper.core.PersonRole
+import app.lifehelper.core.Sureness
+import app.lifehelper.data.Repo
+import app.lifehelper.ui.theme.Palette
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
+
+/** Me > How you lean: the lenses that fill in from daily answers. */
+@Composable
+fun LeanCards(state: JournalState) {
+    val today = Repo.today()
+    val clues = remember(state) { Lenses.clues(state, Repo.byId) }
+    val est = remember(state) { Lenses.estimates(state, Repo.byId, today) }
+    val answered = clues.map { it.day }.toSet().size
+    Hint(
+        if (clues.isEmpty()) "These fill in slowly from your daily quick questions, answers and check-ins. Answer today's quick question to start."
+        else "Built from ${clues.size} clues over $answered days. The dot is where you usually sit. The band is how much it depends. Tap any line to see why, or to correct it.",
+    )
+    val off = state.profile.lensesOff
+    Lens.entries.filter { it !in off }.forEach { lens -> LensCard(lens, est, clues, state, today) }
+    StillFillingIn(state, est)
+    if (off.isNotEmpty()) {
+        TextButton(onClick = { Repo.update { s -> off.fold(s) { acc, l -> Lenses.setLensOff(acc, l, false) } } }) {
+            Text("Show ${off.size} hidden lens${if (off.size == 1) "" else "es"}", color = Palette.TealDeep)
+        }
+    }
+    Hint("These are ways of looking at yourself, not scores or diagnoses. Everything here stays on this phone.")
+}
+
+@Composable
+private fun StillFillingIn(state: JournalState, est: Map<String, Estimate>) {
+    val need = Lenses.needScores(state, Repo.byId)
+    val thin = need.entries.sortedBy { it.value }.firstOrNull { (est[it.key]?.sure ?: Sureness.EARLY) == Sureness.EARLY } ?: return
+    val dim = Lenses.byId.getValue(thin.key)
+    LhCard {
+        CardTitle("Still filling in")
+        Hint("${dim.lens.title}: ${dim.label.lowercase()} has ${thin.value} clue${if (thin.value == 1) "" else "s"} so far. Quick questions will aim at it next.")
+    }
+}
+
+private fun sureText(e: Estimate): String =
+    "${e.sure.label} · " + if (e.sure == Sureness.EARLY) "${e.clues} clue${if (e.clues == 1) "" else "s"}" else "${e.agreeing} of ${e.recent.size} recent clues agree"
+
+@Composable
+private fun LensCard(lens: Lens, est: Map<String, Estimate>, clues: List<Clue>, state: JournalState, today: Long) {
+    val dims = Lenses.dimsOf(lens)
+    val known = dims.mapNotNull { est[it.id] }
+    val dark = lens == Lens.TYPE
+    val ink = if (dark) Palette.NightText else Palette.Ink
+    val muted = if (dark) Palette.NightMuted else Palette.Muted
+    LhCard(dark = dark) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            CardTitle(lens.title, ink)
+            Text("${clues.count { c -> dims.any { it.id == c.dim } }} clues", fontSize = 12.sp, color = muted)
+        }
+        Text(lens.blurb, fontSize = 13.sp, color = muted, lineHeight = 18.sp)
+        if (known.isEmpty()) {
+            Text("Nothing yet. Quick questions will start filling this in.", fontSize = 13.sp, color = muted)
+        } else {
+            when (lens) {
+                Lens.TYPE -> {
+                    val letters = Lenses.typeLetters(est)
+                    Text(letters.toList().joinToString(" "), fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, color = ink, letterSpacing = 4.sp)
+                    Text(
+                        if ('?' in letters) "Closest letters so far. A ? means that one is still unclear." else "Closest letters so far.",
+                        fontSize = 12.sp, color = muted,
+                    )
+                }
+                Lens.ATTACHMENT -> AttachmentGrid(est)
+                else -> Unit
+            }
+            if (lens == Lens.LOVE) {
+                Text("How you like to receive care", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                dims.filter { !it.giving }.sortedByDescending { est[it.id]?.usual ?: -1 }.forEach { DimRow(it, est[it.id], clues, state, today, dark) }
+                Text("How you tend to give it", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                dims.filter { it.giving }.sortedByDescending { est[it.id]?.usual ?: -1 }.forEach { DimRow(it, est[it.id], clues, state, today, dark) }
+            } else {
+                val ordered = if (lens == Lens.VALUES) dims.sortedByDescending { est[it.id]?.usual ?: -1 } else dims
+                ordered.forEach { DimRow(it, est[it.id], clues, state, today, dark) }
+            }
+        }
+        lens.note?.let { Text(it, fontSize = 12.sp, color = muted, lineHeight = 17.sp) }
+        TextButton(onClick = { Repo.update { Lenses.setLensOff(it, lens, true) } }) {
+            Text("Hide this lens", color = if (dark) Palette.Mint else Palette.TealDeep, fontSize = 13.sp)
+        }
+    }
+}
+
+/** Two attachment spectrums per relationship, drawn as one dot each on a grid. */
+@Composable
+private fun AttachmentGrid(est: Map<String, Estimate>) {
+    val roles = listOf(PersonRole.PARTNER to Palette.Teal, PersonRole.FAMILY to Palette.LowInk, PersonRole.FRIEND to Palette.Mixed)
+    val points = roles.mapNotNull { (role, color) ->
+        val key = when (role) { PersonRole.PARTNER -> "partner"; PersonRole.FAMILY -> "family"; else -> "friend" }
+        val worry = est["att.worry.$key"]?.usual ?: return@mapNotNull null
+        val space = est["att.distance.$key"]?.usual ?: return@mapNotNull null
+        Triple(role, color, space to worry)
+    }
+    if (points.isEmpty()) return
+    val description = points.joinToString("; ") { (r, _, p) -> "${roleName(r)}: space ${p.first}, worry ${p.second}" }
+    Canvas(Modifier.fillMaxWidth().aspectRatio(1.6f).semantics { contentDescription = "Attachment grid. $description" }) {
+        drawRoundRect(Palette.TealSoft, cornerRadius = CornerRadius(24f, 24f))
+        drawLine(Palette.Line, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 3f)
+        drawLine(Palette.Line, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 3f)
+        points.forEach { (_, color, p) ->
+            val o = Offset(p.first / 100f * size.width, (1 - p.second / 100f) * size.height)
+            drawCircle(Color.White, 20f, o)
+            drawCircle(color, 15f, o)
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Hint("Bottom left: secure")
+        Hint("Up: more worry · Right: more space")
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        points.forEach { (r, color, _) ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Canvas(Modifier.width(10.dp).height(10.dp)) { drawCircle(color) }
+                Text(roleName(r), fontSize = 12.sp, color = Palette.Ink)
+            }
+        }
+    }
+}
+
+private fun roleName(r: PersonRole): String = when (r) {
+    PersonRole.PARTNER -> "Partner"
+    PersonRole.FAMILY -> "Family"
+    PersonRole.FRIEND -> "Friends"
+    PersonRole.WORK -> "Work"
+    PersonRole.SELF -> "You"
+}
+
+/** One spectrum: a band, the dot, and where it sat three months ago. Tap for the clues behind it. */
+@Composable
+private fun DimRow(dim: Dim, e: Estimate?, clues: List<Clue>, state: JournalState, today: Long, dark: Boolean) {
+    var open by rememberSaveable(dim.id) { mutableStateOf(false) }
+    val ink = if (dark) Palette.NightText else Palette.Ink
+    val muted = if (dark) Palette.NightMuted else Palette.Muted
+    val then = remember(state, dim.id) { Lenses.history(dim, state, Repo.byId, today, months = 4).first().second }
+    Column(Modifier.fillMaxWidth().clickable { open = !open }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val name = dim.name
+        if (name != null) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(name, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(e?.let { levelWord(it.usual) } ?: "not enough yet", fontSize = 12.sp, color = muted)
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(dim.left, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink)
+                Text(dim.right, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink)
+            }
+        }
+        BandBar(e, then.takeIf { e != null && it != null && kotlin.math.abs(it - e.usual) >= 8 }, dark, dim.label)
+        Text(e?.let(::sureText) ?: "No clues yet", fontSize = 11.5.sp, color = muted)
+    }
+    if (open) DimDetail(dim, e, clues.filter { it.dim == dim.id }.sortedByDescending { it.day }, state, today, dark)
+}
+
+private fun levelWord(v: Int): String = when {
+    v < 25 -> "low"
+    v < 42 -> "fairly low"
+    v <= 58 -> "middling"
+    v < 75 -> "fairly high"
+    else -> "high"
+}
+
+@Composable
+private fun BandBar(e: Estimate?, then: Int?, dark: Boolean, label: String) {
+    val track = if (dark) Color(0xFF2D4E5A) else Palette.Line
+    val band = if (dark) Palette.Mint.copy(alpha = 0.35f) else Palette.Mint.copy(alpha = 0.6f)
+    val dot = if (dark) Palette.Mint else Palette.Teal
+    val desc = e?.let { "$label: usually ${it.usual} of 100, from ${it.low} to ${it.high}" + (then?.let { t -> ", was $t" } ?: "") } ?: "$label: no clues yet"
+    Canvas(Modifier.fillMaxWidth().height(22.dp).semantics { contentDescription = desc }) {
+        val cy = size.height / 2
+        val x = { p: Int -> p / 100f * size.width }
+        drawRoundRect(track, Offset(0f, cy - 7f), Size(size.width, 14f), CornerRadius(7f, 7f))
+        if (e == null) return@Canvas
+        if (e.high > e.low) drawRoundRect(band, Offset(x(e.low), cy - 7f), Size(x(e.high) - x(e.low), 14f), CornerRadius(7f, 7f))
+        then?.let { drawCircle(if (dark) Palette.NightMuted else Palette.Muted, 9f, Offset(x(it), cy), style = Stroke(3f)) }
+        drawCircle(if (dark) Palette.Night else Color.White, 15f, Offset(x(e.usual), cy))
+        drawCircle(dot, 11f, Offset(x(e.usual), cy))
+    }
+}
+
+private val shortDate = DateTimeFormatter.ofPattern("d MMM")
+
+@Composable
+private fun DimDetail(dim: Dim, e: Estimate?, clues: List<Clue>, state: JournalState, today: Long, dark: Boolean) {
+    val ink = if (dark) Palette.NightText else Palette.Ink
+    val muted = if (dark) Palette.NightMuted else Palette.Muted
+    var moving by rememberSaveable(dim.id + ":move") { mutableStateOf(false) }
+    var usual by rememberSaveable(dim.id + ":u") { mutableIntStateOf(e?.usual ?: 50) }
+    var showAll by rememberSaveable(dim.id + ":all") { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        e?.let { Text("Usually ${it.phrase()}.", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink) }
+        Lenses.shift(dim, state, Repo.byId, today)?.let { Text(it, fontSize = 13.sp, color = if (dark) Palette.Mint else Palette.TealDeep) }
+        val hist = Lenses.history(dim, state, Repo.byId, today)
+        if (hist.count { it.second != null } >= 2) MonthDots(hist, dark)
+        if (clues.isEmpty()) Text("No clues yet.", fontSize = 13.sp, color = muted)
+        (if (showAll) clues else clues.take(6)).forEach { c ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val toward = if (c.value < 42) dim.left else if (c.value > 58) dim.right else "In between"
+                Column(Modifier.weight(1f)) {
+                    Text(c.text, fontSize = 13.sp, color = ink, lineHeight = 18.sp)
+                    Text("${c.source.label} · ${LocalDate.ofEpochDay(c.day).format(shortDate)} · points to ${toward.lowercase()}", fontSize = 11.5.sp, color = muted)
+                }
+                TextButton(onClick = { Repo.update { Lenses.rejectClue(it, c.id) } }) {
+                    Text("Not this", fontSize = 12.sp, color = if (dark) Palette.Mint else Palette.TealDeep)
+                }
+            }
+        }
+        if (clues.size > 6 && !showAll) TextButton(onClick = { showAll = true }) { Text("Show all ${clues.size} clues", color = if (dark) Palette.Mint else Palette.TealDeep) }
+        if (moving) {
+            SpectrumSlider(dim.left, dim.right, usual, usual, usual, { u, _, _ -> usual = u }, previous = e?.usual)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton("Save", { Repo.update { Lenses.setUsual(it, dim.id, usual, today) }; moving = false }, Modifier.weight(1f))
+                SecondaryButton("Cancel", { moving = false }, Modifier.weight(1f), onDark = dark)
+            }
+        } else if (e != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton("Sounds like me", { Repo.update { Lenses.confirm(it, dim.id, today) } }, Modifier.weight(1f))
+                SecondaryButton("Move the dot", { usual = e.usual; moving = true }, Modifier.weight(1f), onDark = dark)
+            }
+            if (state.profile.lensEdits.any { it.dim == dim.id }) {
+                TextButton(onClick = { Repo.update { Lenses.resetDim(it, dim.id) } }) {
+                    Text("Go back to what the clues say", color = if (dark) Palette.Mint else Palette.TealDeep, fontSize = 13.sp)
+                }
+            }
+        }
+        val rejected = state.profile.rejectedClues.filter { it.endsWith(":${dim.id}") || it.contains(":${dim.id}:") }
+        if (rejected.isNotEmpty()) {
+            TextButton(onClick = { Repo.update { s -> rejected.fold(s) { acc, id -> Lenses.restoreClue(acc, id) } } }) {
+                Text("Bring back ${rejected.size} clue${if (rejected.size == 1) "" else "s"} you removed", color = muted, fontSize = 12.sp)
+            }
+        }
+    }
+}
+
+/** Where a spectrum sat at the end of each month. */
+@Composable
+private fun MonthDots(hist: List<Pair<Long, Int?>>, dark: Boolean) {
+    val muted = if (dark) Palette.NightMuted else Palette.Muted
+    Canvas(Modifier.fillMaxWidth().height(60.dp).semantics { contentDescription = "Month by month: " + hist.joinToString { (d, v) -> "${monthName(d)} ${v ?: "none"}" } }) {
+        val n = hist.size
+        drawLine(if (dark) Color(0xFF2D4E5A) else Palette.Line, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 2f)
+        hist.forEachIndexed { i, (_, v) ->
+            if (v == null) return@forEachIndexed
+            val x = (i + 0.5f) / n * size.width
+            val y = (1 - v / 100f) * (size.height - 16f) + 8f
+            drawCircle(if (i == n - 1) (if (dark) Palette.Mint else Palette.Teal) else muted.copy(alpha = 0.6f), if (i == n - 1) 10f else 7f, Offset(x, y))
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+        hist.forEach { (d, _) -> Text(monthName(d), fontSize = 11.sp, color = muted) }
+    }
+    Text("Higher on this chart means further right on the spectrum.", fontSize = 11.sp, color = muted)
+}
+
+private fun monthName(day: Long) = LocalDate.ofEpochDay(day).month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+
+/** Today: what the quick questions answered today added to the lenses. */
+@Composable
+fun AddedCluesCard(state: JournalState, today: Long, onOpen: () -> Unit) {
+    val seenKey = "clues-seen:$today"
+    if (seenKey in state.shown) return
+    val clues = remember(state.profile.answers) {
+        state.profile.answers.filter { it.day == today }.flatMap { Lenses.cluesFromAnswer(state, Repo.byId, it.questionId, today) }
+    }
+    if (clues.isEmpty()) return
+    LhCard {
+        CardTitle("Today's answers added ${clues.size} clue${if (clues.size == 1) "" else "s"}")
+        clues.take(5).forEach { c ->
+            val dim = Lenses.byId.getValue(c.dim)
+            val toward = if (c.value < 42) dim.left else if (c.value > 58) dim.right else "in between"
+            Hint("• ${dim.lens.title}${dim.name?.let { ": $it" } ?: ""}, towards ${toward.lowercase()}")
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrimaryButton("See how you lean", onOpen, Modifier.weight(1f))
+            SecondaryButton("Got it", { Repo.update { app.lifehelper.core.Journal.markShown(it, seenKey, today) } }, Modifier.weight(1f))
+        }
+    }
+}

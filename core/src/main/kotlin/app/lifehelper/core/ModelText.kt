@@ -119,7 +119,7 @@ object ModelText {
 
     // ---- Reflection --------------------------------------------------------------------
 
-    fun reflectionPrompt(item: LibraryItem, choice: String?, text: String, facts: List<String>): String =
+    fun reflectionPrompt(item: LibraryItem, choice: String?, text: String, facts: List<String>, memory: String? = null): String =
         "You help someone reflect on a short journal answer. Approach: ${Patterns.approachLabel(item.approach)}" +
             (item.skill?.let { ", skill: $it" } ?: "") + ".\n" +
             STYLE + "\n" +
@@ -127,6 +127,7 @@ object ModelText {
             "then name the skill in one sentence, then ask exactly one open question. " +
             "End with the question. At most 60 words. No lists, no quotes, no advice to leave anyone.\n" +
             (if (facts.isNotEmpty()) "Things they have confirmed about themselves: ${facts.take(5).joinToString("; ")}\n" else "") +
+            (memory?.let { "Something from their own history you may mention in one short clause: $it\n" } ?: "") +
             "\nQuestion they answered: ${item.text}\n" +
             (choice?.let { "Picked: $it\n" } ?: "") +
             "Their answer:\n\"\"\"\n${clip(text, 1500)}\n\"\"\"\n\nReflection:"
