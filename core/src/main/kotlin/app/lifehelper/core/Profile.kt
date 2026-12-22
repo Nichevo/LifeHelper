@@ -91,6 +91,16 @@ data class Profile(
     val lensesOff: Set<Lens> = emptySet(),
     /** Words the tagger misread for this person, as "kind:label:cue". */
     val tagIgnores: Set<String> = emptySet(),
+    /** Hogan report results the person entered: scale key to band. */
+    val hogan: Map<String, HoganBand> = emptyMap(),
+    /** When the Hogan reports were taken, in the person's own words (such as a year). */
+    val hoganTaken: String? = null,
+    /** The day the Hogan results were entered. */
+    val hoganDay: Long? = null,
+    /** StrengthsFinder theme keys in the person's order, strongest first. */
+    val themeRanks: List<String> = emptyList(),
+    /** The day the StrengthsFinder ranking was entered. */
+    val themesDay: Long? = null,
 ) {
     fun focusThemes(): Set<String> = focus.flatMap { it.themes }.toSet()
     fun activeFacts(): List<ProfileFact> = facts.filter { it.status != FactStatus.REMOVED }

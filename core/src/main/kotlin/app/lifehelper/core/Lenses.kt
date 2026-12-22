@@ -43,6 +43,26 @@ enum class Lens(val title: String, val blurb: String, val note: String? = null) 
     @SerialName("feelings") FEELINGS("How you handle feelings", "Whether feelings show, and whether you can look at a hard moment another way."),
     @SerialName("self_kindness") SELF_KINDNESS("Self-compassion", "How you treat yourself when things go wrong."),
     @SerialName("values") VALUES("Values", "What matters most to you, from ten values found across many cultures."),
+    @SerialName("strengths") STRENGTHS(
+        "Strengths",
+        "34 talent themes in four groups, from your StrengthsFinder ranking. They start where your report put them and shift as you answer.",
+        "Our own questions, not the official test. Themes rank against each other; a low theme isn't a weakness.",
+    ),
+    @SerialName("hogan_hpi") HOGAN_HPI(
+        "Hogan: everyday you",
+        "Seven scales on how you come across day to day. They start from your Hogan HPI report and shift as you answer.",
+        "Our own questions, not the official inventory.",
+    ),
+    @SerialName("hogan_hds") HOGAN_HDS(
+        "Hogan: under pressure",
+        "Eleven tendencies that can show when you're tired or stressed. They start from your Hogan HDS report and shift as you answer.",
+        "Further right means more likely to show under strain. Most are strengths turned up too far.",
+    ),
+    @SerialName("hogan_mvpi") HOGAN_MVPI(
+        "Hogan: what drives you",
+        "Ten motives and values. They start from your Hogan MVPI report and shift as you answer.",
+        "Our own questions, not the official inventory.",
+    ),
     @SerialName("sensory") SENSORY("Sensory sensitivity", "How much noise, crowds and busy days take out of you."),
     @SerialName("communication") COMMUNICATION(
         "How you communicate",
@@ -89,6 +109,8 @@ enum class ClueSource(val label: String) {
     CHECK_IN("Feeling check-ins"),
     JOURNAL("Journal answers"),
     TOOL("Tools you used"),
+    ASSESSMENT("Hogan results"),
+    STRENGTHS_REPORT("StrengthsFinder"),
     YOU("You set it"),
 }
 
@@ -178,6 +200,11 @@ object Lenses {
         for (r in groups) add(Dim("$id.${groupKey(r)}", lens, left, right, withWhom(r), role = r, base = id))
     }
 
+    /** The strongest themes right now, highest first. */
+    fun topStrengths(estimates: Map<String, Estimate>, n: Int = 3): List<Estimate> =
+        dimsOf(Lens.STRENGTHS).mapNotNull { estimates[it.id] }
+            .sortedByDescending { it.usual }.take(n)
+
     private val loveKinds = listOf("time" to "Time together", "words" to "Kind words", "acts" to "Help and small acts", "touch" to "Touch", "gifts" to "Little gifts")
 
     val dims: List<Dim> = buildList {
@@ -216,6 +243,8 @@ object Lenses {
         add(d("val.achievement", Lens.VALUES, "Less important", "More important", "Achievement"))
         add(d("val.enjoyment", Lens.VALUES, "Less important", "More important", "Enjoyment"))
         add(d("val.status", Lens.VALUES, "Less important", "More important", "Status and control"))
+        for (t in StrengthsFinder.themes) add(d(StrengthsFinder.dimId(t.key), Lens.STRENGTHS, "Less like me", "Very like me", t.name))
+        for (sc in Hogan.scales) add(d(Hogan.dimId(sc.key), sc.inventory.lens, sc.left, sc.right, sc.name))
         add(d("sens.level", Lens.SENSORY, "Barely notice", "Feel it strongly"))
         split("comm.direct", Lens.COMMUNICATION, "Hint and soften", "Say it plainly")
         add(d("comm.detail", Lens.COMMUNICATION, "Short version", "Whole story"))
@@ -249,7 +278,7 @@ object Lenses {
     /** Every clue the app has, from answers, prompts, check-ins and tools. Rejected clues are left out. */
     fun clues(state: JournalState, library: Map<String, LibraryItem>): List<Clue> {
         val rejected = state.profile.rejectedClues
-        return (questionClues(state, library) + promptClues(state, library) + behaviourClues(state))
+        return (questionClues(state, library) + promptClues(state, library) + behaviourClues(state) + Hogan.clues(state) + StrengthsFinder.clues(state))
             .filter { it.id !in rejected && it.dim in byId }
     }
 
@@ -386,8 +415,11 @@ object Lenses {
         // A confirmation holds until most of the clues since then pull the other way.
         val since = confirmed?.let { c -> mine.filter { it.day > c.day } }.orEmpty()
         val confirmHolds = confirmed != null && !(since.size >= 3 && since.count { abs(it.value - usual) > AGREE_WITHIN } * 4 >= since.size * 3)
+        // A report you entered counts as a solid start.
+        val fromReport = mine.any { it.source == ClueSource.ASSESSMENT || it.source == ClueSource.STRENGTHS_REPORT }
         val sure = when {
             confirmHolds -> Sureness.FIRM
+            fromReport && mine.size < 4 -> Sureness.SHAPING
             mine.size < 4 -> Sureness.EARLY
             mine.size >= 6 && recent.count { it } * 10 >= recent.size * 8 -> Sureness.FIRM
             else -> Sureness.SHAPING
