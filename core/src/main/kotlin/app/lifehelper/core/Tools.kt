@@ -63,11 +63,12 @@ object ThinkingTraps {
 
     val all: List<Trap> = listOf(
         Trap("all-or-nothing", "All-or-nothing", "Words like \"always\", \"never\", \"nobody\". Seeing things in black and white.",
-            Tagger.traps["all-or-nothing"].orEmpty()),
+            // In a thought record the hot thought is written on purpose, so plain "always" and "never" count here.
+            Tagger.traps["all-or-nothing"].orEmpty() + listOf("always", "never", "every time", "everyone", "nobody", "completely")),
         Trap("mind-reading", "Mind reading", "Assuming you know what others think or intend.",
             Tagger.traps["mind-reading"].orEmpty() + listOf("doesn't care", "don't care", "doesn't think about me", "don't think about me")),
         Trap("should-statements", "Should statements", "Rules about how you or others ought to act.",
-            Tagger.traps["should-statements"].orEmpty() + listOf("ought to")),
+            Tagger.traps["should-statements"].orEmpty() + listOf("ought to", "should", "shouldn't", "must", "have to")),
         Trap("catastrophising", "Catastrophising", "Jumping to the worst outcome.",
             Tagger.traps["catastrophising"].orEmpty() + listOf("what if", "terrible", "awful")),
         Trap("self-blame", "Taking all the blame", "Making yourself responsible for things that weren't all yours.",

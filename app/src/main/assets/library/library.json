@@ -513,6 +513,16 @@
       "Get irritable",
       "Avoid things",
       "Reach out to someone"
+    ],
+    "lenses": [
+      {
+        "dim": "feel.express",
+        "values": {
+          "Reach out to someone": 72,
+          "Shut down": 28
+        },
+        "weight": 0.7
+      }
     ]
   },
   {
@@ -529,6 +539,20 @@
       "Being touched",
       "Strong smells",
       "None of these"
+    ],
+    "lenses": [
+      {
+        "dim": "sens.level",
+        "values": {
+          "Noise": 70,
+          "Bright light": 70,
+          "Crowds": 70,
+          "Being touched": 70,
+          "Strong smells": 70,
+          "None of these": 25
+        },
+        "weight": 0.7
+      }
     ]
   },
   {
@@ -560,6 +584,24 @@
       "Try to fix it fast",
       "Need time away",
       "Get heated"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.timing",
+        "values": {
+          "Go quiet": 25,
+          "Need time away": 15,
+          "Try to fix it fast": 80,
+          "Get heated": 85
+        }
+      },
+      {
+        "dim": "conf.aim",
+        "values": {
+          "Explain my side": 30,
+          "Try to fix it fast": 80
+        }
+      }
     ]
   },
   {
@@ -591,6 +633,48 @@
       "Physical affection",
       "Small gifts",
       "Being left in peace when I need it"
+    ],
+    "lenses": [
+      {
+        "dim": "love.words",
+        "values": {
+          "Kind words": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.time",
+        "values": {
+          "Time together": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.acts",
+        "values": {
+          "Help with tasks": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.touch",
+        "values": {
+          "Physical affection": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.gifts",
+        "values": {
+          "Small gifts": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      }
     ]
   },
   {
@@ -606,6 +690,40 @@
       "Spending time",
       "Fixing problems",
       "Remembering details"
+    ],
+    "lenses": [
+      {
+        "dim": "love.give.acts",
+        "values": {
+          "Doing things for people": 85,
+          "Fixing problems": 80
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.give.words",
+        "values": {
+          "Saying it": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.give.time",
+        "values": {
+          "Spending time": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.give.gifts",
+        "values": {
+          "Remembering details": 70
+        },
+        "weight": 0.5
+      }
     ]
   },
   {
@@ -622,6 +740,33 @@
       "Growth",
       "Fun",
       "Fairness"
+    ],
+    "lenses": [
+      {
+        "dim": "val.security",
+        "values": {
+          "Calm": 80,
+          "Being dependable": 70
+        }
+      },
+      {
+        "dim": "val.learning",
+        "values": {
+          "Growth": 80
+        }
+      },
+      {
+        "dim": "val.enjoyment",
+        "values": {
+          "Fun": 80
+        }
+      },
+      {
+        "dim": "val.fairness",
+        "values": {
+          "Fairness": 80
+        }
+      }
     ]
   },
   {
@@ -637,6 +782,26 @@
       "Achievement",
       "Creativity",
       "Time outdoors"
+    ],
+    "lenses": [
+      {
+        "dim": "val.care",
+        "values": {
+          "Connection": 80
+        }
+      },
+      {
+        "dim": "val.achievement",
+        "values": {
+          "Achievement": 80
+        }
+      },
+      {
+        "dim": "val.independence",
+        "values": {
+          "Creativity": 75
+        }
+      }
     ]
   },
   {
@@ -2598,6 +2763,17 @@
       "A few hours",
       "Most of the day",
       "It varies a lot"
+    ],
+    "lenses": [
+      {
+        "dim": "type.ie",
+        "values": {
+          "Under 30 minutes": 70,
+          "About an hour": 50,
+          "A few hours": 30,
+          "Most of the day": 15
+        }
+      }
     ]
   },
   {
@@ -2701,6 +2877,48 @@
       "Spending time",
       "Giving small gifts",
       "Physical affection"
+    ],
+    "lenses": [
+      {
+        "dim": "love.give.acts",
+        "values": {
+          "Doing practical things": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.give.words",
+        "values": {
+          "Saying it in words": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.give.time",
+        "values": {
+          "Spending time": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.give.gifts",
+        "values": {
+          "Giving small gifts": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.give.touch",
+        "values": {
+          "Physical affection": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      }
     ]
   },
   {
@@ -2731,6 +2949,39 @@
       "Learning",
       "Independence",
       "Stability"
+    ],
+    "lenses": [
+      {
+        "dim": "val.care",
+        "values": {
+          "Helping people": 80
+        }
+      },
+      {
+        "dim": "val.learning",
+        "values": {
+          "Learning": 80
+        }
+      },
+      {
+        "dim": "val.independence",
+        "values": {
+          "Independence": 80
+        }
+      },
+      {
+        "dim": "val.security",
+        "values": {
+          "Stability": 80
+        }
+      },
+      {
+        "dim": "b5.consc",
+        "values": {
+          "Doing things properly": 75
+        },
+        "weight": 0.5
+      }
     ]
   },
   {
@@ -2747,6 +2998,38 @@
       "Achievement",
       "Adventure",
       "Health"
+    ],
+    "lenses": [
+      {
+        "dim": "val.security",
+        "values": {
+          "Calm": 75
+        }
+      },
+      {
+        "dim": "val.care",
+        "values": {
+          "Connection": 80
+        }
+      },
+      {
+        "dim": "val.independence",
+        "values": {
+          "Creativity": 75
+        }
+      },
+      {
+        "dim": "val.achievement",
+        "values": {
+          "Achievement": 80
+        }
+      },
+      {
+        "dim": "val.enjoyment",
+        "values": {
+          "Adventure": 80
+        }
+      }
     ]
   },
   {
@@ -7137,6 +7420,23 @@
     "choices": [
       "Planned",
       "Go with the flow"
+    ],
+    "lenses": [
+      {
+        "dim": "type.jp",
+        "values": {
+          "Planned": 25,
+          "Go with the flow": 75
+        }
+      },
+      {
+        "dim": "b5.consc",
+        "values": {
+          "Planned": 70,
+          "Go with the flow": 35
+        },
+        "weight": 0.5
+      }
     ]
   },
   {
@@ -7153,6 +7453,17 @@
       "Mostly the same",
       "A mix",
       "Lots of variety"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.open",
+        "values": {
+          "Same every day": 20,
+          "Mostly the same": 35,
+          "A mix": 60,
+          "Lots of variety": 85
+        }
+      }
     ]
   },
   {
@@ -7311,6 +7622,16 @@
     "choices": [
       "One-on-one",
       "Group"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.extra",
+        "values": {
+          "One-on-one": 30,
+          "Group": 70
+        },
+        "weight": 0.5
+      }
     ]
   },
   {
@@ -7325,6 +7646,24 @@
     "choices": [
       "Go out",
       "Stay in"
+    ],
+    "lenses": [
+      {
+        "dim": "type.ie",
+        "values": {
+          "Go out": 70,
+          "Stay in": 30
+        },
+        "weight": 0.7
+      },
+      {
+        "dim": "b5.extra",
+        "values": {
+          "Go out": 70,
+          "Stay in": 30
+        },
+        "weight": 0.7
+      }
     ]
   },
   {
@@ -7704,6 +8043,15 @@
     "choices": [
       "Plan it",
       "On the day"
+    ],
+    "lenses": [
+      {
+        "dim": "type.jp",
+        "values": {
+          "Plan it": 30,
+          "On the day": 70
+        }
+      }
     ]
   },
   {
@@ -7736,6 +8084,16 @@
     "choices": [
       "Explore",
       "Relax"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.open",
+        "values": {
+          "Explore": 75,
+          "Relax": 40
+        },
+        "weight": 0.5
+      }
     ]
   },
   {
@@ -7872,6 +8230,12 @@
     "choices": [
       "Push to sort it now",
       "Step back and go quiet"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.timing",
+        "reverse": true
+      }
     ]
   },
   {
@@ -7886,6 +8250,16 @@
     "choices": [
       "Be understood",
       "Find a fix"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.aim"
+      },
+      {
+        "dim": "type.tf",
+        "reverse": true,
+        "weight": 0.5
+      }
     ]
   },
   {
@@ -7900,6 +8274,18 @@
     "choices": [
       "Talk it through",
       "Have quiet time"
+    ],
+    "lenses": [
+      {
+        "dim": "type.ie",
+        "reverse": true,
+        "weight": 0.7
+      },
+      {
+        "dim": "b5.extra",
+        "reverse": true,
+        "weight": 0.7
+      }
     ]
   },
   {
@@ -7914,6 +8300,14 @@
     "choices": [
       "On my own",
       "With people I like"
+    ],
+    "lenses": [
+      {
+        "dim": "type.ie"
+      },
+      {
+        "dim": "b5.extra"
+      }
     ]
   },
   {
@@ -7942,6 +8336,17 @@
     "choices": [
       "What people say",
       "What people do"
+    ],
+    "lenses": [
+      {
+        "dim": "love.words",
+        "reverse": true,
+        "weight": 0.7
+      },
+      {
+        "dim": "love.acts",
+        "weight": 0.7
+      }
     ]
   },
   {
@@ -7984,6 +8389,16 @@
     "choices": [
       "Energise me",
       "Drain me"
+    ],
+    "lenses": [
+      {
+        "dim": "sens.level"
+      },
+      {
+        "dim": "b5.extra",
+        "reverse": true,
+        "weight": 0.5
+      }
     ]
   },
   {
@@ -7998,6 +8413,13 @@
     "choices": [
       "Are fine by me",
       "Throw me off"
+    ],
+    "lenses": [
+      {
+        "dim": "type.jp",
+        "reverse": true,
+        "weight": 0.7
+      }
     ]
   },
   {
@@ -8012,6 +8434,17 @@
     "choices": [
       "Getting things done",
       "People and connection"
+    ],
+    "lenses": [
+      {
+        "dim": "val.achievement",
+        "reverse": true,
+        "weight": 0.7
+      },
+      {
+        "dim": "val.care",
+        "weight": 0.7
+      }
     ]
   },
   {
@@ -8026,6 +8459,20 @@
     "choices": [
       "Steady and reliable",
       "Trying new things"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.open"
+      },
+      {
+        "dim": "val.security",
+        "reverse": true,
+        "weight": 0.7
+      },
+      {
+        "dim": "val.learning",
+        "weight": 0.5
+      }
     ]
   },
   {
@@ -8070,6 +8517,15 @@
       "Lively",
       "At home",
       "Out"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.extra"
+      },
+      {
+        "dim": "type.ie",
+        "weight": 0.7
+      }
     ]
   },
   {
@@ -8086,6 +8542,17 @@
       "Want space",
       "Settles fast",
       "Lingers for hours"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.timing",
+        "reverse": true
+      },
+      {
+        "dim": "b5.sens",
+        "axis": "y",
+        "weight": 0.7
+      }
     ]
   },
   {
@@ -8114,6 +8581,11 @@
     "choices": [
       "Planned",
       "Open"
+    ],
+    "lenses": [
+      {
+        "dim": "type.jp"
+      }
     ]
   },
   {
@@ -8142,6 +8614,12 @@
     "choices": [
       "A few close friends",
       "A big group"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.extra",
+        "weight": 0.5
+      }
     ]
   },
   {
@@ -8268,6 +8746,12 @@
     "choices": [
       "A quick reset",
       "A whole quiet day"
+    ],
+    "lenses": [
+      {
+        "dim": "type.ie",
+        "reverse": true
+      }
     ]
   },
   {
@@ -8282,6 +8766,12 @@
     "choices": [
       "Made ahead",
       "Made on the day"
+    ],
+    "lenses": [
+      {
+        "dim": "type.jp",
+        "weight": 0.7
+      }
     ]
   },
   {
@@ -8561,5 +9051,1176 @@
     ],
     "practice": "one-small-thing",
     "time": "morning"
+  },
+  {
+    "id": "qq-lens-ie-party",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "At a gathering where I know only a few people, I…",
+    "choices": [
+      "Stay with the few I know",
+      "Meet lots of new people"
+    ],
+    "lenses": [
+      {
+        "dim": "type.ie"
+      },
+      {
+        "dim": "b5.extra",
+        "weight": 0.7
+      }
+    ],
+    "title": "At a gathering"
+  },
+  {
+    "id": "qq-lens-ie-think",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "I think things through best…",
+    "choices": [
+      "Quietly, in my own head",
+      "Out loud, with someone"
+    ],
+    "lenses": [
+      {
+        "dim": "type.ie"
+      }
+    ],
+    "title": "Thinking things through"
+  },
+  {
+    "id": "qq-lens-sn-plan",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When someone explains a plan, I want…",
+    "choices": [
+      "The concrete steps",
+      "The big idea first"
+    ],
+    "lenses": [
+      {
+        "dim": "type.sn"
+      }
+    ],
+    "title": "Hearing a plan"
+  },
+  {
+    "id": "qq-lens-sn-notice",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "I tend to notice…",
+    "choices": [
+      "Details others miss",
+      "Patterns and connections"
+    ],
+    "lenses": [
+      {
+        "dim": "type.sn"
+      }
+    ],
+    "title": "What I notice"
+  },
+  {
+    "id": "qq-lens-sn-trust",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "Trust what's proven, or what could be?",
+    "choices": [
+      "What's proven",
+      "What could be"
+    ],
+    "lenses": [
+      {
+        "dim": "type.sn",
+        "values": {
+          "What's proven": 25,
+          "What could be": 75
+        }
+      },
+      {
+        "dim": "b5.open",
+        "values": {
+          "What's proven": 35,
+          "What could be": 70
+        },
+        "weight": 0.5
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-tf-decide",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "Making a hard decision, I lean on…",
+    "choices": [
+      "What makes sense",
+      "How people will feel"
+    ],
+    "lenses": [
+      {
+        "dim": "type.tf"
+      }
+    ],
+    "title": "Hard decisions"
+  },
+  {
+    "id": "qq-lens-tf-friend",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When a friend shares a problem, I first…",
+    "choices": [
+      "Look for a fix",
+      "Make sure they feel heard"
+    ],
+    "lenses": [
+      {
+        "dim": "type.tf"
+      },
+      {
+        "dim": "b5.agree",
+        "weight": 0.5
+      }
+    ],
+    "title": "A friend with a problem"
+  },
+  {
+    "id": "qq-lens-tf-fair",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "If you had to pick: fair or kind?",
+    "choices": [
+      "Fair",
+      "Kind"
+    ],
+    "lenses": [
+      {
+        "dim": "type.tf",
+        "values": {
+          "Fair": 30,
+          "Kind": 70
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-jp-deadline",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "With a deadline, I usually finish…",
+    "choices": [
+      "Well before",
+      "Right at the end"
+    ],
+    "lenses": [
+      {
+        "dim": "type.jp"
+      },
+      {
+        "dim": "b5.consc",
+        "reverse": true,
+        "weight": 0.5
+      }
+    ],
+    "title": "Deadlines"
+  },
+  {
+    "id": "qq-lens-jp-open-day",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "A day with nothing planned feels…",
+    "choices": [
+      "Unsettling",
+      "Freeing"
+    ],
+    "lenses": [
+      {
+        "dim": "type.jp"
+      }
+    ],
+    "title": "An unplanned day"
+  },
+  {
+    "id": "qq-lens-open-new",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "New food, music or ideas…",
+    "choices": [
+      "I stick with what I like",
+      "I go looking for them"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.open"
+      }
+    ],
+    "title": "Trying new things"
+  },
+  {
+    "id": "qq-lens-open-ideas",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "I most enjoy thinking about…",
+    "choices": [
+      "Practical, everyday things",
+      "Ideas and what-ifs"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.open"
+      },
+      {
+        "dim": "type.sn",
+        "weight": 0.5
+      }
+    ],
+    "title": "What I enjoy thinking about"
+  },
+  {
+    "id": "qq-lens-consc-space",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "My space is usually…",
+    "choices": [
+      "A bit of a mess",
+      "Tidy and in order"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.consc"
+      }
+    ],
+    "title": "My space"
+  },
+  {
+    "id": "qq-lens-consc-promise",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When I say I'll do something…",
+    "choices": [
+      "It sometimes slips",
+      "It gets done"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.consc"
+      }
+    ],
+    "title": "Following through"
+  },
+  {
+    "id": "qq-lens-extra-group",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "In a group conversation, I'm usually…",
+    "choices": [
+      "Listening",
+      "Talking"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.extra"
+      },
+      {
+        "dim": "type.ie",
+        "weight": 0.5
+      }
+    ],
+    "title": "In a group"
+  },
+  {
+    "id": "qq-lens-agree-wrong",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When someone's wrong, I…",
+    "choices": [
+      "Tell them straight",
+      "Let it go to keep the peace"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.agree"
+      }
+    ],
+    "title": "When someone's wrong"
+  },
+  {
+    "id": "qq-lens-agree-trust",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "Trusting new people comes…",
+    "choices": [
+      "Slowly",
+      "Easily"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.agree"
+      }
+    ],
+    "title": "Trusting new people"
+  },
+  {
+    "id": "qq-lens-sens-setbacks",
+    "type": "quick_question",
+    "track": "stress",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "Small setbacks…",
+    "choices": [
+      "Roll off me",
+      "Stay with me for a while"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.sens"
+      }
+    ],
+    "title": "Small setbacks"
+  },
+  {
+    "id": "qq-lens-sens-week",
+    "type": "quick_question",
+    "track": "stress",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "My mood across a week is…",
+    "choices": [
+      "Pretty even",
+      "Up and down"
+    ],
+    "lenses": [
+      {
+        "dim": "b5.sens"
+      }
+    ],
+    "title": "Mood across a week"
+  },
+  {
+    "id": "qq-lens-att-partner-reply",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "closeness",
+    "format": "spectrum",
+    "text": "With a partner, when a reply is slow, I…",
+    "choices": [
+      "Don't think about it",
+      "Start to worry"
+    ],
+    "lenses": [
+      {
+        "dim": "att.worry.partner"
+      }
+    ],
+    "title": "Slow replies (partner)"
+  },
+  {
+    "id": "qq-lens-att-partner-sure",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "closeness",
+    "format": "spectrum",
+    "text": "Feeling sure a partner cares, even when we're apart, comes…",
+    "choices": [
+      "Easily",
+      "Not always"
+    ],
+    "lenses": [
+      {
+        "dim": "att.worry.partner"
+      }
+    ],
+    "title": "Feeling sure (partner)"
+  },
+  {
+    "id": "qq-lens-att-partner-close",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "closeness",
+    "format": "spectrum",
+    "text": "When a partner wants to be really close, I feel…",
+    "choices": [
+      "Glad and at ease",
+      "A need for some space"
+    ],
+    "lenses": [
+      {
+        "dim": "att.distance.partner"
+      }
+    ],
+    "title": "Closeness (partner)"
+  },
+  {
+    "id": "qq-lens-att-partner-share",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "closeness",
+    "format": "spectrum",
+    "text": "Sharing my worries with a partner feels…",
+    "choices": [
+      "Easy",
+      "Hard"
+    ],
+    "lenses": [
+      {
+        "dim": "att.distance.partner"
+      },
+      {
+        "dim": "feel.express",
+        "reverse": true,
+        "weight": 0.5
+      }
+    ],
+    "title": "Sharing worries (partner)"
+  },
+  {
+    "id": "qq-lens-att-family-quiet",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "closeness",
+    "format": "spectrum",
+    "text": "If I haven't heard from family in a while, I…",
+    "choices": [
+      "Don't think about it",
+      "Start to worry"
+    ],
+    "lenses": [
+      {
+        "dim": "att.worry.family"
+      }
+    ],
+    "title": "Not hearing from family"
+  },
+  {
+    "id": "qq-lens-att-family-close",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "closeness",
+    "format": "spectrum",
+    "text": "When family want to get close or involved, I feel…",
+    "choices": [
+      "Glad and at ease",
+      "A need for some space"
+    ],
+    "lenses": [
+      {
+        "dim": "att.distance.family"
+      }
+    ],
+    "title": "Closeness (family)"
+  },
+  {
+    "id": "qq-lens-att-family-lean",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "closeness",
+    "format": "spectrum",
+    "text": "Leaning on family when I'm struggling feels…",
+    "choices": [
+      "Easy",
+      "Hard"
+    ],
+    "lenses": [
+      {
+        "dim": "att.distance.family"
+      }
+    ],
+    "title": "Leaning on family"
+  },
+  {
+    "id": "qq-lens-att-friend-quiet",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "closeness",
+    "format": "spectrum",
+    "text": "If a friend goes quiet for a while, I…",
+    "choices": [
+      "Don't think about it",
+      "Wonder if I've done something"
+    ],
+    "lenses": [
+      {
+        "dim": "att.worry.friend"
+      }
+    ],
+    "title": "A quiet friend"
+  },
+  {
+    "id": "qq-lens-att-friend-close",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "closeness",
+    "format": "spectrum",
+    "text": "When a friendship gets really close, I feel…",
+    "choices": [
+      "Glad and at ease",
+      "A need for some space"
+    ],
+    "lenses": [
+      {
+        "dim": "att.distance.friend"
+      }
+    ],
+    "title": "Closeness (friends)"
+  },
+  {
+    "id": "qq-lens-att-friend-help",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "closeness",
+    "format": "spectrum",
+    "text": "Asking a friend for help feels…",
+    "choices": [
+      "Easy",
+      "Hard"
+    ],
+    "lenses": [
+      {
+        "dim": "att.distance.friend"
+      }
+    ],
+    "title": "Asking friends for help"
+  },
+  {
+    "id": "qq-lens-love-hug-note",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "care",
+    "format": "this_or_that",
+    "text": "A long hug or a kind note?",
+    "choices": [
+      "A long hug",
+      "A kind note"
+    ],
+    "lenses": [
+      {
+        "dim": "love.touch",
+        "values": {
+          "A long hug": 80,
+          "A kind note": 40
+        }
+      },
+      {
+        "dim": "love.words",
+        "values": {
+          "A kind note": 80,
+          "A long hug": 40
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-love-time-help",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "care",
+    "format": "this_or_that",
+    "text": "An afternoon together or help with a chore?",
+    "choices": [
+      "An afternoon together",
+      "Help with a chore"
+    ],
+    "lenses": [
+      {
+        "dim": "love.time",
+        "values": {
+          "An afternoon together": 80,
+          "Help with a chore": 40
+        }
+      },
+      {
+        "dim": "love.acts",
+        "values": {
+          "Help with a chore": 80,
+          "An afternoon together": 40
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-love-gift-words",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "care",
+    "format": "this_or_that",
+    "text": "A small, thoughtful gift or hearing \"I'm proud of you\"?",
+    "choices": [
+      "A thoughtful gift",
+      "\"I'm proud of you\""
+    ],
+    "lenses": [
+      {
+        "dim": "love.gifts",
+        "values": {
+          "A thoughtful gift": 80,
+          "\"I'm proud of you\"": 40
+        }
+      },
+      {
+        "dim": "love.words",
+        "values": {
+          "\"I'm proud of you\"": 80,
+          "A thoughtful gift": 40
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-love-help-touch",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "care",
+    "format": "this_or_that",
+    "text": "Help with a job or holding hands?",
+    "choices": [
+      "Help with a job",
+      "Holding hands"
+    ],
+    "lenses": [
+      {
+        "dim": "love.acts",
+        "values": {
+          "Help with a job": 80,
+          "Holding hands": 40
+        }
+      },
+      {
+        "dim": "love.touch",
+        "values": {
+          "Holding hands": 80,
+          "Help with a job": 40
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-love-time-treat",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "care",
+    "format": "this_or_that",
+    "text": "Time together or a surprise treat?",
+    "choices": [
+      "Time together",
+      "A surprise treat"
+    ],
+    "lenses": [
+      {
+        "dim": "love.time",
+        "values": {
+          "Time together": 80,
+          "A surprise treat": 40
+        }
+      },
+      {
+        "dim": "love.gifts",
+        "values": {
+          "A surprise treat": 80,
+          "Time together": 40
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-love-give-hard-day",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "care",
+    "format": "pick_one",
+    "text": "When someone you love has a hard day, you most likely…",
+    "choices": [
+      "Say something kind",
+      "Spend time with them",
+      "Do a job for them",
+      "Give them a hug",
+      "Bring them something"
+    ],
+    "lenses": [
+      {
+        "dim": "love.give.words",
+        "values": {
+          "Say something kind": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.give.time",
+        "values": {
+          "Spend time with them": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.give.acts",
+        "values": {
+          "Do a job for them": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.give.touch",
+        "values": {
+          "Give them a hug": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      },
+      {
+        "dim": "love.give.gifts",
+        "values": {
+          "Bring them something": 85
+        },
+        "others": 45,
+        "weight": 0.8
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-love-give-say-do",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "care",
+    "format": "spectrum",
+    "text": "I show care more by…",
+    "choices": [
+      "Saying it",
+      "Doing it"
+    ],
+    "lenses": [
+      {
+        "dim": "love.give.words",
+        "reverse": true
+      },
+      {
+        "dim": "love.give.acts"
+      }
+    ],
+    "title": "Showing care"
+  },
+  {
+    "id": "qq-lens-feel-show",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "inner",
+    "format": "spectrum",
+    "text": "When I'm upset, people around me…",
+    "choices": [
+      "Can't tell",
+      "Can tell straight away"
+    ],
+    "lenses": [
+      {
+        "dim": "feel.express"
+      }
+    ],
+    "title": "When I'm upset"
+  },
+  {
+    "id": "qq-lens-feel-tell",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "inner",
+    "format": "spectrum",
+    "text": "Telling someone how I feel is…",
+    "choices": [
+      "Hard",
+      "Natural"
+    ],
+    "lenses": [
+      {
+        "dim": "feel.express"
+      }
+    ],
+    "title": "Telling people how I feel"
+  },
+  {
+    "id": "qq-lens-feel-rethink",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "inner",
+    "format": "spectrum",
+    "text": "When something goes wrong, I usually…",
+    "choices": [
+      "Get stuck going over it",
+      "Find another way to see it"
+    ],
+    "lenses": [
+      {
+        "dim": "feel.reappraise"
+      }
+    ],
+    "title": "When things go wrong"
+  },
+  {
+    "id": "qq-lens-feel-calm",
+    "type": "quick_question",
+    "track": "stress",
+    "approach": "profile",
+    "area": "inner",
+    "format": "spectrum",
+    "text": "To calm down, I mostly…",
+    "choices": [
+      "Wait for it to pass",
+      "Think it through differently"
+    ],
+    "lenses": [
+      {
+        "dim": "feel.reappraise"
+      }
+    ],
+    "title": "Calming down"
+  },
+  {
+    "id": "qq-lens-kind-voice",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "inner",
+    "format": "spectrum",
+    "text": "When I make a mistake, my inner voice is…",
+    "choices": [
+      "Harsh",
+      "Kind"
+    ],
+    "lenses": [
+      {
+        "dim": "kind.kind"
+      }
+    ],
+    "title": "My inner voice"
+  },
+  {
+    "id": "qq-lens-kind-friend",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "inner",
+    "format": "spectrum",
+    "text": "On a bad day, I treat myself…",
+    "choices": [
+      "Worse than I'd treat a friend",
+      "Like I'd treat a friend"
+    ],
+    "lenses": [
+      {
+        "dim": "kind.kind"
+      }
+    ],
+    "title": "On a bad day"
+  },
+  {
+    "id": "qq-lens-kind-alone",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "inner",
+    "format": "spectrum",
+    "text": "When I'm struggling, I tend to feel…",
+    "choices": [
+      "Like it's just me",
+      "That others go through this too"
+    ],
+    "lenses": [
+      {
+        "dim": "kind.common"
+      }
+    ],
+    "title": "When I'm struggling"
+  },
+  {
+    "id": "qq-lens-kind-notice",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "inner",
+    "format": "spectrum",
+    "text": "When a painful feeling shows up, I…",
+    "choices": [
+      "Get swept up in it",
+      "Notice it and let it be"
+    ],
+    "lenses": [
+      {
+        "dim": "kind.mindful"
+      }
+    ],
+    "title": "Painful feelings"
+  },
+  {
+    "id": "qq-lens-val-freedom",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "values",
+    "format": "spectrum",
+    "text": "I'd rather have…",
+    "choices": [
+      "Freedom to go my own way",
+      "A safe, steady life"
+    ],
+    "lenses": [
+      {
+        "dim": "val.independence",
+        "reverse": true
+      },
+      {
+        "dim": "val.security"
+      }
+    ],
+    "title": "Freedom or security"
+  },
+  {
+    "id": "qq-lens-val-standout",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "values",
+    "format": "spectrum",
+    "text": "What matters more to me…",
+    "choices": [
+      "Doing well and standing out",
+      "Fitting in and getting on"
+    ],
+    "lenses": [
+      {
+        "dim": "val.achievement",
+        "reverse": true
+      },
+      {
+        "dim": "val.fitting"
+      }
+    ],
+    "title": "Standing out or fitting in"
+  },
+  {
+    "id": "qq-lens-val-free-day",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "values",
+    "format": "spectrum",
+    "text": "I'd rather spend a free day…",
+    "choices": [
+      "Enjoying myself",
+      "Doing something for others"
+    ],
+    "lenses": [
+      {
+        "dim": "val.enjoyment",
+        "reverse": true
+      },
+      {
+        "dim": "val.care"
+      }
+    ],
+    "title": "A free day"
+  },
+  {
+    "id": "qq-lens-val-tradition",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "values",
+    "format": "spectrum",
+    "text": "Traditions and customs are…",
+    "choices": [
+      "Not that important to me",
+      "Worth keeping"
+    ],
+    "lenses": [
+      {
+        "dim": "val.tradition"
+      }
+    ],
+    "title": "Traditions"
+  },
+  {
+    "id": "qq-lens-val-status",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "values",
+    "format": "spectrum",
+    "text": "Being in charge or looked up to…",
+    "choices": [
+      "Doesn't matter much",
+      "Matters to me"
+    ],
+    "lenses": [
+      {
+        "dim": "val.status"
+      }
+    ],
+    "title": "Being in charge"
+  },
+  {
+    "id": "qq-lens-val-fairness",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "values",
+    "format": "spectrum",
+    "text": "Fairness for people I'll never meet…",
+    "choices": [
+      "Isn't often on my mind",
+      "Matters a lot to me"
+    ],
+    "lenses": [
+      {
+        "dim": "val.fairness"
+      }
+    ],
+    "title": "Fairness for all"
+  },
+  {
+    "id": "qq-lens-val-learning",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "values",
+    "format": "spectrum",
+    "text": "Learning something new is…",
+    "choices": [
+      "Nice now and then",
+      "Part of who I am"
+    ],
+    "lenses": [
+      {
+        "dim": "val.learning"
+      }
+    ],
+    "title": "Learning"
+  },
+  {
+    "id": "qq-lens-sens-noise",
+    "type": "quick_question",
+    "track": "neurodiversity",
+    "approach": "profile",
+    "area": "sensory",
+    "format": "spectrum",
+    "text": "Background noise when I'm trying to think…",
+    "choices": [
+      "Doesn't bother me",
+      "Really gets to me"
+    ],
+    "lenses": [
+      {
+        "dim": "sens.level"
+      }
+    ],
+    "title": "Background noise"
+  },
+  {
+    "id": "qq-lens-sens-recover",
+    "type": "quick_question",
+    "track": "neurodiversity",
+    "approach": "profile",
+    "area": "sensory",
+    "format": "spectrum",
+    "text": "After a busy, crowded day I need…",
+    "choices": [
+      "Not much recovery",
+      "A lot of quiet"
+    ],
+    "lenses": [
+      {
+        "dim": "sens.level"
+      }
+    ],
+    "title": "After a crowded day"
+  },
+  {
+    "id": "qq-lens-sens-small",
+    "type": "quick_question",
+    "track": "neurodiversity",
+    "approach": "profile",
+    "area": "sensory",
+    "format": "spectrum",
+    "text": "Scratchy labels, bright lights or strong smells…",
+    "choices": [
+      "Barely register",
+      "Are hard to ignore"
+    ],
+    "lenses": [
+      {
+        "dim": "sens.level"
+      }
+    ],
+    "title": "Small sensory things"
   }
 ]

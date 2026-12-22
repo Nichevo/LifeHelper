@@ -59,6 +59,9 @@ import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.ConnectionWebCard
 import app.lifehelper.ui.ReadingCards
+import app.lifehelper.ui.LeanCards
+import app.lifehelper.ui.ChangesCards
+import app.lifehelper.ui.Navigation
 import app.lifehelper.ui.isWide
 import app.lifehelper.ui.Hint
 import app.lifehelper.ui.LhCard
@@ -83,11 +86,22 @@ private val roleLabels = listOf(
 @Composable
 fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
     val state by Repo.state.collectAsState()
-    var reading by rememberSaveable { mutableStateOf(true) }
+    val tab by Navigation.meTab.collectAsState()
     val toggle: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SelectChip("Reading", reading, { reading = true }, Modifier.weight(1f))
-            SelectChip("Details", !reading, { reading = false }, Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SelectChip("Reading", tab == 0, { Navigation.meTab.value = 0 }, Modifier.weight(1f))
+            SelectChip("Profiles", tab == 1, { Navigation.meTab.value = 1 }, Modifier.weight(1f))
+            SelectChip("Details", tab == 2, { Navigation.meTab.value = 2 }, Modifier.weight(1f))
+        }
+    }
+    val body: @Composable () -> Unit = {
+        when (tab) {
+            0 -> ReadingCards(state)
+            1 -> {
+                LeanCards(state)
+                ChangesCards(state)
+            }
+            else -> MeCards()
         }
     }
     if (isWide()) {
@@ -98,7 +112,7 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 toggle()
-                if (reading) ReadingCards(state) else MeCards()
+                body()
             }
         }
         return
@@ -109,12 +123,8 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
     ) {
         ScreenTitle("Me", "Everything here stays on this phone. You can change any of it.")
         toggle()
-        if (reading) {
-            ReadingCards(state)
-            ConnectionWebCard(onOpenPractice)
-        } else {
-            MeCards()
-        }
+        body()
+        if (tab == 0) ConnectionWebCard(onOpenPractice)
     }
 }
 

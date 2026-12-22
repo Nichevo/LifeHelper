@@ -49,6 +49,7 @@ fun AppShell() {
             Navigation.CheckIn -> tab = Tab.TODAY
             Navigation.Week -> tab = Tab.WEEK
             is Navigation.Practice -> { openPractice = n.id; tab = Tab.PRACTICES }
+            Navigation.Lean -> { Navigation.meTab.value = 1; tab = Tab.ME }
             Navigation.Panic -> if (Navigation.panic.value == null) Navigation.panic.value = "widget"
             null -> {}
         }

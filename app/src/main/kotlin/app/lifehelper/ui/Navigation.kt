@@ -9,6 +9,8 @@ object Navigation {
     data object Week : Target
     data class Practice(val id: String) : Target
     data object Panic : Target
+    /** Me > How you lean. */
+    data object Lean : Target
 
     val request = MutableStateFlow<Target?>(null)
 
@@ -17,4 +19,7 @@ object Navigation {
 
     /** Where Panic help was opened from ("app" or "widget"), or null when it is closed. */
     val panic = MutableStateFlow<String?>(null)
+
+    /** Which part of the Me tab is showing: 0 Reading, 1 How you lean, 2 Details. */
+    val meTab = MutableStateFlow(0)
 }

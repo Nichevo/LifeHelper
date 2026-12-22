@@ -22,7 +22,7 @@ fun TagsView(entry: Entry) {
         tags.tone?.let { add("tone: " + when (it) { Tone.WARM -> "warm"; Tone.TENSE -> "tense"; Tone.MIXED -> "mixed" }) }
     }
     if (parts.isEmpty()) return
-    Hint("Noticed" + (if (tags.byModel) " (on-device AI)" else "") + ": " + parts.joinToString(" · "))
+    Hint("Noticed" + (if (tags.byModel) " (on-device AI)" else "") + ": " + parts.joinToString(" · ") + (if (!tags.confirmed) ". Did the app read this right?" else ""))
     if (!tags.confirmed) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SecondaryButton("Looks right", {
@@ -30,7 +30,8 @@ fun TagsView(entry: Entry) {
             }, Modifier.weight(1f))
             SecondaryButton("Not right", {
                 Repo.update { s ->
-                    Journal.updateEntry(s, entry.id) { e ->
+                    // Remember which words were misread so they don't count next time.
+                    Journal.updateEntry(Tagger.learnFrom(s, entry), entry.id) { e ->
                         e.copy(tags = e.tags?.copy(emotions = emptyList(), traps = emptyList(), tone = null, confirmed = true))
                     }
                 }

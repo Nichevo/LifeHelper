@@ -17,6 +17,8 @@ data class MatchContext(
     val maxDepth: Map<Track, Int> = emptyMap(),
     /** Local hour, 0 to 23, so prompts fit the time of day. Null shows prompts for any time. */
     val hour: Int? = null,
+    /** Themes that fit what the profile says about the person, each with the reason to show. */
+    val profileThemes: Map<String, String> = emptyMap(),
 )
 
 data class Scored(val item: LibraryItem, val score: Double, val reasons: List<String>)
@@ -48,6 +50,11 @@ class Matcher(private val random: Random = Random.Default) {
         if (recent.isNotEmpty()) {
             score += RECENT
             reasons += "you've written about ${recent.first()} lately"
+        }
+        val fromProfile = item.themes.firstNotNullOfOrNull { ctx.profileThemes[it] }
+        if (fromProfile != null) {
+            score += PROFILE
+            reasons += fromProfile
         }
         if (item.approach in ctx.landedApproaches) {
             score += LANDED
@@ -82,6 +89,7 @@ class Matcher(private val random: Random = Random.Default) {
         const val STALE_PENALTY = 5.0
         const val STRESS_BOOST = 2.0
         const val PERSON = 1.0
+        const val PROFILE = 1.5
         const val JITTER = 0.5
         const val FRESH_DAYS = 21L
     }

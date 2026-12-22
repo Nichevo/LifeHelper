@@ -31,6 +31,13 @@ object Library {
             if (item.format == Format.GRID && item.choices.size != 4) {
                 problems += "${item.id}: a grid needs four labels (left, right, bottom, top)"
             }
+            for (link in item.lenses) {
+                if (link.dim !in Lenses.byId) problems += "${item.id}: unknown lens spectrum ${link.dim}"
+                link.values.keys.filter { it !in item.choices }.forEach { problems += "${item.id}: lens value for unknown choice \"$it\"" }
+                val scaled = item.format == Format.SPECTRUM || item.format == Format.GRID
+                if (!scaled && link.values.isEmpty()) problems += "${item.id}: lens link ${link.dim} needs values for its choices"
+                if (link.axis !in setOf("x", "y")) problems += "${item.id}: lens axis must be x or y"
+            }
             if (item.type == ItemType.PROMPT && item.choices.isEmpty()) {
                 problems += "${item.id}: prompt needs tap choices for low-word days"
             }

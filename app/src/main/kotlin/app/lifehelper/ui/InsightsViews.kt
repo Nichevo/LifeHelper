@@ -93,6 +93,7 @@ fun PatternsTab(state: JournalState) {
     val today = Repo.today()
     val factors = FactorPatterns.find(state, today)
     val days = state.feelings.filter { it.day > today - FactorPatterns.WINDOW_DAYS }
+    LivingPatterns(state)
     CardTitle("What affects you")
     Hint("From ${days.size} check-ins over six weeks. Patterns, not proof.")
     if (factors.isEmpty()) {
