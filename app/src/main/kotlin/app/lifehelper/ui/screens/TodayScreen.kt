@@ -407,7 +407,7 @@ private fun TodaysQuestionsCard(
                 TextButton(onClick = { Repo.update { QuickStack.pause(it, today) } }) { Text("Done for now", color = Palette.TealDeep, fontWeight = FontWeight.Bold) }
             }
             if (quick.current != null) {
-                Hint("Next up: " + (listOf(quick.current) + quick.upNext).joinToString(", then ") { it.nextLabel() } + ".")
+                Hint("Next up: " + (listOfNotNull(quick.current) + quick.upNext).joinToString(", then ") { it.nextLabel() } + ".")
             }
             return@LhCard
         }
