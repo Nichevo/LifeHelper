@@ -35,6 +35,7 @@ object QuickStack {
     )
 
     private const val PAUSED = "quick-paused:"
+    private const val REFLECT_SKIPPED = "reflect-skipped:"
 
     fun build(state: JournalState, library: List<LibraryItem>, byId: Map<String, LibraryItem>, today: Long): Today {
         val followUp = Variety.dueFollowUp(state, byId, today)?.let { (e, item) -> Slot.FollowUp(e, item) }
@@ -77,4 +78,11 @@ object QuickStack {
     fun pause(state: JournalState, today: Long): JournalState = Journal.markShown(state, PAUSED + today, today)
 
     fun resume(state: JournalState, today: Long): JournalState = state.copy(shown = state.shown - (PAUSED + today))
+
+    /** Skipping the written question moves the card on to the quick ones for the rest of the day. */
+    fun skipReflect(state: JournalState, today: Long): JournalState = Journal.markShown(state, REFLECT_SKIPPED + today, today)
+
+    fun reflectSkipped(state: JournalState, today: Long): Boolean = (REFLECT_SKIPPED + today) in state.shown
+
+    fun unskipReflect(state: JournalState, today: Long): JournalState = state.copy(shown = state.shown - (REFLECT_SKIPPED + today))
 }

@@ -70,4 +70,12 @@ class QuickStackTest {
         s = QuickStack.resume(s, 5)
         assertFalse(QuickStack.build(s, library, byId, 5).paused)
     }
+
+    @Test fun skippingTheWrittenQuestionLastsTheDay() {
+        var s = QuickStack.skipReflect(JournalState(), 5)
+        assertTrue(QuickStack.reflectSkipped(s, 5))
+        assertFalse(QuickStack.reflectSkipped(s, 6))
+        s = QuickStack.unskipReflect(s, 5)
+        assertFalse(QuickStack.reflectSkipped(s, 5))
+    }
 }

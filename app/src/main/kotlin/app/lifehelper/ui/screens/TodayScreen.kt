@@ -5,11 +5,11 @@ import app.lifehelper.ui.clueLine
 import app.lifehelper.ui.todaysClues
 import app.lifehelper.core.QuickStack
 import androidx.compose.ui.Alignment
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -113,7 +113,6 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     var choice by rememberSaveable { mutableStateOf<String?>(null) }
     var safety by remember { mutableStateOf(Safety.Level.NONE) }
 
-    val composing = latest == null || answeringAnother
     val preferred by Navigation.preferredPrompt.collectAsState()
     val ranked = remember(state.shown, state.entries.size, stress, whoRole, state.profile.focus, preferred, hour) {
         // Seeded by the day so the app and the Today widget suggest the same prompt.
@@ -178,50 +177,63 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     val feelings: @Composable () -> Unit = {
         FeelingCheckInCard(state, today, onPanic = onPanic, onUnpack = { id -> onOpenPractice("tool:unpack:$id") })
     }
-    // Every small question lives in this one card, one at a time, so the main question stays the only big one.
-    val quickCard: @Composable () -> Unit = {
-        QuickQuestionsCard(state, quick, today, mood, stress, chaining, onChain = { chaining = it }, onSafety = { safety = it })
-    }
     val stressNow: @Composable () -> Unit = {
         SecondaryButton("Stressed right now? 2-minute reset", { onOpenPractice("slow-breathing") }, Modifier.fillMaxWidth())
     }
-    // The main question: who it's about, the question and your answer, all in one card.
-    val main: @Composable () -> Unit = {
-        if (composing) {
-            if (current != null) {
-                MainQuestionCard(
-                    item = current.item,
-                    variant = variant,
-                    reasons = current.reasons,
-                    who = whoRole?.let { Who(it, whoName) },
-                    people = people,
-                    onWho = { w -> whoRole = w?.role; whoName = w?.name; skips = 0 },
-                    answer = answer, onAnswer = { answer = it; pinned = current.item.id },
-                    choice = choice, onChoice = { choice = it; pinned = current.item.id },
-                    onSave = ::save,
-                    onAnother = { skips++; choice = null; pinned = null },
-                    onCancel = if (latest != null) ({ answeringAnother = false }) else null,
-                )
-            }
-        } else {
-            ReflectionCard(latest!!, onOpenPractice)
-            LhCard {
-                CardTitle("Done for today")
-                Hint("You've answered ${todays.size} question${if (todays.size == 1) "" else "s"} today. One is plenty; more is fine too.")
-                SecondaryButton("Answer another question", { answeringAnother = true }, Modifier.fillMaxWidth())
-            }
-        }
+    // The written question shows first, until it's answered or skipped for today.
+    // A question tapped on the widget always opens here, even after a skip.
+    val widgetAsked = preferred != null && todays.none { it.promptId == preferred }
+    val reflectPending = current != null && (answeringAnother || widgetAsked || (latest == null && !QuickStack.reflectSkipped(state, today)))
+    var showReflection by rememberSaveable { mutableStateOf(false) }
+    // All of today's questions live in one card, one at a time.
+    val reflectContent: @Composable () -> Unit = {
+        ReflectBody(
+            item = current!!.item,
+            variant = variant,
+            reasons = current.reasons,
+            who = whoRole?.let { Who(it, whoName) },
+            people = people,
+            onWho = { w -> whoRole = w?.role; whoName = w?.name; skips = 0 },
+            answer = answer, onAnswer = { answer = it; pinned = current.item.id },
+            choice = choice, onChoice = { choice = it; pinned = current.item.id },
+            onSave = { save(); showReflection = false },
+        )
+    }
+    val questions: @Composable () -> Unit = {
+        TodaysQuestionsCard(
+            state, quick, today, mood, stress,
+            reflect = if (reflectPending) reflectContent else null,
+            reflectReady = latest != null,
+            onReadReflection = { showReflection = !showReflection },
+            onSkipReflect = {
+                if (answeringAnother) answeringAnother = false else Repo.update { QuickStack.skipReflect(it, today) }
+                answer = ""; choice = null; pinned = null
+            },
+            onDifferentQuestion = { skips++; choice = null; pinned = null },
+            onWriteAnother = {
+                answeringAnother = true
+                chaining = false
+                Repo.update { QuickStack.resume(QuickStack.unskipReflect(it, today), today) }
+            },
+            chaining = chaining,
+            onChain = { chaining = it },
+            onSafety = { safety = it },
+        )
+    }
+    val reflection: @Composable () -> Unit = {
+        if (showReflection && latest != null && !reflectPending) ReflectionCard(latest, onOpenPractice)
     }
 
     if (wide) {
-        // Unfolded: the main question on the left; the check-in and the small questions on the right.
+        // Unfolded: today's questions on the left; the check-in on the right.
         Row(Modifier.fillMaxSize().padding(padding).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                header(); main()
-                if (composing && current != null) BesideYourAnswer(state, current.item) else TodayLearnCard()
+                header(); questions(); reflection()
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                feelings(); quickCard(); stressNow()
+                feelings()
+                if (reflectPending) BesideYourAnswer(state, current!!.item) else TodayLearnCard()
+                stressNow()
             }
         }
     } else {
@@ -229,8 +241,8 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            header(); feelings(); main(); quickCard()
-            if (!composing) TodayLearnCard()
+            header(); feelings(); questions(); reflection()
+            if (!reflectPending && latest != null) TodayLearnCard()
             stressNow()
         }
     }
@@ -238,9 +250,10 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     if (safety != Safety.Level.NONE) SafetyDialog(safety) { safety = Safety.Level.NONE }
 }
 
+/** The written question: who it's about, the question and your answer. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MainQuestionCard(
+private fun ReflectBody(
     item: LibraryItem,
     variant: Int,
     reasons: List<String>,
@@ -250,66 +263,46 @@ private fun MainQuestionCard(
     answer: String, onAnswer: (String) -> Unit,
     choice: String?, onChoice: (String?) -> Unit,
     onSave: () -> Unit,
-    onAnother: () -> Unit,
-    onCancel: (() -> Unit)?,
 ) {
-    LhCard(dark = true) {
-        val kind = item.format?.label?.uppercase()?.let { " · $it" } ?: ""
-        Text("TODAY'S QUESTION$kind", color = Palette.Mint, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        if (item.depth > 1) Hint(if (item.depth == 3) "Deeper question (level 3)" else "Deeper question (level 2)", Palette.NightMuted)
-        Text(Variety.text(item, variant), color = Palette.NightText, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp)
-        if (reasons.isNotEmpty()) Hint("Why this one: ${reasons.first()}.", Palette.NightMuted)
-        item.source?.let { Hint("From: $it", Palette.NightMuted) }
+    if (item.depth > 1) Hint(if (item.depth == 3) "Deeper question (level 3)" else "Deeper question (level 2)")
+    Text(Variety.text(item, variant), color = Palette.Ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 27.sp)
+    if (reasons.isNotEmpty()) Hint("Why this one: ${reasons.first()}.")
+    item.source?.let { Hint("From: $it") }
 
-        Hint("About", Palette.NightMuted)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            people.forEach { p -> SelectChip(p.name ?: "", who == p, { onWho(if (who == p) null else p) }, onDark = true) }
-            // A role with exactly one saved person shows only that person's name.
-            roles.filter { (role, _) -> people.count { it.role == role } != 1 }.forEach { (role, label) ->
-                val w = Who(role, null)
-                SelectChip(label, who == w, { onWho(if (who == w) null else w) }, onDark = true)
-            }
+    Hint("About")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        people.forEach { p -> SelectChip(p.name ?: "", who == p, { onWho(if (who == p) null else p) }) }
+        // A role with exactly one saved person shows only that person's name.
+        roles.filter { (role, _) -> people.count { it.role == role } != 1 }.forEach { (role, label) ->
+            val w = Who(role, null)
+            SelectChip(label, who == w, { onWho(if (who == w) null else w) })
         }
-
-        if (item.choices.isNotEmpty()) {
-            Hint("Tap one, write below, or both.", Palette.NightMuted)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                item.choices.forEach { c -> SelectChip(c, choice == c, { onChoice(if (choice == c) null else c) }, pill = false, onDark = true) }
-            }
-        }
-        item.example?.let { Hint("Example: $it", Palette.NightMuted) }
-        OutlinedTextField(
-            value = answer,
-            onValueChange = onAnswer,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
-            label = { Text("Your answer") },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Palette.Card,
-                unfocusedContainerColor = Palette.Card,
-                focusedTextColor = Palette.Ink,
-                unfocusedTextColor = Palette.Ink,
-                focusedBorderColor = Palette.Mint,
-                unfocusedBorderColor = Palette.Card,
-                focusedLabelColor = Palette.TealDeep,
-                unfocusedLabelColor = Palette.Muted,
-            ),
-            placeholder = {
-                Text(
-                    when (item.format) {
-                        Format.FINISH -> "Finish it in your own words."
-                        Format.LIST -> "1.\n2.\n3."
-                        else -> "A sentence is enough."
-                    },
-                )
-            },
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrimaryButton("Save", onSave, Modifier.weight(1f), enabled = choice != null || answer.isNotBlank())
-            SecondaryButton("Another question", onAnother, Modifier.weight(1f), onDark = true)
-        }
-        onCancel?.let { TextButton(onClick = it) { Text("Cancel", color = Palette.NightMuted) } }
-        Hint("Saved only on this phone, encrypted.", Palette.NightMuted)
     }
+
+    if (item.choices.isNotEmpty()) {
+        Hint("Tap one, write below, or both.")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            item.choices.forEach { c -> SelectChip(c, choice == c, { onChoice(if (choice == c) null else c) }, pill = false) }
+        }
+    }
+    item.example?.let { Hint("Example: $it") }
+    OutlinedTextField(
+        value = answer,
+        onValueChange = onAnswer,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
+        label = { Text("Your answer") },
+        placeholder = {
+            Text(
+                when (item.format) {
+                    Format.FINISH -> "Finish it in your own words."
+                    Format.LIST -> "1.\n2.\n3."
+                    else -> "A sentence is enough."
+                },
+            )
+        },
+    )
+    PrimaryButton("Save and next", onSave, enabled = choice != null || answer.isNotBlank())
+    Hint("Saved only on this phone, encrypted.")
 }
 
 @Composable
@@ -345,31 +338,45 @@ private val QuickStack.Slot.kindLabel: String
         is QuickStack.Slot.JustForFun -> "Just for fun · " + (item.format?.label ?: "Pick one")
     }
 
+private fun QuickStack.Slot.nextLabel(): String = when (this) {
+    is QuickStack.Slot.FollowUp -> "a follow-up on an earlier answer"
+    is QuickStack.Slot.AboutYou -> "one about you"
+    is QuickStack.Slot.JustForFun -> "one just for fun"
+}
+
 /**
- * All the small questions in one card, one at a time: a follow-up, one about you, one just for fun.
- * When the day's set is done it says what they added, and more can follow one after another.
+ * Every question of the day in one card, one at a time: the written question first, then a
+ * follow-up, one about you and one just for fun. When they're done it says what they added,
+ * and more can follow one after another.
  */
 @Composable
-private fun QuickQuestionsCard(
+private fun TodaysQuestionsCard(
     state: app.lifehelper.core.JournalState,
     quick: QuickStack.Today,
     today: Long,
     mood: Int,
     stress: Int,
+    /** The written question, while it's still to answer today. */
+    reflect: (@Composable () -> Unit)?,
+    reflectReady: Boolean,
+    onReadReflection: () -> Unit,
+    onSkipReflect: () -> Unit,
+    onDifferentQuestion: () -> Unit,
+    onWriteAnother: () -> Unit,
     chaining: Boolean,
     onChain: (Boolean) -> Unit,
-    /** A follow-up answer that needs the safety dialog. */
     onSafety: (Safety.Level) -> Unit,
 ) {
-    val waiting = if (quick.current != null) quick.total - quick.position + 1 else 0
+    val reflectCount = if (reflect != null) 1 else 0
+    val waiting = reflectCount + (if (quick.current != null) quick.total - quick.position + 1 else 0)
+    val total = 1 + quick.total
     if (quick.paused && !chaining) {
         // "Done for now" folds the card to one line for the rest of the day.
-        if (waiting == 0 && quick.more == null) return
         LhCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    CardTitle("Quick questions")
-                    Hint(if (waiting > 0) "$waiting waiting. Pick them up any time today." else "More are there if you feel like it.")
+                    CardTitle("Today's questions")
+                    Hint(if (waiting > 0) "$waiting waiting. Pick them up any time today." else "All done. More are there if you feel like it.")
                 }
                 TextButton(onClick = { Repo.update { QuickStack.resume(it, today) } }) { Text("Open", color = Palette.TealDeep, fontWeight = FontWeight.Bold) }
             }
@@ -377,23 +384,47 @@ private fun QuickQuestionsCard(
         return
     }
     val slot = quick.current ?: quick.more?.takeIf { chaining }
-    if (slot == null && quick.total == 0 && quick.more == null) return
     val clues = todaysClues(state, today)
 
-    LhCard {
+    LhCard(Modifier.border(2.dp, Palette.Teal, RoundedCornerShape(18.dp))) {
+        val position = if (reflect != null) 1 else 1 + quick.position
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             val label = when {
-                quick.current != null -> "QUICK QUESTIONS · ${quick.position} OF ${quick.total}"
-                slot != null -> "QUICK QUESTIONS · ${quick.answeredToday} ANSWERED TODAY"
-                else -> "QUICK QUESTIONS · DONE"
+                reflect != null || quick.current != null -> "TODAY'S QUESTIONS · $position OF $total"
+                slot != null -> "TODAY'S QUESTIONS · ${quick.answeredToday} ANSWERED"
+                else -> "TODAY'S QUESTIONS · DONE"
             }
             Text(label, color = Palette.Teal, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.weight(1f))
-            if (quick.current != null && quick.total > 1) ProgressDots(quick.position, quick.total)
+            if ((reflect != null || quick.current != null) && total > 1) ProgressDots(position, total)
+        }
+
+        if (reflect != null) {
+            Hint("Reflect · a line or two", Palette.TealDeep)
+            reflect()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = onSkipReflect) { Text("Skip", color = Palette.Muted) }
+                TextButton(onClick = onDifferentQuestion) { Text("Different question", color = Palette.TealDeep) }
+                TextButton(onClick = { Repo.update { QuickStack.pause(it, today) } }) { Text("Done for now", color = Palette.TealDeep, fontWeight = FontWeight.Bold) }
+            }
+            if (quick.current != null) {
+                Hint("Next up: " + (listOf(quick.current) + quick.upNext).joinToString(", then ") { it.nextLabel() } + ".")
+            }
+            return@LhCard
+        }
+
+        if (reflectReady && slot != null) {
+            Row(
+                Modifier.fillMaxWidth().background(Palette.TealSoft, RoundedCornerShape(10.dp)).padding(start = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Saved. Your reflection is ready.", color = Palette.TealDeep, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                TextButton(onClick = onReadReflection) { Text("Read", color = Palette.TealDeep, fontWeight = FontWeight.Bold) }
+            }
         }
 
         if (slot == null) {
-            // The day's set is done: what it added, and the way to keep going.
-            CardTitle(if (quick.total > 0) "That's today's ${if (quick.total == 1) "one" else quick.total.toString()}." else "Want a few quick questions?")
+            // Everything's done: what it added, and the ways to keep going.
+            CardTitle("That's today's ${total}.")
             if (clues.isNotEmpty()) {
                 Hint("They added ${clues.size} clue${if (clues.size == 1) "" else "s"}: " +
                     clues.take(2).joinToString("; ") { clueLine(it) } +
@@ -401,6 +432,8 @@ private fun QuickQuestionsCard(
             }
             if (quick.more != null) PrimaryButton("Keep going", { onChain(true) })
             if (clues.isNotEmpty()) SecondaryButton("See how you lean", { Navigation.request.value = Navigation.Lean }, Modifier.fillMaxWidth())
+            if (reflectReady) SecondaryButton("Read today's reflection", onReadReflection, Modifier.fillMaxWidth())
+            TextButton(onClick = onWriteAnother) { Text("Write about another question", color = Palette.TealDeep) }
             return@LhCard
         }
 
@@ -418,13 +451,7 @@ private fun QuickQuestionsCard(
             }) { Text("Done for now", color = Palette.TealDeep, fontWeight = FontWeight.Bold) }
         }
         if (quick.upNext.isNotEmpty()) {
-            Hint("Next up: " + quick.upNext.joinToString(", then ") {
-                when (it) {
-                    is QuickStack.Slot.FollowUp -> "a follow-up on an earlier answer"
-                    is QuickStack.Slot.AboutYou -> "one about you"
-                    is QuickStack.Slot.JustForFun -> "one just for fun"
-                }
-            } + ".")
+            Hint("Next up: " + quick.upNext.joinToString(", then ") { it.nextLabel() } + ".")
         } else if (quick.current != null) {
             Hint("After this one you can keep going if you like.")
         }
