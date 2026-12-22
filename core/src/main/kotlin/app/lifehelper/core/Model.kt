@@ -57,6 +57,10 @@ enum class ProfileArea(val lifestyle: Boolean = false) {
     @SerialName("care") CARE,
     @SerialName("values") VALUES,
     @SerialName("family") FAMILY,
+    /** Questions that fill in the personality lenses. */
+    @SerialName("personality") PERSONALITY,
+    @SerialName("closeness") CLOSENESS,
+    @SerialName("inner") INNER,
     @SerialName("routines") ROUTINES(true),
     @SerialName("sleep") SLEEP(true),
     @SerialName("energy_times") ENERGY_TIMES(true),
@@ -93,6 +97,10 @@ enum class Format(val label: String?) {
 enum class PersonRole {
     @SerialName("partner") PARTNER,
     @SerialName("family") FAMILY,
+    /** Questions that fill in the personality lenses. */
+    @SerialName("personality") PERSONALITY,
+    @SerialName("closeness") CLOSENESS,
+    @SerialName("inner") INNER,
     @SerialName("friend") FRIEND,
     @SerialName("work") WORK,
     @SerialName("self") SELF,
@@ -128,6 +136,8 @@ data class LibraryItem(
     val format: Format? = null,
     /** Prompts: when in the day it fits. */
     val time: PromptTime = PromptTime.ANYTIME,
+    /** Spectrums in the "How you lean" lenses that an answer to this gives a clue for. */
+    val lenses: List<LensLink> = emptyList(),
 )
 
 /** The quick daily check-in. Mood and stress are 1 to 5. */

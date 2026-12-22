@@ -84,6 +84,11 @@ data class Profile(
     val answerHistory: List<ProfileAnswer> = emptyList(),
     /** The person's own wording for lines of the Reading; an empty text hides a line. */
     val readingEdits: Map<String, String> = emptyMap(),
+    /** Your own settings and confirmations on the "How you lean" spectrums. */
+    val lensEdits: List<LensEdit> = emptyList(),
+    /** Clues you said don't fit. */
+    val rejectedClues: Set<String> = emptySet(),
+    val lensesOff: Set<Lens> = emptySet(),
 ) {
     fun focusThemes(): Set<String> = focus.flatMap { it.themes }.toSet()
     fun activeFacts(): List<ProfileFact> = facts.filter { it.status != FactStatus.REMOVED }
@@ -99,6 +104,9 @@ object ProfileLogic {
         ProfileArea.CARE -> "Feeling cared for"
         ProfileArea.VALUES -> "Values"
         ProfileArea.FAMILY -> "Family patterns"
+        ProfileArea.PERSONALITY -> "Personality"
+        ProfileArea.CLOSENESS -> "Closeness"
+        ProfileArea.INNER -> "Your inner world"
         ProfileArea.ROUTINES -> "Routines"
         ProfileArea.SLEEP -> "Sleep"
         ProfileArea.ENERGY_TIMES -> "Best times of day"
@@ -154,8 +162,13 @@ object ProfileLogic {
         // Rotate formats so two days in a row don't feel the same: this-or-that, spectrum, grid, pick.
         val lastFormat = state.profile.answers.filter { it.area.lifestyle == lifestyle }
             .maxByOrNull { it.day }?.let { a -> library.firstOrNull { it.id == a.questionId }?.format }
+        // Questions that fill in the least-known lens spectrums come first, so profiles fill in evenly.
+        val need = if (lifestyle) emptyMap() else Lenses.needScores(state, library.associateBy { it.id })
+        fun lensNeed(item: LibraryItem): Int =
+            item.lenses.mapNotNull { need[it.dim] }.minOrNull()?.coerceAtMost(LENS_NEED_CAP) ?: LENS_NEED_CAP
         return pool.minWithOrNull(
             compareBy<LibraryItem> { if (lastFormat != null && it.format == lastFormat) 1 else 0 }
+                .thenBy { lensNeed(it) }
                 .thenBy { countByArea[it.area] ?: 0 }
                 .thenBy { state.shown[it.id] ?: Long.MIN_VALUE }
                 .thenBy { it.id },
@@ -335,4 +348,7 @@ object ProfileLogic {
         state.copy(profile = state.profile.copy(areasOff = if (off) state.profile.areasOff + area else state.profile.areasOff - area))
 
     private const val SKIP_PREFIX = "skip:"
+
+    /** Spectrums with this many clues or more no longer pull questions forward. */
+    private const val LENS_NEED_CAP = 6
 }
