@@ -250,3 +250,25 @@ class ChainTest {
         }
     }
 }
+
+class CommunicationAndLearningTest {
+    private val library = Library.parse(java.io.File("../app/src/main/assets/library/library.json").readText())
+    private val byId = library.associateBy { it.id }
+
+    @Test fun bothLensesHaveSeveralQuestionsPerSpectrum() {
+        for (lens in listOf(Lens.COMMUNICATION, Lens.LEARNING)) {
+            for (dim in Lenses.dimsOf(lens)) {
+                val n = library.count { q -> q.lenses.any { it.dim == dim.id } }
+                assertTrue(n >= 2, "${dim.id} has only $n questions")
+            }
+        }
+    }
+
+    @Test fun answersFillTheNewSpectrums() {
+        var s = ProfileLogic.answerSpectrum(JournalState(), byId.getValue("qq-lens-comm-hints"), 85, 85, 85, 100)
+        s = ProfileLogic.answerQuickQuestion(s, byId.getValue("life-learn-instr"), listOf("Figure it out"), 101)
+        val clues = Lenses.clues(s, byId).associateBy { it.dim }
+        assertEquals(85, clues.getValue("comm.reading").value)
+        assertEquals(80, clues.getValue("learn.doing").value)
+    }
+}
