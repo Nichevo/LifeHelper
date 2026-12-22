@@ -8338,6 +8338,11 @@
         "dim": "type.tf",
         "reverse": true,
         "weight": 0.5
+      },
+      {
+        "dim": "disc.focus",
+        "reverse": true,
+        "weight": 0.3
       }
     ]
   },
@@ -10527,6 +10532,11 @@
         "dim": "type.tf",
         "reverse": true,
         "weight": 0.3
+      },
+      {
+        "dim": "disc.focus",
+        "reverse": true,
+        "weight": 0.3
       }
     ],
     "title": "When someone shares a problem"
@@ -10793,5 +10803,961 @@
       }
     ],
     "title": "Practising"
+  },
+  {
+    "id": "qq-lens-disc-group",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "In a group trying to decide something, I…",
+    "choices": [
+      "Listen and go along",
+      "Take the lead"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.pace"
+      }
+    ],
+    "title": "Deciding in a group"
+  },
+  {
+    "id": "qq-lens-disc-speed",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When a decision needs making, I…",
+    "choices": [
+      "Take my time and weigh it up",
+      "Decide fast and adjust"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.pace"
+      }
+    ],
+    "title": "Making decisions"
+  },
+  {
+    "id": "qq-lens-disc-pushback",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "If I think a plan is wrong, I…",
+    "choices": [
+      "Keep it to myself or mention it quietly",
+      "Push back straight away"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.pace"
+      },
+      {
+        "dim": "comm.direct",
+        "weight": 0.3
+      }
+    ],
+    "title": "When a plan looks wrong"
+  },
+  {
+    "id": "qq-lens-disc-change",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "A sudden change of plan: exciting or unsettling?",
+    "choices": [
+      "Exciting",
+      "Unsettling"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.pace",
+        "values": {
+          "Exciting": 75,
+          "Unsettling": 30
+        },
+        "weight": 0.7
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-disc-project",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "At work, on a shared project, I care most about…",
+    "choices": [
+      "Getting it done well",
+      "Everyone getting on"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus.work"
+      }
+    ],
+    "title": "Shared projects at work"
+  },
+  {
+    "id": "qq-lens-disc-good-day",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "A good day at work or home is one where…",
+    "choices": [
+      "I got things done",
+      "I had good time with people"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus"
+      }
+    ],
+    "title": "A good day"
+  },
+  {
+    "id": "qq-lens-disc-praise",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "Which feels better: \"You did that really well\" or \"It was great having you there\"?",
+    "choices": [
+      "You did that really well",
+      "It was great having you there"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus",
+        "values": {
+          "You did that really well": 25,
+          "It was great having you there": 75
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-disc-new-team",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "In a new team at work, I first want to know…",
+    "choices": [
+      "What we are doing and how",
+      "Who everyone is"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus.work"
+      }
+    ],
+    "title": "A new team"
+  },
+  {
+    "id": "qq-lens-disc-grid",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "grid",
+    "text": "In a group, where do you usually sit?",
+    "choices": [
+      "Focus on the task",
+      "Focus on the people",
+      "Steady and careful",
+      "Bold and quick"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus"
+      },
+      {
+        "dim": "disc.pace",
+        "axis": "y"
+      }
+    ],
+    "title": "In a group"
+  },
+  {
+    "id": "qq-lens-disc-detail",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "Get it right, or get it moving?",
+    "choices": [
+      "Get it right",
+      "Get it moving"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.pace",
+        "values": {
+          "Get it right": 25,
+          "Get it moving": 75
+        },
+        "weight": 0.7
+      },
+      {
+        "dim": "b5.consc",
+        "values": {
+          "Get it right": 70,
+          "Get it moving": 40
+        },
+        "weight": 0.3
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-disc-grid-partner",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "grid",
+    "text": "With my partner, where do you usually sit?",
+    "choices": [
+      "Focus on getting things done",
+      "Focus on the people",
+      "Steady and careful",
+      "Bold and quick"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus.partner"
+      },
+      {
+        "dim": "disc.pace.partner",
+        "axis": "y"
+      }
+    ],
+    "title": "With a partner: your style"
+  },
+  {
+    "id": "qq-lens-disc-lead-partner",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When plans need making with my partner, I…",
+    "choices": [
+      "Go along with the others",
+      "Take the lead"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.pace.partner"
+      }
+    ],
+    "title": "With a partner: making plans"
+  },
+  {
+    "id": "qq-lens-disc-time-partner",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "Time with my partner feels best when we…",
+    "choices": [
+      "Get things done together",
+      "Just enjoy each other"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus.partner"
+      }
+    ],
+    "title": "With a partner: good time together"
+  },
+  {
+    "id": "qq-lens-comm-ask-partner",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When I need something from my partner, I…",
+    "choices": [
+      "Hint and hope they notice",
+      "Ask for it plainly"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct.partner"
+      }
+    ],
+    "title": "With a partner: asking"
+  },
+  {
+    "id": "qq-lens-comm-bother-partner",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "Something my partner does bothers me: say so, or let it go?",
+    "choices": [
+      "Say so",
+      "Let it go"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct.partner",
+        "values": {
+          "Say so": 80,
+          "Let it go": 25
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-comm-listen-partner",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When my partner tells me about a problem, I first…",
+    "choices": [
+      "Listen and comfort",
+      "Suggest what to do"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.listen.partner"
+      }
+    ],
+    "title": "With a partner: listening"
+  },
+  {
+    "id": "qq-lens-conf-grid-partner",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "grid",
+    "text": "In a disagreement with my partner, where are you usually?",
+    "choices": [
+      "Step back first",
+      "Sort it out now",
+      "Want to be understood",
+      "Want a fix"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.timing.partner"
+      },
+      {
+        "dim": "conf.aim.partner",
+        "axis": "y"
+      }
+    ],
+    "title": "With a partner: disagreements"
+  },
+  {
+    "id": "qq-lens-conf-timing-partner",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "After a falling-out with my partner, I…",
+    "choices": [
+      "Need time before I can talk",
+      "Want to talk it through straight away"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.timing.partner"
+      }
+    ],
+    "title": "With a partner: after a falling-out"
+  },
+  {
+    "id": "qq-lens-conf-aim-partner",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "In an argument with my partner, what matters more: being heard or fixing it?",
+    "choices": [
+      "Being heard",
+      "Fixing it"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.aim.partner",
+        "values": {
+          "Being heard": 20,
+          "Fixing it": 80
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-disc-grid-family",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "grid",
+    "text": "With family, where do you usually sit?",
+    "choices": [
+      "Focus on getting things done",
+      "Focus on the people",
+      "Steady and careful",
+      "Bold and quick"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus.family"
+      },
+      {
+        "dim": "disc.pace.family",
+        "axis": "y"
+      }
+    ],
+    "title": "With family: your style"
+  },
+  {
+    "id": "qq-lens-disc-lead-family",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When plans need making with family, I…",
+    "choices": [
+      "Go along with the others",
+      "Take the lead"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.pace.family"
+      }
+    ],
+    "title": "With family: making plans"
+  },
+  {
+    "id": "qq-lens-disc-time-family",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "Time with family feels best when we…",
+    "choices": [
+      "Get things done together",
+      "Just enjoy each other"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus.family"
+      }
+    ],
+    "title": "With family: good time together"
+  },
+  {
+    "id": "qq-lens-comm-ask-family",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When I need something from a family member, I…",
+    "choices": [
+      "Hint and hope they notice",
+      "Ask for it plainly"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct.family"
+      }
+    ],
+    "title": "With family: asking"
+  },
+  {
+    "id": "qq-lens-comm-bother-family",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "Something a family member does bothers me: say so, or let it go?",
+    "choices": [
+      "Say so",
+      "Let it go"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct.family",
+        "values": {
+          "Say so": 80,
+          "Let it go": 25
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-comm-listen-family",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When a family member tells me about a problem, I first…",
+    "choices": [
+      "Listen and comfort",
+      "Suggest what to do"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.listen.family"
+      }
+    ],
+    "title": "With family: listening"
+  },
+  {
+    "id": "qq-lens-conf-grid-family",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "grid",
+    "text": "In a disagreement with family, where are you usually?",
+    "choices": [
+      "Step back first",
+      "Sort it out now",
+      "Want to be understood",
+      "Want a fix"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.timing.family"
+      },
+      {
+        "dim": "conf.aim.family",
+        "axis": "y"
+      }
+    ],
+    "title": "With family: disagreements"
+  },
+  {
+    "id": "qq-lens-conf-timing-family",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "After a falling-out with family, I…",
+    "choices": [
+      "Need time before I can talk",
+      "Want to talk it through straight away"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.timing.family"
+      }
+    ],
+    "title": "With family: after a falling-out"
+  },
+  {
+    "id": "qq-lens-conf-aim-family",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "In an argument with family, what matters more: being heard or fixing it?",
+    "choices": [
+      "Being heard",
+      "Fixing it"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.aim.family",
+        "values": {
+          "Being heard": 20,
+          "Fixing it": 80
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-disc-grid-friend",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "grid",
+    "text": "With friends, where do you usually sit?",
+    "choices": [
+      "Focus on getting things done",
+      "Focus on the people",
+      "Steady and careful",
+      "Bold and quick"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus.friend"
+      },
+      {
+        "dim": "disc.pace.friend",
+        "axis": "y"
+      }
+    ],
+    "title": "With friends: your style"
+  },
+  {
+    "id": "qq-lens-disc-lead-friend",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When plans need making with friends, I…",
+    "choices": [
+      "Go along with the others",
+      "Take the lead"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.pace.friend"
+      }
+    ],
+    "title": "With friends: making plans"
+  },
+  {
+    "id": "qq-lens-disc-time-friend",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "Time with friends feels best when we…",
+    "choices": [
+      "Get things done together",
+      "Just enjoy each other"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus.friend"
+      }
+    ],
+    "title": "With friends: good time together"
+  },
+  {
+    "id": "qq-lens-comm-ask-friend",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When I need something from a friend, I…",
+    "choices": [
+      "Hint and hope they notice",
+      "Ask for it plainly"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct.friend"
+      }
+    ],
+    "title": "With friends: asking"
+  },
+  {
+    "id": "qq-lens-comm-bother-friend",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "Something a friend does bothers me: say so, or let it go?",
+    "choices": [
+      "Say so",
+      "Let it go"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct.friend",
+        "values": {
+          "Say so": 80,
+          "Let it go": 25
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-comm-listen-friend",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When a friend tells me about a problem, I first…",
+    "choices": [
+      "Listen and comfort",
+      "Suggest what to do"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.listen.friend"
+      }
+    ],
+    "title": "With friends: listening"
+  },
+  {
+    "id": "qq-lens-conf-grid-friend",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "grid",
+    "text": "In a disagreement with friends, where are you usually?",
+    "choices": [
+      "Step back first",
+      "Sort it out now",
+      "Want to be understood",
+      "Want a fix"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.timing.friend"
+      },
+      {
+        "dim": "conf.aim.friend",
+        "axis": "y"
+      }
+    ],
+    "title": "With friends: disagreements"
+  },
+  {
+    "id": "qq-lens-conf-timing-friend",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "After a falling-out with friends, I…",
+    "choices": [
+      "Need time before I can talk",
+      "Want to talk it through straight away"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.timing.friend"
+      }
+    ],
+    "title": "With friends: after a falling-out"
+  },
+  {
+    "id": "qq-lens-conf-aim-friend",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "In an argument with friends, what matters more: being heard or fixing it?",
+    "choices": [
+      "Being heard",
+      "Fixing it"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.aim.friend",
+        "values": {
+          "Being heard": 20,
+          "Fixing it": 80
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-disc-grid-work",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "grid",
+    "text": "At work, where do you usually sit?",
+    "choices": [
+      "Focus on getting things done",
+      "Focus on the people",
+      "Steady and careful",
+      "Bold and quick"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.focus.work"
+      },
+      {
+        "dim": "disc.pace.work",
+        "axis": "y"
+      }
+    ],
+    "title": "At work: your style"
+  },
+  {
+    "id": "qq-lens-disc-lead-work",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When plans need making at work, I…",
+    "choices": [
+      "Go along with the others",
+      "Take the lead"
+    ],
+    "lenses": [
+      {
+        "dim": "disc.pace.work"
+      }
+    ],
+    "title": "At work: making plans"
+  },
+  {
+    "id": "qq-lens-comm-ask-work",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When I need something from a colleague, I…",
+    "choices": [
+      "Hint and hope they notice",
+      "Ask for it plainly"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct.work"
+      }
+    ],
+    "title": "At work: asking"
+  },
+  {
+    "id": "qq-lens-comm-bother-work",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "Something a colleague does bothers me: say so, or let it go?",
+    "choices": [
+      "Say so",
+      "Let it go"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct.work",
+        "values": {
+          "Say so": 80,
+          "Let it go": 25
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-comm-listen-work",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When a colleague tells me about a problem, I first…",
+    "choices": [
+      "Listen and comfort",
+      "Suggest what to do"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.listen.work"
+      }
+    ],
+    "title": "At work: listening"
+  },
+  {
+    "id": "qq-lens-conf-grid-work",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "grid",
+    "text": "In a disagreement at work, where are you usually?",
+    "choices": [
+      "Step back first",
+      "Sort it out now",
+      "Want to be understood",
+      "Want a fix"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.timing.work"
+      },
+      {
+        "dim": "conf.aim.work",
+        "axis": "y"
+      }
+    ],
+    "title": "At work: disagreements"
+  },
+  {
+    "id": "qq-lens-conf-timing-work",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "After a falling-out at work, I…",
+    "choices": [
+      "Need time before I can talk",
+      "Want to talk it through straight away"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.timing.work"
+      }
+    ],
+    "title": "At work: after a falling-out"
+  },
+  {
+    "id": "qq-lens-conf-aim-work",
+    "type": "quick_question",
+    "track": "relationships",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "In an argument at work, what matters more: being heard or fixing it?",
+    "choices": [
+      "Being heard",
+      "Fixing it"
+    ],
+    "lenses": [
+      {
+        "dim": "conf.aim.work",
+        "values": {
+          "Being heard": 20,
+          "Fixing it": 80
+        }
+      }
+    ]
   }
 ]

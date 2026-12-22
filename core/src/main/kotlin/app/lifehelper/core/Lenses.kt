@@ -29,6 +29,11 @@ enum class Lens(val title: String, val blurb: String, val note: String? = null) 
         "Attachment",
         "How safe closeness feels: how much you worry about the bond, and how much space you want. It can differ for each kind of relationship.",
     ),
+    @SerialName("disc") DISC(
+        "DISC style",
+        "Two everyday leanings: how bold or steady your pace is, and whether you lean towards tasks or people. Together they point to one of four styles.",
+        "A popular workplace lens with modest research behind it. A way of looking, not a label.",
+    ),
     @SerialName("conflict") CONFLICT("In conflict", "What you tend to do when you disagree with someone."),
     @SerialName("love") LOVE(
         "Love languages",
@@ -64,8 +69,16 @@ data class Dim(
     val role: PersonRole? = null,
     /** Love languages: true for how you give care, false for how you like to receive it. */
     val giving: Boolean = false,
+    /**
+     * For a reading with one group of people (partner, family, friends or work): the overall
+     * spectrum it belongs to. Questions about that group feed both.
+     */
+    val base: String? = null,
 ) {
-    val label: String get() = name ?: "$left or $right"
+    val label: String get() = when {
+        base != null && role != null -> "$left or $right, ${Lenses.withWhom(role).lowercase()}"
+        else -> name ?: "$left or $right"
+    }
 }
 
 /** Where a clue came from. */
@@ -140,6 +153,31 @@ object Lenses {
 
     private val roles = listOf(PersonRole.PARTNER to "partner", PersonRole.FAMILY to "family", PersonRole.FRIEND to "friend")
 
+    /** Lenses that can read differently with a partner, family, friends or at work. */
+    val splitLenses = setOf(Lens.DISC, Lens.COMMUNICATION, Lens.CONFLICT)
+
+    /** The groups a split lens can differ by. */
+    val groups = listOf(PersonRole.PARTNER, PersonRole.FAMILY, PersonRole.FRIEND, PersonRole.WORK)
+
+    /** A group's own dot shows once it has this many clues of its own. */
+    const val GROUP_MIN_CLUES = 2
+
+    fun withWhom(role: PersonRole): String = when (role) {
+        PersonRole.PARTNER -> "With a partner"
+        PersonRole.FAMILY -> "With family"
+        PersonRole.FRIEND -> "With friends"
+        PersonRole.WORK -> "At work"
+        PersonRole.SELF -> "On your own"
+    }
+
+    fun groupKey(role: PersonRole): String = role.name.lowercase()
+
+    /** An overall spectrum plus one per group. Questions link to "$id" or "$id.partner", "$id.work" and so on. */
+    private fun MutableList<Dim>.split(id: String, lens: Lens, left: String, right: String, name: String? = null) {
+        add(Dim(id, lens, left, right, name))
+        for (r in groups) add(Dim("$id.${groupKey(r)}", lens, left, right, withWhom(r), role = r, base = id))
+    }
+
     private val loveKinds = listOf("time" to "Time together", "words" to "Kind words", "acts" to "Help and small acts", "touch" to "Touch", "gifts" to "Little gifts")
 
     val dims: List<Dim> = buildList {
@@ -157,8 +195,10 @@ object Lenses {
             add(d("att.worry.$key", Lens.ATTACHMENT, "Rarely worry about the bond", "Often worry about the bond", "$who: worry", role = role))
             add(d("att.distance.$key", Lens.ATTACHMENT, "Easy with closeness", "Wants space", "$who: space", role = role))
         }
-        add(d("conf.timing", Lens.CONFLICT, "Step back first", "Sort it out now"))
-        add(d("conf.aim", Lens.CONFLICT, "Be understood", "Find a fix"))
+        split("disc.pace", Lens.DISC, "Steady and reserved", "Bold and fast")
+        split("disc.focus", Lens.DISC, "Tasks and results", "People and feelings")
+        split("conf.timing", Lens.CONFLICT, "Step back first", "Sort it out now")
+        split("conf.aim", Lens.CONFLICT, "Be understood", "Find a fix")
         for ((key, name) in loveKinds) add(d("love.$key", Lens.LOVE, "Matters a little", "Matters a lot", name))
         for ((key, name) in loveKinds) add(d("love.give.$key", Lens.LOVE, "Rarely", "Often", name, giving = true))
         add(d("feel.express", Lens.FEELINGS, "Hold it in", "Let it show"))
@@ -177,11 +217,11 @@ object Lenses {
         add(d("val.enjoyment", Lens.VALUES, "Less important", "More important", "Enjoyment"))
         add(d("val.status", Lens.VALUES, "Less important", "More important", "Status and control"))
         add(d("sens.level", Lens.SENSORY, "Barely notice", "Feel it strongly"))
-        add(d("comm.direct", Lens.COMMUNICATION, "Hint and soften", "Say it plainly"))
+        split("comm.direct", Lens.COMMUNICATION, "Hint and soften", "Say it plainly")
         add(d("comm.detail", Lens.COMMUNICATION, "Short version", "Whole story"))
         add(d("comm.reading", Lens.COMMUNICATION, "Read between the lines", "Like it spelled out"))
         add(d("comm.think", Lens.COMMUNICATION, "Think first, then talk", "Think out loud"))
-        add(d("comm.listen", Lens.COMMUNICATION, "Listen and comfort", "Help fix it"))
+        split("comm.listen", Lens.COMMUNICATION, "Listen and comfort", "Help fix it")
         add(d("comm.channel", Lens.COMMUNICATION, "By message", "Face to face or a call"))
         add(d("learn.doing", Lens.LEARNING, "Read or watch first", "Jump in and try"))
         add(d("learn.input", Lens.LEARNING, "Words", "Pictures and diagrams"))
@@ -191,6 +231,16 @@ object Lenses {
     }
 
     val byId: Map<String, Dim> = dims.associateBy { it.id }
+
+    /** The spectrums a lens link feeds: itself, and the overall one for a group's spectrum. */
+    fun targets(dimId: String): List<String> = listOfNotNull(dimId, byId[dimId]?.base)
+
+    /** The group readings of an overall spectrum. */
+    fun groupDims(base: String): List<Dim> = dims.filter { it.base == base }
+
+    /** Group readings that have enough clues of their own to show as a separate dot. */
+    fun shownGroups(base: String, estimates: Map<String, Estimate>): List<Estimate> =
+        groupDims(base).mapNotNull { estimates[it.id] }.filter { it.clues >= GROUP_MIN_CLUES || it.setByYou }
 
     fun dimsOf(lens: Lens): List<Dim> = dims.filter { it.lens == lens }
 
@@ -208,17 +258,17 @@ object Lenses {
             val item = library[a.questionId] ?: return@flatMap emptyList()
             val label = item.title ?: item.text.trimEnd('…', '.', ' ')
             item.lenses.flatMap { link ->
-                answerValues(item, link, a.choices, a.usual, a.y).map { (v, w, picked) ->
+                answerValues(item, link, a.choices, a.usual, a.y).flatMap { (v, w, picked) -> targets(link.dim).map { dim ->
                     Clue(
-                        id = "q:${item.id}:${a.day}:${link.dim}" + (picked?.let { ":$it" } ?: ""),
-                        dim = link.dim,
+                        id = "q:${item.id}:${a.day}:$dim" + (picked?.let { ":$it" } ?: ""),
+                        dim = dim,
                         value = v,
                         day = a.day,
                         source = ClueSource.QUESTION,
                         text = describe(item, label, a, picked),
                         weight = w,
                     )
-                }
+                } }
             }
         }
 
@@ -249,9 +299,9 @@ object Lenses {
         state.entries.filter { it.choice != null }.flatMap { e ->
             val item = library[e.promptId] ?: return@flatMap emptyList()
             item.lenses.flatMap { link ->
-                answerValues(item, link, listOf(e.choice!!), null, null).map { (v, w, _) ->
-                    Clue("p:${e.id}:${link.dim}", link.dim, v, e.day, ClueSource.PROMPT, "${item.text} You picked \"${e.choice}\".", w)
-                }
+                answerValues(item, link, listOf(e.choice!!), null, null).flatMap { (v, w, _) -> targets(link.dim).map { dim ->
+                    Clue("p:${e.id}:$dim", dim, v, e.day, ClueSource.PROMPT, "${item.text} You picked \"${e.choice}\".", w)
+                } }
             }
         }
 
@@ -363,6 +413,34 @@ object Lenses {
             }
         }
 
+    /** The four DISC styles: where each sits on pace (up = bold) and focus (right = people). */
+    enum class DiscStyle(val letter: Char, val title: String, val line: String) {
+        D('D', "Dominance", "Bold and focused on results"),
+        I('I', "Influence", "Bold and focused on people"),
+        S('S', "Steadiness", "Steady and focused on people"),
+        C('C', "Conscientiousness", "Steady and focused on getting it right"),
+    }
+
+    /**
+     * The closest DISC style overall, or for one group of people when [role] is given. Null while
+     * either spectrum is an early guess, has too few clues for that group, or sits near the middle.
+     */
+    fun discStyle(estimates: Map<String, Estimate>, role: PersonRole? = null): DiscStyle? {
+        val suffix = role?.let { "." + groupKey(it) } ?: ""
+        fun ok(e: Estimate?) = e?.takeIf { if (role == null) it.sure != Sureness.EARLY || it.setByYou else it.clues >= GROUP_MIN_CLUES || it.setByYou }
+        val pace = ok(estimates["disc.pace$suffix"]) ?: return null
+        val focus = ok(estimates["disc.focus$suffix"]) ?: return null
+        if (abs(pace.usual - 50) < 8 || abs(focus.usual - 50) < 8) return null
+        val bold = pace.usual > 50
+        val people = focus.usual > 50
+        return when {
+            bold && !people -> DiscStyle.D
+            bold && people -> DiscStyle.I
+            !bold && people -> DiscStyle.S
+            else -> DiscStyle.C
+        }
+    }
+
     /** Where a spectrum sat at the end of each of the last [months] months, oldest first. Null where nothing was known yet. */
     fun history(dim: Dim, state: JournalState, library: Map<String, LibraryItem>, today: Long, months: Int = 6): List<Pair<Long, Int?>> {
         val clues = clues(state, library)
@@ -387,14 +465,19 @@ object Lenses {
     }
 
     /** Clues that came from one question answer, for "this answer added clues". */
-    fun cluesFromAnswer(state: JournalState, library: Map<String, LibraryItem>, questionId: String, day: Long): List<Clue> =
-        clues(state, library).filter { it.id.startsWith("q:$questionId:$day:") }
+    fun cluesFromAnswer(state: JournalState, library: Map<String, LibraryItem>, questionId: String, day: Long): List<Clue> {
+        val mine = clues(state, library).filter { it.id.startsWith("q:$questionId:$day:") }
+        // A group answer also feeds the overall spectrum; list it once, under the group.
+        val groupBases = mine.mapNotNull { byId[it.dim]?.base }.toSet()
+        return mine.filterNot { it.dim in groupBases }
+    }
 
     /** Spectrums with the fewest clues first, for choosing the next quick question. */
     fun needScores(state: JournalState, library: Map<String, LibraryItem>): Map<String, Int> {
         val counts = clues(state, library).groupingBy { it.dim }.eachCount()
         val hidden = state.profile.lensesOff
-        return dims.filter { it.lens !in hidden }.associate { it.id to (counts[it.id] ?: 0) }
+        // Group readings are optional extras; questions about them still count towards the overall spectrum.
+        return dims.filter { it.lens !in hidden && it.base == null }.associate { it.id to (counts[it.id] ?: 0) }
     }
 
     // ---- Edits ----------------------------------------------------------------------------

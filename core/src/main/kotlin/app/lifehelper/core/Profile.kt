@@ -171,7 +171,7 @@ object ProfileLogic {
         // Questions that fill in the least-known lens spectrums come first, so profiles fill in evenly.
         val need = if (lifestyle) emptyMap() else Lenses.needScores(state, library.associateBy { it.id })
         fun lensNeed(item: LibraryItem): Int =
-            item.lenses.mapNotNull { need[it.dim] }.minOrNull()?.coerceAtMost(LENS_NEED_CAP) ?: LENS_NEED_CAP
+            item.lenses.flatMap { Lenses.targets(it.dim) }.mapNotNull { need[it] }.minOrNull()?.coerceAtMost(LENS_NEED_CAP) ?: LENS_NEED_CAP
         return pool.minWithOrNull(
             compareBy<LibraryItem> { if (lastFormat != null && it.format == lastFormat) 1 else 0 }
                 .thenBy { lensNeed(it) }
