@@ -129,7 +129,7 @@ private fun PracticeDetail(p: LibraryItem, onBack: () -> Unit) {
     when {
         saved -> LhCard(dark = true) {
             CardTitle("Logged. Nice work.", Palette.NightText)
-            Hint("Your ratings shape what the weekly review suggests and what shows under "What helps you".", Palette.NightMuted)
+            Hint("Your ratings shape what the weekly review suggests and what shows under What helps you.", Palette.NightMuted)
         }
         !finished -> PrimaryButton("I did it", { finished = true }, Modifier.fillMaxWidth())
         else -> LhCard {
