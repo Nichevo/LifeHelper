@@ -17,6 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -72,7 +74,7 @@ fun WeekScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
 private fun ReviewTab(state: app.lifehelper.core.JournalState, today: Long, onOpenPractice: (String) -> Unit) {
     run {
         LhCard(dark = true) {
-            CardTitle("${Journal.daysAnsweredThisWeek(state, today)} of 7 days answered", Palette.NightText)
+            CardTitle("${Journal.daysCheckedInThisWeek(state, today)} of 7 days checked in", Palette.NightText)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (d in (today - 6)..today) {
                     val stress = Feelings.dayStress(state, d)
@@ -100,7 +102,12 @@ private fun ReviewTab(state: app.lifehelper.core.JournalState, today: Long, onOp
         CardTitle("Your entries")
         val history = Journal.history(state)
         if (history.isEmpty()) Hint("Nothing saved yet. Your answers from Today show up here.")
-        history.forEach { EntryCard(it) }
+        // Drawing hundreds of entries at once gets slow, so older ones open in steps.
+        var shown by rememberSaveable { mutableIntStateOf(ENTRIES_STEP) }
+        history.take(shown).forEach { e -> key(e.id) { EntryCard(e) } }
+        if (history.size > shown) {
+            SecondaryButton("Show older entries (${history.size - shown} more)", { shown += ENTRIES_STEP }, Modifier.fillMaxWidth())
+        }
     }
 }
 
@@ -117,6 +124,8 @@ private fun StressBar(stress: Double?) {
     }
 }
 
+private const val ENTRIES_STEP = 20
+
 private val dayFormat = DateTimeFormatter.ofPattern("EEE d MMM")
 
 @Composable
@@ -127,7 +136,7 @@ private fun EntryCard(e: Entry) {
         Hint(
             listOfNotNull(
                 LocalDate.ofEpochDay(e.day).format(dayFormat),
-                "mood ${e.mood}", "stress ${e.stress}",
+                "mood ${e.mood}".takeIf { e.moodKnown }, "stress ${e.stress}".takeIf { e.stressKnown },
                 e.personName ?: e.personRole?.name?.lowercase(),
             ).joinToString(" · "),
         )

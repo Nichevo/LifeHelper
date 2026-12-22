@@ -7,10 +7,13 @@ import android.telephony.TelephonyManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,7 +37,7 @@ fun SafetyDialog(level: Safety.Level, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(if (level == Safety.Level.URGENT) "You don't have to handle this alone" else "Some support, if it helps") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     if (level == Safety.Level.URGENT) {
                         "What you wrote sounds really hard. This app can't help in a crisis, but these people can, right now."

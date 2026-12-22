@@ -409,6 +409,9 @@ class MoodReceiver : BroadcastReceiver() {
         } else {
             Repo.update { Journal.logMood(it, MoodLog(Repo.today(), System.currentTimeMillis(), mood, source)) }
         }
+        // Hold the process until the check-in is written: Android may stop it once this returns.
+        val pending = goAsync()
+        Repo.whenSaved { pending.finish() }
         Widgets.refresh(context, force = true)
         val notification = intent.getIntExtra(Widgets.EXTRA_NOTIFICATION, 0)
         if (notification != 0) {

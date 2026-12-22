@@ -21,8 +21,10 @@ object Patterns {
         val checks = state.feelings.filter { it.day > today - WINDOW_DAYS && it.day <= today }
         val out = mutableListOf<Found>()
         if (recent.size >= MIN_ENTRIES) {
-            val avgStress = recent.map { it.stress }.average()
-            out += themeStress(recent, avgStress)
+            // Follow-ups copy the day's stress, and some answers have none, so neither says anything here.
+            val rated = recent.filter { it.stressKnown && it.followUpOf == null }
+            val avgStress = rated.map { it.stress }.average()
+            out += themeStress(rated, avgStress)
             out += personTone(recent)
             out += traps(recent)
         }
@@ -30,7 +32,7 @@ object Patterns {
         out += underneath(checks)
         out += body(checks)
         out += practices(state, library, today)
-        out += approaches(state, library)
+        out += approaches(state, library, today)
         return out
     }
 
@@ -77,7 +79,7 @@ object Patterns {
 
     /** A softer feeling that keeps turning up under the same hard one. */
     private fun underneath(checks: List<FeelingCheck>): List<Found> =
-        checks.filter { it.pleasant < 0 && it.word != null && it.underneath != null }
+        checks.filter { it.pleasant < 0 && it.word != null && it.underneath != null && it.underneath != Feelings.NOTHING_UNDERNEATH }
             .groupBy { it.word!! to it.underneath!! }
             .filter { it.value.size >= MIN_ENTRIES }
             .map { (k, _) -> Found("pattern:under:${k.first.lowercase()}:${k.second.lowercase()}", "Under ${k.first.lowercase()}, there is often ${k.second.lowercase()}.") }
@@ -97,7 +99,11 @@ object Patterns {
                 val (tone, n) = tones.maxBy { it.value }
                 if (n * 2 <= es.size) return@mapNotNull null
                 val word = when (tone) { Tone.WARM -> "warm"; Tone.TENSE -> "tense"; Tone.MIXED -> "mixed" }
-                val label = if (es.first().personName != null) who else "your ${who.replace('_', ' ')}"
+                val label = when {
+                    es.first().personName != null -> who
+                    es.first().personRole == PersonRole.SELF -> "yourself"
+                    else -> "your $who"
+                }
                 Found("pattern:tone:${who.lowercase()}:${tone.name.lowercase()}", "Check-ins about $label are mostly $word lately.")
             }
 
@@ -122,9 +128,12 @@ object Patterns {
                 }
             }
 
-    private fun approaches(state: JournalState, library: Map<String, LibraryItem>): List<Found> {
-        val (landed, _) = Journal.approachFeedback(state, library)
-        return landed.map { Found("pattern:approach:$it", "Prompts based on ${approachLabel(it)} tend to land for you.") }
+    /** Approaches that landed several times lately. One good prompt isn't a pattern yet. */
+    private fun approaches(state: JournalState, library: Map<String, LibraryItem>, today: Long): List<Found> {
+        val lately = state.entries.filter { it.day > today - WINDOW_DAYS * 2 && it.day <= today && it.landed != null }
+        val (landed, _) = Journal.approachFeedback(state.copy(entries = lately), library)
+        val often = lately.filter { it.landed == true }.groupingBy { library[it.promptId]?.approach }.eachCount()
+        return landed.filter { (often[it] ?: 0) >= MIN_ENTRIES }.map { Found("pattern:approach:$it", "Prompts based on ${approachLabel(it)} tend to land for you.") }
     }
 
     // ---- Keeping patterns current ----------------------------------------------------------

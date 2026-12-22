@@ -167,7 +167,7 @@ object ProfileLogic {
         val pool = fresh.ifEmpty { questions }
         // Rotate formats so two days in a row don't feel the same: this-or-that, spectrum, grid, pick.
         val lastFormat = state.profile.answers.filter { it.area.lifestyle == lifestyle }
-            .maxByOrNull { it.day }?.let { a -> library.firstOrNull { it.id == a.questionId }?.format }
+            .lastOrNull()?.let { a -> library.firstOrNull { it.id == a.questionId }?.format }
         // Questions that fill in the least-known lens spectrums come first, so profiles fill in evenly.
         val need = if (lifestyle) emptyMap() else Lenses.needScores(state, library.associateBy { it.id })
         fun lensNeed(item: LibraryItem): Int =

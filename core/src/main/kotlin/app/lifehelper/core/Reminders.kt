@@ -61,11 +61,34 @@ object ReminderPlan {
         return null
     }
 
+    /** How late a reminder may still be shown if its alarm was lost, for example to a restart. */
+    const val CATCH_UP_MINUTES = 60L
+
+    /** The latest time this reminder should have fired within the catch-up window, or null. */
+    private fun lastDue(r: Reminder, s: ReminderSettings, now: LocalDateTime): LocalDateTime? =
+        next(r, s, now.minusMinutes(CATCH_UP_MINUTES))?.takeIf { !it.isAfter(now) }
+
+    /**
+     * When to set the alarm while the app is starting: a reminder that was due just now but never
+     * fired comes first, otherwise the next one. Without this, the app starting between a
+     * reminder's time and its (inexact) alarm would drop it for the day.
+     */
+    fun nextOrMissed(r: Reminder, s: ReminderSettings, now: LocalDateTime, lastFired: LocalDateTime?): LocalDateTime? {
+        val due = lastDue(r, s, now)
+        return if (due != null && (lastFired == null || lastFired.isBefore(due))) due else next(r, s, now)
+    }
+
+    /** True if this occurrence was already handled, so a second alarm for it should do nothing. */
+    fun alreadyFired(r: Reminder, s: ReminderSettings, now: LocalDateTime, lastFired: LocalDateTime?): Boolean {
+        val due = lastDue(r, s, now) ?: return false
+        return lastFired != null && !lastFired.isBefore(due)
+    }
+
     /** Whether a reminder that is due now should actually be shown. */
     fun shouldShow(kind: ReminderKind, state: JournalState, today: Long): Boolean {
         val s = state.settings.reminders
         if (!s.skipIfCheckedIn) return true
-        val answered = Journal.entriesForDay(state, today).isNotEmpty()
+        val answered = Journal.promptAnswered(state, today)
         val moodLogged = state.moodLogs.any { it.day == today } || state.feelings.any { it.day == today }
         return when (kind) {
             ReminderKind.MORNING -> !answered && !moodLogged

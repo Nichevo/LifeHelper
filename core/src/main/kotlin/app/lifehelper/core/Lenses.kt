@@ -442,21 +442,26 @@ object Lenses {
     }
 
     /** Where a spectrum sat at the end of each of the last [months] months, oldest first. Null where nothing was known yet. */
-    fun history(dim: Dim, state: JournalState, library: Map<String, LibraryItem>, today: Long, months: Int = 6): List<Pair<Long, Int?>> {
-        val clues = clues(state, library)
+    fun history(dim: Dim, state: JournalState, library: Map<String, LibraryItem>, today: Long, months: Int = 6): List<Pair<Long, Int?>> =
+        history(dim, clues(state, library), state.profile.lensEdits, today, months)
+
+    /** As above, with [clues] already gathered: gathering them again for every spectrum is slow. */
+    fun history(dim: Dim, clues: List<Clue>, edits: List<LensEdit>, today: Long, months: Int = 6): List<Pair<Long, Int?>> {
         val start = LocalDate.ofEpochDay(today).withDayOfMonth(1)
         return (months - 1 downTo 0).map { back ->
             val monthStart = start.minusMonths(back.toLong())
             val end = if (back == 0) today else monthStart.plusMonths(1).minusDays(1).toEpochDay()
-            end to estimate(dim, clues, state.profile.lensEdits, end)?.usual
+            end to estimate(dim, clues, edits, end)?.usual
         }
     }
 
     /** A plain line if a spectrum has moved since about three months ago, else null. */
-    fun shift(dim: Dim, state: JournalState, library: Map<String, LibraryItem>, today: Long): String? {
-        val clues = clues(state, library)
-        val then = estimate(dim, clues, state.profile.lensEdits, today - 90) ?: return null
-        val now = estimate(dim, clues, state.profile.lensEdits, today) ?: return null
+    fun shift(dim: Dim, state: JournalState, library: Map<String, LibraryItem>, today: Long): String? =
+        shift(dim, clues(state, library), state.profile.lensEdits, today)
+
+    fun shift(dim: Dim, clues: List<Clue>, edits: List<LensEdit>, today: Long): String? {
+        val then = estimate(dim, clues, edits, today - 90) ?: return null
+        val now = estimate(dim, clues, edits, today) ?: return null
         if (then.clues < 3) return null
         val diff = now.usual - then.usual
         if (abs(diff) < 12) return null

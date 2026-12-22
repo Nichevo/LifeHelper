@@ -17,6 +17,7 @@ import app.lifehelper.core.ReminderKind
 import app.lifehelper.core.ReminderPlan
 import app.lifehelper.data.Repo
 import app.lifehelper.widget.Widgets
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -55,13 +56,28 @@ object Reminders {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    /** Cancels and re-sets every reminder from the current settings. */
-    fun scheduleAll(context: Context) {
+    /** When each reminder last fired. Times only, so nothing personal is kept here. */
+    private fun firedPrefs(context: Context) = context.getSharedPreferences("reminders", Context.MODE_PRIVATE)
+
+    private fun lastFired(context: Context, kind: ReminderKind): LocalDateTime? =
+        firedPrefs(context).getLong(kind.name, 0L).takeIf { it > 0 }
+            ?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()) }
+
+    /**
+     * Cancels and re-sets every reminder from the current settings. With [catchUp], one that was due
+     * just now but never came is set to come straight away; used when the app starts, not when the
+     * person changes a time.
+     */
+    fun scheduleAll(context: Context, catchUp: Boolean = false) {
         Repo.init(context)
         val s = Repo.state.value.settings.reminders
+        val now = LocalDateTime.now()
         ReminderKind.entries.forEach { kind ->
             val r = s.reminders.firstOrNull { it.kind == kind }
-            schedule(context, kind, r?.let { ReminderPlan.next(it, s, LocalDateTime.now()) })
+            schedule(
+                context, kind,
+                r?.let { if (catchUp) ReminderPlan.nextOrMissed(it, s, now, lastFired(context, kind)) else ReminderPlan.next(it, s, now) },
+            )
         }
     }
 
@@ -86,10 +102,13 @@ object Reminders {
         Repo.init(context)
         val now = LocalDateTime.now()
         val s = Repo.state.value.settings.reminders
+        val r = s.reminders.firstOrNull { it.kind == kind }
         val quiet = ReminderPlan.inQuietHours(now.hour * 60 + now.minute, s)
-        if (!quiet && ReminderPlan.shouldShow(kind, Repo.state.value, Repo.today())) show(context, kind)
+        // Only the scheduled alarm can repeat itself; "Later" is always the person's own ask.
+        val repeat = rescheduleAfter && r != null && ReminderPlan.alreadyFired(r, s, now, lastFired(context, kind))
+        if (rescheduleAfter) firedPrefs(context).edit().putLong(kind.name, System.currentTimeMillis()).apply()
+        if (!repeat && !quiet && ReminderPlan.shouldShow(kind, Repo.state.value, Repo.today())) show(context, kind)
         if (rescheduleAfter) {
-            val r = s.reminders.firstOrNull { it.kind == kind }
             // Look from a minute ahead so a slightly early alarm does not schedule itself again today.
             schedule(context, kind, r?.let { ReminderPlan.next(it, s, now.plusMinutes(1)) })
         }
@@ -162,6 +181,6 @@ class ReminderReceiver : BroadcastReceiver() {
 /** Alarms are cleared on reboot, app update and clock changes, so set them again. */
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        Reminders.scheduleAll(context)
+        Reminders.scheduleAll(context, catchUp = true)
     }
 }
