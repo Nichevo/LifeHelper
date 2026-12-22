@@ -12,7 +12,7 @@ class LifeHelperApp : Application() {
         Repo.init(this)
         Assistant.start()
         Repo.onChange = { runCatching { Widgets.refresh(this) } }
-        Widgets.refresh(this, force = true)
-        runCatching { Reminders.scheduleAll(this) }
+        runCatching { Widgets.refresh(this, force = true) }
+        runCatching { Reminders.scheduleAll(this, catchUp = true) }
     }
 }

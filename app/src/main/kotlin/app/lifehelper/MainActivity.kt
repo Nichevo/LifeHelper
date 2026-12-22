@@ -1,14 +1,17 @@
 package app.lifehelper
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.WindowManager
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
 import app.lifehelper.security.LockScreen
@@ -33,19 +36,26 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         // Keep entries out of screenshots and the recent-apps preview.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
-        enableEdgeToEdge()
-        handle(intent)
+        // The app is always light, so keep the system bar icons dark even when the phone is in dark mode.
+        val bars = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        // Only act on a fresh tap: a rebuilt activity, or one reopened from recent apps, still carries
+        // the old intent and would jump back to where an earlier widget tap went.
+        val reopened = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !reopened) handle(intent)
         setContent {
             LifeHelperTheme {
                 val panic by Navigation.panic.collectAsState()
                 val panicSource = panic
+                // Keeps half-written answers and the open screen while the app is locked.
+                val kept = rememberSaveableStateHolder()
                 if (locked && panicSource != null) {
                     // Panic help shows nothing personal, so it opens straight away, even when locked.
                     PanicHelpScreen(panicSource) { Navigation.panic.value = null }
                 } else if (locked) {
                     LockScreen(message = lockMessage, onUnlock = ::requestUnlock)
                 } else {
-                    AppShell()
+                    kept.SaveableStateProvider("app") { AppShell() }
                 }
             }
         }

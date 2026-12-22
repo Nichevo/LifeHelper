@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -86,6 +87,16 @@ private val roles = listOf(
     PersonRole.SELF to "Me",
 )
 
+/** A follow-up answer being written: which entry it's for, the chip picked and the note. */
+private data class FollowUpDraft(val entryId: String? = null, val picked: String? = null, val text: String = "") {
+    companion object {
+        val Saver = listSaver<FollowUpDraft, String?>(
+            save = { listOf(it.entryId, it.picked, it.text) },
+            restore = { FollowUpDraft(it[0], it[1], it[2] ?: "") },
+        )
+    }
+}
+
 /** Who is on your mind: a saved person, or just a role. */
 private data class Who(val role: PersonRole, val name: String?)
 
@@ -107,6 +118,9 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     val lastCheck = Feelings.latestToday(state, today)
     val mood = lastCheck?.mood ?: Journal.moodToday(state, today) ?: 3
     val stress = lastCheck?.stress ?: latest?.stress ?: 3
+    // Without a check-in those are only stand-ins, and shouldn't show up in averages.
+    val moodKnown = Journal.moodToday(state, today) != null
+    val stressKnown = lastCheck != null || latest?.stressKnown == true
     var whoRole by rememberSaveable { mutableStateOf<PersonRole?>(null) }
     var whoName by rememberSaveable { mutableStateOf<String?>(null) }
     var skips by rememberSaveable { mutableIntStateOf(0) }
@@ -153,6 +167,8 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
             text = answer.trim(),
             reflection = Reflections.forEntry(item, choice, answer, Memory.recall(state, Repo.byId, item, today)),
             variant = variant,
+            moodKnown = moodKnown,
+            stressKnown = stressKnown,
         )
         Repo.update { Journal.addEntry(it, entry) }
         safety = Safety.check(listOfNotNull(entry.text, entry.choice).joinToString(" "))
@@ -182,12 +198,14 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     }
     // The written question is a box you open. A question tapped on the widget opens it straight away.
     var writeOpen by rememberSaveable { mutableStateOf(false) }
+    // Held up here, above the folded/unfolded split, so a half-written follow-up survives folding.
+    var followUpDraft by rememberSaveable(stateSaver = FollowUpDraft.Saver) { mutableStateOf(FollowUpDraft()) }
     val widgetAsked = preferred != null && todays.none { it.promptId == preferred }
     val writing = current != null && (writeOpen || widgetAsked)
     var showReflection by rememberSaveable { mutableStateOf(false) }
     // The profile-building questions, one at a time.
     val questions: @Composable () -> Unit = {
-        TodaysQuestionsCard(state, quick, today, mood, stress, chaining, onChain = { chaining = it }, onSafety = { safety = it })
+        TodaysQuestionsCard(state, quick, today, mood, stress, moodKnown, stressKnown, followUpDraft, { followUpDraft = it }, chaining, onChain = { chaining = it }, onSafety = { safety = it })
     }
     val write: @Composable () -> Unit = {
         WriteAboutItBox(
@@ -391,6 +409,10 @@ private fun TodaysQuestionsCard(
     today: Long,
     mood: Int,
     stress: Int,
+    moodKnown: Boolean,
+    stressKnown: Boolean,
+    followUpDraft: FollowUpDraft,
+    onFollowUpDraft: (FollowUpDraft) -> Unit,
     chaining: Boolean,
     onChain: (Boolean) -> Unit,
     onSafety: (Safety.Level) -> Unit,
@@ -441,7 +463,7 @@ private fun TodaysQuestionsCard(
         Hint(slot.kindLabel + (slot.item.lenses.mapNotNull { Lenses.byId[it.dim]?.lens?.title }.distinct().takeIf { it.isNotEmpty() }
             ?.let { " · fills in " + it.joinToString(", ") } ?: ""), Palette.TealDeep)
         when (slot) {
-            is QuickStack.Slot.FollowUp -> FollowUpBody(slot.original, slot.item, today, mood, stress, onSafety)
+            is QuickStack.Slot.FollowUp -> FollowUpBody(slot.original, slot.item, today, mood, stress, moodKnown, stressKnown, followUpDraft, onFollowUpDraft, onSafety)
             is QuickStack.Slot.AboutYou -> QuickQuestionBody(slot.item, today)
             is QuickStack.Slot.JustForFun -> LifestyleBody(slot.item, today)
         }
@@ -504,9 +526,17 @@ private fun QuickQuestionBody(item: LibraryItem, today: Long) {
 /** A short check-back on an answer from a few days ago. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FollowUpBody(original: Entry, item: LibraryItem, today: Long, mood: Int, stress: Int, onSafety: (Safety.Level) -> Unit) {
-    var picked by rememberSaveable(original.id) { mutableStateOf<String?>(null) }
-    var text by rememberSaveable(original.id) { mutableStateOf("") }
+private fun FollowUpBody(
+    original: Entry, item: LibraryItem, today: Long,
+    mood: Int, stress: Int, moodKnown: Boolean, stressKnown: Boolean,
+    draft: FollowUpDraft,
+    onDraft: (FollowUpDraft) -> Unit,
+    onSafety: (Safety.Level) -> Unit,
+) {
+    // The draft is held by the Today screen so folding or unfolding keeps it.
+    val mine = draft.takeIf { it.entryId == original.id } ?: FollowUpDraft(original.id)
+    val picked = mine.picked
+    val text = mine.text
     val date = LocalDate.ofEpochDay(original.day).format(DateTimeFormatter.ofPattern("EEEE d MMMM"))
     Hint("On $date you answered: ${Variety.text(item, original.variant)}")
     val said = listOfNotNull(original.choice, original.text.takeIf { it.isNotBlank() }?.let { if (it.length > 140) it.take(139) + "…" else it })
@@ -514,10 +544,10 @@ private fun FollowUpBody(original: Entry, item: LibraryItem, today: Long, mood: 
     Text(item.followUp ?: "", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink, lineHeight = 25.sp)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("Better", "About the same", "Harder", "Didn't get to it").forEach { c ->
-            SelectChip(c, picked == c, { picked = if (picked == c) null else c }, pill = false)
+            SelectChip(c, picked == c, { onDraft(mine.copy(picked = if (picked == c) null else c)) }, pill = false)
         }
     }
-    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), placeholder = { Text("Anything to add? (optional)") })
+    OutlinedTextField(text, { onDraft(mine.copy(text = it)) }, Modifier.fillMaxWidth(), placeholder = { Text("Anything to add? (optional)") })
     PrimaryButton("Save", {
         val entry = Entry(
             id = UUID.randomUUID().toString(),
@@ -531,6 +561,8 @@ private fun FollowUpBody(original: Entry, item: LibraryItem, today: Long, mood: 
             choice = picked,
             text = text.trim(),
             followUpOf = original.id,
+            moodKnown = moodKnown,
+            stressKnown = stressKnown,
         )
         Repo.update { Journal.addEntry(it, entry) }
         val level = Safety.check(listOfNotNull(entry.text, entry.choice).joinToString(" "))

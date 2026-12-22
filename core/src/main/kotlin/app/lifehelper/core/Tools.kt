@@ -93,7 +93,7 @@ object ThinkingTraps {
 
     /** Trap ids suggested by the words in [text]. Whole words only. */
     fun suggest(text: String): List<String> {
-        val t = text.lowercase()
+        val t = Tagger.normalise(text)
         return all.filter { trap ->
             trap.cues.any { cue ->
                 patterns.getOrPut(cue) { Regex("(?<![\\p{L}'])" + Regex.escape(cue) + "(?![\\p{L}'])") }.containsMatchIn(t)

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,7 +79,8 @@ fun SpectrumSlider(
                 }
                 .pointerInput(Unit) {
                     var handle = Handle.DOT
-                    detectDragGestures(
+                    // Sideways only, so scrolling the page over the slider doesn't move the dot.
+                    detectHorizontalDragGestures(
                         onDragStart = { o ->
                             val v = o.x / size.width * 100
                             val (u, lo, hi) = current
@@ -88,7 +90,7 @@ fun SpectrumSlider(
                                 else -> Handle.DOT
                             }
                         },
-                        onDrag = { pc, _ ->
+                        onHorizontalDrag = { pc, _ ->
                             val v = (pc.position.x / size.width * 100).roundToInt().coerceIn(0, 100)
                             val (u, lo, hi) = current
                             when (handle) {

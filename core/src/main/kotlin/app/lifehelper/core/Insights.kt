@@ -175,7 +175,7 @@ object Reading {
                 things += title.lowercase() to "$title: helped ${"%.1f".format(logs.mapNotNull { it.helped }.average())}/5 over ${logs.size} times"
             }
         FactorPatterns.find(state, today).filter { it.helps && !it.early }.take(3).forEach {
-            things += it.tag.lowercase() to "${it.tag}: ${it.headline().lowercase()}"
+            things += Feelings.tagText(it.tag) to "${it.tag}: ${it.headline().lowercase()}"
         }
         val eased = state.unpacks.filter { it.howItWent == "better" && it.opposite.isNotBlank() }
         if (eased.size >= 2) things += "doing the opposite of the urge" to "Opposite action went better ${eased.size} times"

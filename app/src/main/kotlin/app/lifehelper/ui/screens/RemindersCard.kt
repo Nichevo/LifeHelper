@@ -133,7 +133,7 @@ fun WidgetsCard() {
     val state by Repo.state.collectAsState()
     LhCard {
         CardTitle("Home-screen widgets")
-        Hint("Add them from your home screen: long-press, then Widgets, then LifeHelper. There's Today (4×2), My week (4×2) and 2-minute reset (2×1).")
+        Hint("Add them from your home screen: long-press, then Widgets, then LifeHelper. There's Today (4×2), My week (4×2), 2-minute reset (2×1) and Panic help (2×1).")
         SettingSwitch(
             "Private mode", "Hides today's question, your numbers and your intention on the widgets.",
             state.settings.widgetPrivate,

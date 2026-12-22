@@ -63,10 +63,9 @@ object Repo {
         _state.value = next
         if (loadError != null) return
         onChange?.invoke()
-        val text = Journal.encode(next)
         writer.execute {
             try {
-                store.write(text)
+                store.write(Journal.encode(next))
             } catch (e: Exception) {
                 Log.e("LifeHelper", "Could not save", e)
             }
@@ -78,8 +77,12 @@ object Repo {
     fun eraseEverything() {
         _state.value = JournalState()
         loadError = null
+        onChange?.invoke()
         writer.execute { store.delete() }
     }
+
+    /** Runs [done] once every change so far is on disk. For receivers, whose process may be stopped right after. */
+    fun whenSaved(done: () -> Unit) = writer.execute(done)
 
     /** Replaces everything with a restored backup. Throws if the text is not a valid backup. */
     @Synchronized

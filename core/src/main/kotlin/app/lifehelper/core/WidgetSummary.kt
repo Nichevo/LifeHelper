@@ -35,7 +35,7 @@ data class WidgetSummary(
          * prompts out of the morning; null ignores the time of day.
          */
         fun todaysPrompt(state: JournalState, library: List<LibraryItem>, today: Long, hour: Int? = null): LibraryItem? {
-            val answered = Journal.entriesForDay(state, today).map { it.promptId }.toSet()
+            val answered = Journal.entriesForDay(state, today).filter { it.followUpOf == null }.map { it.promptId }.toSet()
             return Matcher(Random(today))
                 .rank(library, Journal.matchContext(state, library, today, stress = null, personRole = null, hour = hour))
                 .firstOrNull { it.item.id !in answered }?.item
@@ -43,22 +43,22 @@ data class WidgetSummary(
 
         fun build(state: JournalState, library: List<LibraryItem>, today: Long, hour: Int? = null): WidgetSummary {
             val private = state.settings.widgetPrivate
-            val checkedIn = Journal.entriesForDay(state, today).isNotEmpty()
+            val checkedIn = Journal.promptAnswered(state, today)
             val prompt = if (checkedIn) null else todaysPrompt(state, library, today, hour)
-            val week = state.entries.filter { it.day in (today - 6)..today }
             val weekStress = (today - 6..today).map { d -> Feelings.dayStress(state, d) }
             val weekFeelings = state.feelings.filter { it.day in (today - 6)..today }
-            val moods = week.map { it.mood } + state.moodLogs.filter { it.day in (today - 6)..today }.map { it.mood } +
-                weekFeelings.map { it.mood }
-            val stresses = week.map { it.stress } + weekFeelings.map { it.stress }
+            // Averaged by day, as on the Week tab, so both show the same numbers.
+            val moods = (today - 6..today).mapNotNull { d -> Feelings.dayMood(state, d) }
+            val stresses = weekStress.filterNotNull()
             return WidgetSummary(
                 private = private,
                 checkedIn = checkedIn,
-                daysThisWeek = (week.map { it.day } + weekFeelings.map { it.day }).toSet().size,
+                daysThisWeek = Journal.daysCheckedInThisWeek(state, today),
                 checkInsToday = weekFeelings.count { it.day == today },
                 checkInsWeek = weekFeelings.size,
                 promptId = prompt?.id,
-                promptText = prompt?.text,
+                // The same wording the app will open with.
+                promptText = prompt?.let { Variety.text(it, Variety.wordingIndex(state, it)) },
                 moodToday = Journal.moodToday(state, today),
                 quadrantToday = Feelings.latestToday(state, today)?.quadrant,
                 pathToday = Feelings.dayPath(state, today).map { it.energy to it.pleasant },

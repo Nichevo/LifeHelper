@@ -26,9 +26,9 @@ object Tagger {
     val themes: Map<String, List<String>> = mapOf(
         "work-stress" to listOf("work", "boss", "manager", "deadline", "meeting", "meetings", "job", "emails", "inbox", "client", "shift"),
         "conflict" to listOf("argument", "argued", "argue", "fight", "fought", "snapped", "yelled", "shouted", "disagreed", "row"),
-        "connection" to listOf("hug", "together", "date night", "close", "laughed", "cuddled", "talked", "quality time"),
+        "connection" to listOf("hug", "together", "date night", "feel close", "felt close", "feeling close", "closer", "laughed", "cuddled", "talked", "quality time"),
         "sensory" to listOf("noise", "noisy", "loud", "bright", "crowd", "crowded", "smell", "scratchy", "lights", "overstimulated"),
-        "energy" to listOf("energy", "drained", "recharge", "rest", "battery", "spoons", "exhausted"),
+        "energy" to listOf("energy", "drained", "recharge", "rested", "a rest", "some rest", "need rest", "needed rest", "no rest", "battery", "spoons", "exhausted"),
         "body" to listOf("tense", "headache", "chest", "stomach", "shoulders", "jaw", "heart racing", "breathing", "tight"),
         "communication" to listOf("said", "told", "misunderstood", "meant", "explained", "asked", "conversation"),
         "feeling-unheard" to listOf("didn't listen", "not listening", "ignored", "interrupted", "unheard", "talked over", "dismissed"),
@@ -91,13 +91,22 @@ object Tagger {
         "without", "nor", "wasnt", "isnt", "didnt", "dont", "doesnt", "neither", "less",
     )
 
+    /**
+     * Feeling words that usually mean something else ("sat down", "time alone", "low pressure").
+     * In a sentence they only count after a feeling verb or a word like "so"; as a whole answer they always do.
+     */
+    private val commonWords = setOf("down", "low", "alone", "content", "cross")
+    private val feelVerbs = setOf("feel", "feels", "felt", "feeling")
+    private val intensifiers = setOf("so", "really", "pretty", "quite", "bit", "i'm", "im", "all")
+
     /** True if [cue] appears at least once without a negating word in the three words before it. */
     private fun hasUnnegated(text: String, cue: String): Boolean =
         regex(cue).findAll(text).any { m ->
             // Only look back within the same clause: "I wasn't angry, just tired" still finds "tired".
             val clause = text.substring(0, m.range.first).substringAfterLast(',').substringAfterLast('.').substringAfterLast(';').substringAfterLast('!').substringAfterLast('?')
             val before = clause.split(Regex("[^\\p{L}']+")).filter { it.isNotEmpty() }.takeLast(3)
-            before.none { it in negators }
+            before.none { it in negators } &&
+                (cue !in commonWords || text.trim() == cue || before.any { it in feelVerbs } || before.lastOrNull() in intensifiers)
         }
 
     private fun match(text: String, dict: Map<String, List<String>>, kind: String, ignore: Set<String>, negatable: Boolean = false): List<String> =
@@ -114,8 +123,25 @@ object Tagger {
      */
     fun tag(entry: Entry, item: LibraryItem?, people: List<Person>, ignore: Set<String> = emptySet()): EntryTags {
         val text = normalise(listOfNotNull(entry.choice, entry.text).joinToString(" "))
-        val emotions = match(text, emotions, "emotion", ignore, negatable = true)
+        // A tapped choice only says how the person feels when that's what was asked. "Fun" as an unmet
+        // need or "Written down" as a way to get feedback isn't a feeling.
+        val picked = if (item == null) match(normalise(entry.choice.orEmpty()), emotions, "emotion", ignore, negatable = true)
+        else feelingChoice(item, entry.choice, ignore)
+        val written = match(normalise(entry.text), emotions, "emotion", ignore, negatable = true)
+        val emotions = emotions.keys.filter { it in picked || it in written }
         return tagged(entry, text, emotions, match(text, themes, "theme", ignore).toSet(), item, people, ignore)
+    }
+
+    /** A prompt that asks for the person's own feeling, not for someone else's or how things should feel. */
+    private val asksForFeeling = Regex("\\b(feeling|feelings|emotion)\\b")
+    private val aboutOthers = Regex("\\b(they|others?|people)\\b")
+
+    /** The feeling a tapped choice names, if the prompt asked for one and the whole choice is a feeling word. */
+    private fun feelingChoice(item: LibraryItem, choice: String?, ignore: Set<String>): List<String> {
+        val question = normalise(item.text)
+        if (choice == null || !asksForFeeling.containsMatchIn(question) || aboutOthers.containsMatchIn(question)) return emptyList()
+        val word = normalise(choice).removePrefix("feeling ").trim()
+        return emotions.filter { (label, cues) -> word in cues && "emotion:$label:$word" !in ignore }.keys.toList()
     }
 
     /**

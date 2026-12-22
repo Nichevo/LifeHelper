@@ -36,6 +36,9 @@ data class Entry(
     val variant: Int = 0,
     /** Set when this answers a follow-up on an earlier entry. */
     val followUpOf: String? = null,
+    /** False when nothing was checked in before answering, so [mood] or [stress] is only a stand-in. */
+    val moodKnown: Boolean = true,
+    val stressKnown: Boolean = true,
 )
 
 @Serializable
@@ -103,7 +106,7 @@ object Journal {
     /** Latest mood for a day from feeling check-ins, entries or one-tap logs. */
     fun moodToday(state: JournalState, today: Long): Int? =
         listOfNotNull(
-            state.entries.filter { it.day == today }.maxByOrNull { it.createdAt }?.let { it.createdAt to it.mood },
+            state.entries.filter { it.day == today && it.moodKnown }.maxByOrNull { it.createdAt }?.let { it.createdAt to it.mood },
             state.moodLogs.filter { it.day == today }.maxByOrNull { it.createdAt }?.let { it.createdAt to it.mood },
             state.feelings.filter { it.day == today }.maxByOrNull { it.createdAt }?.let { it.createdAt to it.mood },
         ).maxByOrNull { it.first }?.second
@@ -131,9 +134,13 @@ object Journal {
     /** Newest first. */
     fun history(state: JournalState): List<Entry> = state.entries.sortedByDescending { it.createdAt }
 
-    /** Number of distinct days with at least one entry in the 7 days ending today. */
-    fun daysAnsweredThisWeek(state: JournalState, today: Long): Int =
-        state.entries.map { it.day }.filter { it in (today - 6)..today }.toSet().size
+    /** Whether a daily prompt was answered that day. A follow-up on an older answer doesn't count. */
+    fun promptAnswered(state: JournalState, day: Long): Boolean =
+        state.entries.any { it.day == day && it.followUpOf == null }
+
+    /** Distinct days with a feeling check-in or a written answer in the 7 days ending today. */
+    fun daysCheckedInThisWeek(state: JournalState, today: Long): Int =
+        (state.entries.map { it.day } + state.feelings.map { it.day }).filter { it in (today - 6)..today }.toSet().size
 
     /** Approaches the person marked as landing more often than not, and ones that mostly missed. */
     fun approachFeedback(state: JournalState, library: Map<String, LibraryItem>): Pair<Set<String>, Set<String>> {

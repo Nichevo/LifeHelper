@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import app.lifehelper.ai.Assistant
 import app.lifehelper.ai.OnDeviceModel
 import app.lifehelper.core.Journal
+import app.lifehelper.core.Safety
 import app.lifehelper.core.WeeklyNote
 import app.lifehelper.core.WeeklyReview
 import app.lifehelper.data.Repo
@@ -26,23 +27,18 @@ import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.Hint
 import app.lifehelper.ui.LhCard
 import app.lifehelper.ui.PrimaryButton
+import app.lifehelper.ui.SafetyDialog
 import app.lifehelper.ui.SecondaryButton
 import app.lifehelper.ui.SelectChip
 import app.lifehelper.ui.theme.Palette
-import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.temporal.TemporalAdjusters
-
-/** The Sunday that ends this week; weekly notes are filed under it. */
-private fun weekEndFor(today: Long): Long =
-    LocalDate.ofEpochDay(today).with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY)).toEpochDay()
 
 @Composable
 fun WeeklyReviewCard(onOpenPractice: (String) -> Unit) {
     val state by Repo.state.collectAsState()
     val today = Repo.today()
     val review = remember(state, today) { WeeklyReview.build(state, Repo.byId, today) }
-    val noteKey = weekEndFor(today)
+    val noteKey = WeeklyReview.noteWeekEnd(today)
     val existing = state.weeklyNotes.firstOrNull { it.weekEnd == noteKey }
 
     var aiSummary by remember(review.summary) { mutableStateOf<String?>(null) }
@@ -56,6 +52,8 @@ fun WeeklyReviewCard(onOpenPractice: (String) -> Unit) {
     }
 
     var writing by rememberSaveable { mutableStateOf(false) }
+    var safety by remember { mutableStateOf(Safety.Level.NONE) }
+    if (safety != Safety.Level.NONE) SafetyDialog(safety) { safety = Safety.Level.NONE }
     var wentWell by rememberSaveable(existing?.createdAt) { mutableStateOf(existing?.wentWell ?: "") }
     var wasHard by rememberSaveable(existing?.createdAt) { mutableStateOf(existing?.wasHard ?: "") }
     var intention by rememberSaveable(existing?.createdAt) { mutableStateOf(existing?.intention) }
@@ -97,6 +95,7 @@ fun WeeklyReviewCard(onOpenPractice: (String) -> Unit) {
                     summary = aiSummary ?: review.summary,
                 )
                 Repo.update { Journal.saveWeeklyNote(it, note) }
+                safety = Safety.check(listOf(note.wentWell, note.wasHard).joinToString(" "))
                 writing = false
             })
             SecondaryButton("Cancel", { writing = false }, Modifier.fillMaxWidth())

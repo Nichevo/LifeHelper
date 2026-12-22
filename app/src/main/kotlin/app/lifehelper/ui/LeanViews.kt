@@ -264,7 +264,7 @@ private fun DimRow(dim: Dim, e: Estimate?, clues: List<Clue>, state: JournalStat
     var open by rememberSaveable(dim.id) { mutableStateOf(false) }
     val ink = if (dark) Palette.NightText else Palette.Ink
     val muted = if (dark) Palette.NightMuted else Palette.Muted
-    val then = remember(state, dim.id) { Lenses.history(dim, state, Repo.byId, today, months = 4).first().second }
+    val then = remember(clues, state.profile.lensEdits, dim.id) { Lenses.history(dim, clues, state.profile.lensEdits, today, months = 4).first().second }
     Column(Modifier.fillMaxWidth().clickable { open = !open }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val name = dim.name
         if (name != null) {
@@ -321,8 +321,8 @@ private fun DimDetail(dim: Dim, e: Estimate?, clues: List<Clue>, state: JournalS
     var showAll by rememberSaveable(dim.id + ":all") { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         e?.let { Text("Usually ${it.phrase()}.", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink) }
-        Lenses.shift(dim, state, Repo.byId, today)?.let { Text(it, fontSize = 13.sp, color = if (dark) Palette.Mint else Palette.TealDeep) }
-        val hist = Lenses.history(dim, state, Repo.byId, today)
+        Lenses.shift(dim, clues, state.profile.lensEdits, today)?.let { Text(it, fontSize = 13.sp, color = if (dark) Palette.Mint else Palette.TealDeep) }
+        val hist = Lenses.history(dim, clues, state.profile.lensEdits, today)
         if (hist.count { it.second != null } >= 2) MonthDots(hist, dark)
         if (clues.isEmpty()) Text("No clues yet.", fontSize = 13.sp, color = muted)
         (if (showAll) clues else clues.take(6)).forEach { c ->

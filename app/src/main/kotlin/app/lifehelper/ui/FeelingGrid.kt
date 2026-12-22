@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import app.lifehelper.core.FeelingCheck
 import app.lifehelper.core.Feelings
 import app.lifehelper.core.JournalState
+import app.lifehelper.core.PersonRole
 import app.lifehelper.core.Quadrant
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.theme.Palette
@@ -159,11 +160,12 @@ private fun QuadrantCell(q: Quadrant, modifier: Modifier, compact: Boolean, alig
     }
 }
 
-private val roleTags = listOf("Partner", "Family", "Friend", "Work")
+private val roleTags = listOf(PersonRole.PARTNER to "Partner", PersonRole.FAMILY to "Family", PersonRole.FRIEND to "Friend", PersonRole.WORK to "Work")
 
-/** People offered as tags: saved names, or plain roles when none are saved. */
+/** People offered as tags: saved names, plus a plain role unless exactly one saved person has it. */
 fun peopleTags(state: JournalState): List<String> =
-    state.profile.people.map { it.name }.ifEmpty { roleTags }
+    state.profile.people.map { it.name } +
+        roleTags.filter { (role, _) -> state.profile.people.count { it.role == role } != 1 }.map { it.second }
 
 /**
  * Today's feeling check-in: tap the grid to save a time-stamped check-in at once.
@@ -232,7 +234,7 @@ fun FeelingCheckInCard(state: JournalState, today: Long, onPanic: () -> Unit, on
                     }
                     Text(timeLabel(c.minute), fontSize = 13.sp, color = Palette.Muted, modifier = Modifier.width(64.dp))
                     Text(c.label(), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = quadrantInk(c.quadrant))
-                    c.tags.firstOrNull()?.let { Text(it.lowercase(), fontSize = 13.sp, color = Palette.Muted) }
+                    c.tags.firstOrNull()?.let { Text(Feelings.tagText(it), fontSize = 13.sp, color = Palette.Muted) }
                 }
             }
         }
@@ -250,7 +252,10 @@ private fun WordStep(check: FeelingCheck, change: ((FeelingCheck) -> FeelingChec
     val words = if (more) (near + Feelings.inQuadrant(check.quadrant)).distinct() else near
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         words.forEach { f ->
-            SelectChip(f.word, check.word == f.word, { change { it.copy(word = if (it.word == f.word) null else f.word) } })
+            SelectChip(f.word, check.word == f.word, {
+                // What was underneath belonged to the old word.
+                change { it.copy(word = if (it.word == f.word) null else f.word, underneath = null) }
+            })
         }
         if (!more) SelectChip("More words", false, { more = true })
     }
@@ -347,11 +352,11 @@ fun FeelingCardView(check: FeelingCheck, change: ((FeelingCheck) -> FeelingCheck
         Text("What's underneath?", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Palette.Ink)
         Hint("${f.word} often sits on top of a softer feeling. Does one of these fit?")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            (f.underneath + "Nothing else").forEach { u ->
+            (f.underneath + Feelings.NOTHING_UNDERNEATH).forEach { u ->
                 SelectChip(u, check.underneath == u, { change { it.copy(underneath = if (it.underneath == u) null else u) } })
             }
         }
-        check.underneath?.takeIf { it != "Nothing else" }?.let { u ->
+        check.underneath?.takeIf { it != Feelings.NOTHING_UNDERNEATH }?.let { u ->
             Hint(
                 "Sharing the softer feeling (\"I felt ${u.lowercase()}\") usually invites closeness, where ${f.word.lowercase()} on its own can invite defence.",
                 Palette.TealDeep,

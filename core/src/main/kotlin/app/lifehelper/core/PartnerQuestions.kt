@@ -58,6 +58,10 @@ object PartnerQuestions {
     fun markSent(state: JournalState, ids: Collection<String>, today: Long): JournalState =
         state.copy(partnerQuestions = state.partnerQuestions.map { if (it.questionId in ids && it.sentDay == null) it.copy(sentDay = today) else it })
 
+    /** Puts an unanswered question back on the list to send, for when sharing was cancelled. */
+    fun unsend(state: JournalState, questionId: String): JournalState =
+        state.copy(partnerQuestions = state.partnerQuestions.map { if (it.questionId == questionId && it.answeredDay == null) it.copy(sentDay = null) else it })
+
     fun answer(state: JournalState, questionId: String, choices: List<String>, usual: Int?, today: Long): JournalState =
         state.copy(
             partnerQuestions = state.partnerQuestions.map {

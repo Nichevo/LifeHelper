@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -41,8 +42,11 @@ import app.lifehelper.ui.theme.Palette
 fun PracticesScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -> Unit, onPanic: () -> Unit) {
     val practices = Repo.library.filter { it.type == ItemType.PRACTICE }
     val open = openId?.let { Repo.byId[it] }
+    // The list keeps its place; each practice or tool starts at its top.
+    val listScroll = rememberScrollState()
+    val openScroll = key(openId) { rememberScrollState() }
     Column(
-        Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
+        Modifier.fillMaxSize().padding(padding).verticalScroll(if (openId == null) listScroll else openScroll).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (openId != null) BackHandler { onOpen(null) }
@@ -125,7 +129,7 @@ private fun PracticeDetail(p: LibraryItem, onBack: () -> Unit) {
     when {
         saved -> LhCard(dark = true) {
             CardTitle("Logged. Nice work.", Palette.NightText)
-            Hint("Practices you rate higher show up more often when you're stressed.", Palette.NightMuted)
+            Hint("Your ratings shape what the weekly review suggests and what shows under What helps you.", Palette.NightMuted)
         }
         !finished -> PrimaryButton("I did it", { finished = true }, Modifier.fillMaxWidth())
         else -> LhCard {

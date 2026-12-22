@@ -1,5 +1,8 @@
 package app.lifehelper.core
 
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 import kotlinx.serialization.Serializable
 
 /** The person's own weekly note: what went well, what was hard, and one intention. */
@@ -70,6 +73,19 @@ object WeeklyReview {
         "self-blame" to "self-compassion-break",
     )
 
+    /**
+     * The Sunday a review written on [today] belongs to. Monday and Tuesday count as catching up
+     * on the week just gone, so a late review doesn't use up the coming Sunday's.
+     */
+    fun noteWeekEnd(today: Long): Long {
+        val date = LocalDate.ofEpochDay(today)
+        val sunday = when (date.dayOfWeek) {
+            DayOfWeek.MONDAY, DayOfWeek.TUESDAY -> TemporalAdjusters.previous(DayOfWeek.SUNDAY)
+            else -> TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY)
+        }
+        return date.with(sunday).toEpochDay()
+    }
+
     fun build(state: JournalState, library: Map<String, LibraryItem>, weekEnd: Long): Review {
         val range = (weekEnd - 6)..weekEnd
         val week = state.entries.filter { it.day in range }
@@ -100,7 +116,7 @@ object WeeklyReview {
         val suggestions = suggest(top(stressThemes, 2) + topThemes, traps, state, library)
 
         val hard = checks.filter { it.pleasant < 0 }
-        val underneath = hard.filter { it.underneath != null && it.word != null }.groupBy { it.word!! to it.underneath!! }
+        val underneath = hard.filter { it.underneath != null && it.underneath != Feelings.NOTHING_UNDERNEATH && it.word != null }.groupBy { it.word!! to it.underneath!! }
             .maxByOrNull { it.value.size }?.takeIf { it.value.size >= 2 }?.let { (k, v) -> Triple(k.first, k.second, v.size) }
         val body = hard.flatMap { it.body }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.takeIf { it.value >= 2 }
         val hardPart = hard.groupBy { it.part }.maxByOrNull { it.value.size }?.takeIf { it.value.size >= 3 && it.value.size * 2 > hard.size }
