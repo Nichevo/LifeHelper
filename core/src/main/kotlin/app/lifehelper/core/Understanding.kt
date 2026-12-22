@@ -129,9 +129,11 @@ object Changes {
     }
 
     /** Lens spectrums that moved in the last three months, with their line. */
-    fun lensShifts(state: JournalState, library: Map<String, LibraryItem>, today: Long): List<Pair<Dim, String>> =
-        Lenses.dims.filter { it.lens !in state.profile.lensesOff && it.base == null }
-            .mapNotNull { d -> Lenses.shift(d, state, library, today)?.let { d to it } }
+    fun lensShifts(state: JournalState, library: Map<String, LibraryItem>, today: Long): List<Pair<Dim, String>> {
+        val clues = Lenses.clues(state, library)
+        return Lenses.dims.filter { it.lens !in state.profile.lensesOff && it.base == null }
+            .mapNotNull { d -> Lenses.shift(d, clues, state.profile.lensEdits, today)?.let { d to it } }
+    }
 
     fun monthLabel(day: Long): String = LocalDate.ofEpochDay(day).month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
 }

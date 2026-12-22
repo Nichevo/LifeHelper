@@ -6,6 +6,7 @@ import app.lifehelper.core.ModelText
 import app.lifehelper.core.Patterns
 import app.lifehelper.core.Safety
 import app.lifehelper.core.Tagger
+import app.lifehelper.core.Variety
 import app.lifehelper.data.Repo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +46,8 @@ object Assistant {
         val state = Repo.state.value
         val entry = state.entries.firstOrNull { it.id == entryId } ?: return
         val item = Repo.byId[entry.promptId]
+        // The model should see the question as it was asked: the wording shown, or the follow-up.
+        val asked = item?.let { if (entry.followUpOf != null) it.followUp ?: it.text else Variety.text(it, entry.variant) }
         val ruleTags = Tagger.tag(entry, item, state.profile.people, state.profile.tagIgnores)
         Repo.update { s ->
             Patterns.apply(Journal.updateEntry(s, entryId) { it.copy(tags = ruleTags) }, Repo.byId, Repo.today())
@@ -60,14 +63,14 @@ object Assistant {
                     if (level.ordinal > shownLevel.ordinal) _safety.value = level
                 }
                 val modelTags = if (entry.text.isNotBlank() && item != null) {
-                    ModelText.parseTags(OnDeviceModel.generate(ModelText.tagPrompt(item.text, entry.choice, entry.text), maxTokens = 120, temperature = 0f))
+                    ModelText.parseTags(OnDeviceModel.generate(ModelText.tagPrompt(asked ?: item.text, entry.choice, entry.text), maxTokens = 120, temperature = 0f))
                 } else null
                 val tags = ModelText.mergeTags(ruleTags, modelTags, item?.themes ?: emptyList())
                 val reflection = if (item != null && entry.followUpOf == null) {
                     val now = Repo.state.value
                     val facts = Memory.relevantFacts(now, item)
                     val memory = Memory.recall(now, Repo.byId, item, entry.day, excludeId = entry.id)
-                    ModelText.checkReflection(OnDeviceModel.generate(ModelText.reflectionPrompt(item, entry.choice, entry.text, facts, memory), maxTokens = 160, temperature = 0.4f))
+                    ModelText.checkReflection(OnDeviceModel.generate(ModelText.reflectionPrompt(item.copy(text = asked ?: item.text), entry.choice, entry.text, facts, memory), maxTokens = 160, temperature = 0.4f))
                 } else null
                 Repo.update { s ->
                     val updated = Journal.updateEntry(s, entryId) { e ->

@@ -189,7 +189,7 @@ fun ThoughtRecordScreen(onBack: () -> Unit) {
                             after = after.roundToInt(),
                         )
                         Repo.update { Tools.saveThoughtRecord(it, r) }
-                        safety = Safety.check(listOf(r.situation, r.thought, r.fairer).joinToString(" "))
+                        safety = Safety.check(listOf(r.situation, r.thought, r.evidenceFor, r.evidenceAgainst, r.fairer).joinToString(" "))
                         saved = "${feeling ?: "The feeling"} went from ${r.before} to ${r.after} of 10."
                     }, Modifier.weight(1f), enabled = thought.isNotBlank())
                 }
@@ -251,8 +251,10 @@ fun UnpackScreen(checkId: String?, onBack: () -> Unit) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Feelings.words.filter { it.pleasant < 0 }.forEach { w ->
                     SelectChip(w.word, feeling == w.word, {
+                        // Swap the suggested urge along with the feeling, but keep one the person typed.
+                        val suggested = urge.isBlank() || urge == f?.urge
                         feeling = if (feeling == w.word) null else w.word
-                        if (urge.isBlank()) urge = Feelings.find(feeling)?.urge ?: ""
+                        if (suggested) urge = Feelings.find(feeling)?.urge ?: ""
                     })
                 }
             }
@@ -273,7 +275,10 @@ fun UnpackScreen(checkId: String?, onBack: () -> Unit) {
             listOf("fits" to "Fits", "partly" to "Partly", "doesn't" to "Doesn't").forEach { (k, label) ->
                 SelectChip(label, fits == k, {
                     fits = if (fits == k) null else k
-                    if (opposite.isBlank()) opposite = if (fits == "fits") f?.helps ?: "" else f?.opposite ?: ""
+                    // "What I'll do" and "the opposite action" need different suggestions; keep one the person typed.
+                    if (opposite.isBlank() || opposite == f?.helps || opposite == f?.opposite) {
+                        opposite = when (fits) { null -> ""; "fits" -> f?.helps ?: ""; else -> f?.opposite ?: "" }
+                    }
                 }, Modifier.weight(1f), pill = false)
             }
         }
@@ -391,7 +396,7 @@ private fun CardView(deck: CardDeck, savedKeys: List<String>) {
     val card = deck.cards[index]
     val key = if (deck.id == "saved") savedKeys.getOrNull(index) else ConversationCards.key(deck, index)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Hint("${deck.title} · card ${pos + 1} of ${deck.cards.size}")
+        Hint("${deck.title} · card ${pos.coerceIn(0, order.lastIndex) + 1} of ${deck.cards.size}")
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             SelectChip("Shuffle", seed != 0, { seed = if (seed == 0) Random.nextInt(1, Int.MAX_VALUE) else 0; pos = 0 })
             SelectChip("Take turns", turns, { turns = !turns })
@@ -507,6 +512,11 @@ private fun PartnerAnswerCard(state: app.lifehelper.core.JournalState, q: app.li
         }
         Hint(myText)
         app.lifehelper.core.PartnerQuestions.compare(state, q, item)?.let { Hint(it, Palette.TealDeep) }
-        if (q.answeredDay == null) Hint("Waiting for $who")
+        if (q.answeredDay == null) {
+            Hint("Waiting for $who")
+            TextButton(onClick = { Repo.update { app.lifehelper.core.PartnerQuestions.unsend(it, q.questionId) } }) {
+                Text("Didn't send it? Put it back", color = Palette.Muted)
+            }
+        }
     }
 }

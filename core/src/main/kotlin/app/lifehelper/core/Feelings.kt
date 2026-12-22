@@ -246,6 +246,12 @@ object Feelings {
         "Time alone", "Social time", "Alcohol", "Caffeine", "Screens late", "Unwell or sore", "Noise or crowds",
     )
 
+    /** A tag as it reads mid-sentence: the app's own tags in lower case, people's names left alone. */
+    fun tagText(tag: String): String = if (tag in contextTags) tag.lowercase() else tag
+
+    /** The choice under "What's underneath?" for when no softer feeling fits. */
+    const val NOTHING_UNDERNEATH = "Nothing else"
+
     /** Body sensations, including the signs of stress and panic. */
     val bodySensations = listOf(
         "Tight chest", "Racing heart", "Sweating", "Short of breath", "Shaky", "Clenched jaw",
@@ -331,7 +337,7 @@ object Feelings {
     /** Mood for a day from every source: feeling check-ins, answered prompts and one-tap logs. */
     fun dayMood(state: JournalState, day: Long): Double? {
         val all = state.feelings.filter { it.day == day }.map { it.mood } +
-            state.entries.filter { it.day == day && it.followUpOf == null }.map { it.mood } +
+            state.entries.filter { it.day == day && it.followUpOf == null && it.moodKnown }.map { it.mood } +
             state.moodLogs.filter { it.day == day }.map { it.mood }
         return all.takeIf { it.isNotEmpty() }?.average()
     }
@@ -339,7 +345,7 @@ object Feelings {
     /** Stress for a day from feeling check-ins and answered prompts. */
     fun dayStress(state: JournalState, day: Long): Double? {
         val all = state.feelings.filter { it.day == day }.map { it.stress } +
-            state.entries.filter { it.day == day && it.followUpOf == null }.map { it.stress }
+            state.entries.filter { it.day == day && it.followUpOf == null && it.stressKnown }.map { it.stress }
         return all.takeIf { it.isNotEmpty() }?.average()
     }
 

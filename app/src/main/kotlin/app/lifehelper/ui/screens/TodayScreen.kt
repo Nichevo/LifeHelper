@@ -98,6 +98,9 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     val lastCheck = Feelings.latestToday(state, today)
     val mood = lastCheck?.mood ?: Journal.moodToday(state, today) ?: 3
     val stress = lastCheck?.stress ?: latest?.stress ?: 3
+    // Without a check-in those are only stand-ins, and shouldn't show up in averages.
+    val moodKnown = Journal.moodToday(state, today) != null
+    val stressKnown = lastCheck != null || latest?.stressKnown == true
     var whoRole by rememberSaveable { mutableStateOf<PersonRole?>(null) }
     var whoName by rememberSaveable { mutableStateOf<String?>(null) }
     var skips by rememberSaveable { mutableIntStateOf(0) }
@@ -150,6 +153,8 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
             text = answer.trim(),
             reflection = Reflections.forEntry(item, choice, answer, Memory.recall(state, Repo.byId, item, today)),
             variant = variant,
+            moodKnown = moodKnown,
+            stressKnown = stressKnown,
         )
         Repo.update { Journal.addEntry(it, entry) }
         safety = Safety.check(listOfNotNull(entry.text, entry.choice).joinToString(" "))
@@ -176,7 +181,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
         FeelingCheckInCard(state, today, onPanic = onPanic, onUnpack = { id -> onOpenPractice("tool:unpack:$id") })
     }
     val quick: @Composable () -> Unit = {
-        if (followUp != null) FollowUpCard(followUp.first, followUp.second, today, mood, stress)
+        if (followUp != null) FollowUpCard(followUp.first, followUp.second, today, mood, stress, moodKnown, stressKnown, onSafety = { safety = it })
         if (quickQuestion != null) QuickQuestionCard(quickQuestion, today)
         else if (moreQuestion != null) {
             if (chaining) {
@@ -403,7 +408,11 @@ private fun QuickQuestionCard(
 /** A short check-back on an answer from a few days ago. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FollowUpCard(original: Entry, item: LibraryItem, today: Long, mood: Int, stress: Int) {
+private fun FollowUpCard(
+    original: Entry, item: LibraryItem, today: Long,
+    mood: Int, stress: Int, moodKnown: Boolean, stressKnown: Boolean,
+    onSafety: (Safety.Level) -> Unit,
+) {
     var picked by rememberSaveable(original.id) { mutableStateOf<String?>(null) }
     var text by rememberSaveable(original.id) { mutableStateOf("") }
     val date = LocalDate.ofEpochDay(original.day).format(DateTimeFormatter.ofPattern("EEEE d MMMM"))
@@ -433,9 +442,13 @@ private fun FollowUpCard(original: Entry, item: LibraryItem, today: Long, mood: 
                     choice = picked,
                     text = text.trim(),
                     followUpOf = original.id,
+                    moodKnown = moodKnown,
+                    stressKnown = stressKnown,
                 )
                 Repo.update { Journal.addEntry(it, entry) }
-                Assistant.afterSave(entry.id, Safety.check(listOfNotNull(entry.text, entry.choice).joinToString(" ")))
+                val level = Safety.check(listOfNotNull(entry.text, entry.choice).joinToString(" "))
+                onSafety(level)
+                Assistant.afterSave(entry.id, level)
             }, Modifier.weight(1f), enabled = picked != null || text.isNotBlank())
             SecondaryButton("Not now", { Repo.update { Variety.skipFollowUp(it, original.id, today) } }, Modifier.weight(1f))
         }

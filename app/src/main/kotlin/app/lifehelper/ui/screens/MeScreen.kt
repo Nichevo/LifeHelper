@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -37,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,6 +58,7 @@ import app.lifehelper.core.ItemType
 import app.lifehelper.core.Variety
 import app.lifehelper.core.Track
 import app.lifehelper.data.Repo
+import app.lifehelper.notify.Reminders
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.ConnectionWebCard
 import app.lifehelper.ui.ReadingCards
@@ -353,6 +356,7 @@ private fun DataCard() {
     val scope = rememberCoroutineScope()
     var confirmErase by rememberSaveable { mutableStateOf(false) }
     var pass by remember { mutableStateOf("") }
+    var showPass by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
@@ -361,7 +365,7 @@ private fun DataCard() {
     val readable = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val ok = runCatching {
-            context.contentResolver.openOutputStream(uri)?.use { it.write(Repo.exportJson().toByteArray()) }
+            context.contentResolver.openOutputStream(uri)?.use { it.write(Repo.exportJson().toByteArray()) } ?: error("no stream")
         }.isSuccess
         toast(if (ok) "Exported" else "Export failed")
     }
@@ -369,7 +373,9 @@ private fun DataCard() {
         if (uri == null) return@rememberLauncherForActivityResult
         val chars = pass.toCharArray()
         busy = true
-        scope.launch {
+        // Not tied to this screen: the app may lock while the file picker is open, and a backup
+        // must still finish.
+        Assistant.scope.launch(Dispatchers.Main) {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     val bytes = Backup.encrypt(Repo.exportJson(), chars)
@@ -378,6 +384,7 @@ private fun DataCard() {
             }
             chars.fill(' ')
             busy = false
+            toast(if (ok) "Backup saved" else "Backup failed")
             message = if (ok) "Backup saved. Keep your passphrase safe: without it the backup can't be opened." else "Backup failed."
         }
     }
@@ -396,7 +403,7 @@ private fun DataCard() {
             busy = false
             message = result.fold(
                 onSuccess = { json ->
-                    runCatching { Repo.restore(json) }.fold({ "Restored." }, { "That file isn't a LifeHelper backup." })
+                    runCatching { Repo.restore(json) }.onSuccess { Reminders.scheduleAll(context) }.fold({ "Restored." }, { "That file isn't a LifeHelper backup." })
                 },
                 onFailure = { if (it is Backup.WrongPassphrase) "Wrong passphrase, or the file is damaged." else "Couldn't read that file." },
             )
@@ -413,9 +420,13 @@ private fun DataCard() {
             pass, { pass = it }, Modifier.fillMaxWidth(),
             label = { Text("Backup passphrase (at least ${Backup.MIN_PASSPHRASE} characters)") },
             singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
+            visualTransformation = if (showPass) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         )
+        if (pass.isNotEmpty()) {
+            // A typo here would lock the backup for good, so let it be checked.
+            TextButton(onClick = { showPass = !showPass }) { Text(if (showPass) "Hide passphrase" else "Show passphrase", color = Palette.TealDeep) }
+        }
         val passOk = pass.length >= Backup.MIN_PASSPHRASE && !busy
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton("Save backup", { backup.launch("lifehelper-${LocalDate.now()}.lhb") }, Modifier.weight(1f), enabled = passOk)
@@ -429,7 +440,7 @@ private fun DataCard() {
         if (confirmErase) {
             Hint("This deletes every entry, practice log and profile detail on this phone. It can't be undone.", Palette.Tense)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SecondaryButton("Erase for good", { Repo.eraseEverything(); confirmErase = false }, Modifier.weight(1f))
+                SecondaryButton("Erase for good", { Repo.eraseEverything(); Reminders.scheduleAll(context); confirmErase = false }, Modifier.weight(1f))
                 SecondaryButton("Keep my data", { confirmErase = false }, Modifier.weight(1f))
             }
         } else {
