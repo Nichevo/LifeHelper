@@ -20,6 +20,8 @@ object ProfileThemes {
         at("kind.kind")?.let { if (it < 40) add("self-criticism", "you can be hard on yourself") }
         at("sens.level")?.let { if (it > 62) { add("sensory", "noise and busy places take a lot out of you"); add("energy", "noise and busy places take a lot out of you") } }
         at("feel.express")?.let { if (it < 40) { add("needs", "you tend to keep feelings in"); add("communication", "you tend to keep feelings in") } }
+        at("comm.reading")?.let { if (it > 65) add("communication", "you like things said plainly rather than hinted") }
+        at("comm.think")?.let { if (it < 35) add("communication", "you like time to think before you talk") }
         at("att.worry.partner")?.let { if (it > 60) add("connection", "slow replies can bring some worry") }
         at("val.care")?.let { if (it > 65) add("connection", "caring for people close to you matters a lot to you") }
         val inward = listOfNotNull(at("type.ie"), at("b5.extra")).takeIf { it.isNotEmpty() }?.average()

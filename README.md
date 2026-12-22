@@ -9,7 +9,7 @@ needs and stressors that come up, and uses that to choose better prompts.
 
 The Me tab's Profiles section builds personality lenses (Myers-Briggs style, Big Five,
 attachment for each kind of relationship, conflict, love languages, handling feelings,
-self-compassion, values and sensory sensitivity) from clues in daily answers and check-ins.
+self-compassion, values, sensory sensitivity, communication and learning preferences) from clues in daily answers and check-ins.
 Each spectrum shows how sure the app is, what it is based on, and how it has changed.
 
 - Platform: Android (Kotlin, Jetpack Compose), built for a foldable phone.

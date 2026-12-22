@@ -39,6 +39,16 @@ enum class Lens(val title: String, val blurb: String, val note: String? = null) 
     @SerialName("self_kindness") SELF_KINDNESS("Self-compassion", "How you treat yourself when things go wrong."),
     @SerialName("values") VALUES("Values", "What matters most to you, from ten values found across many cultures."),
     @SerialName("sensory") SENSORY("Sensory sensitivity", "How much noise, crowds and busy days take out of you."),
+    @SerialName("communication") COMMUNICATION(
+        "How you communicate",
+        "How plainly you say things, how much detail you like, and how you like to talk things over.",
+        "Everyday habits rather than a type. They often shift with who you are talking to.",
+    ),
+    @SerialName("learning") LEARNING(
+        "How you like to learn",
+        "How you like to take new things in.",
+        "These are preferences. Research finds people don't learn better when taught in their favourite style, so use this to know yourself, not as a rule.",
+    ),
 }
 
 /** One spectrum in a lens. Values run 0 (left) to 100 (right). */
@@ -167,6 +177,17 @@ object Lenses {
         add(d("val.enjoyment", Lens.VALUES, "Less important", "More important", "Enjoyment"))
         add(d("val.status", Lens.VALUES, "Less important", "More important", "Status and control"))
         add(d("sens.level", Lens.SENSORY, "Barely notice", "Feel it strongly"))
+        add(d("comm.direct", Lens.COMMUNICATION, "Hint and soften", "Say it plainly"))
+        add(d("comm.detail", Lens.COMMUNICATION, "Short version", "Whole story"))
+        add(d("comm.reading", Lens.COMMUNICATION, "Read between the lines", "Like it spelled out"))
+        add(d("comm.think", Lens.COMMUNICATION, "Think first, then talk", "Think out loud"))
+        add(d("comm.listen", Lens.COMMUNICATION, "Listen and comfort", "Help fix it"))
+        add(d("comm.channel", Lens.COMMUNICATION, "By message", "Face to face or a call"))
+        add(d("learn.doing", Lens.LEARNING, "Read or watch first", "Jump in and try"))
+        add(d("learn.input", Lens.LEARNING, "Words", "Pictures and diagrams"))
+        add(d("learn.structure", Lens.LEARNING, "Step by step", "Big picture first"))
+        add(d("learn.social", Lens.LEARNING, "On my own", "With other people"))
+        add(d("learn.mistakes", Lens.LEARNING, "Get it right in private", "Fine to get it wrong"))
     }
 
     val byId: Map<String, Dim> = dims.associateBy { it.id }

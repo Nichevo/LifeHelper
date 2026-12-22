@@ -8112,6 +8112,28 @@
       "Being shown",
       "Taking notes",
       "Talking it through"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.doing",
+        "values": {
+          "Doing it": 85,
+          "Reading": 25,
+          "Videos": 30,
+          "Being shown": 40
+        },
+        "weight": 0.6
+      },
+      {
+        "dim": "learn.social",
+        "values": {
+          "Talking it through": 80,
+          "Being shown": 65,
+          "Reading": 35,
+          "Taking notes": 35
+        },
+        "weight": 0.5
+      }
     ]
   },
   {
@@ -8126,6 +8148,15 @@
     "choices": [
       "Read the manual",
       "Figure it out"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.doing",
+        "values": {
+          "Read the manual": 20,
+          "Figure it out": 80
+        }
+      }
     ]
   },
   {
@@ -8158,6 +8189,17 @@
       "Frustrating",
       "I avoid trying until I'm sure",
       "Depends who's watching"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.mistakes",
+        "values": {
+          "Fine, part of it": 85,
+          "Frustrating": 45,
+          "I avoid trying until I'm sure": 15,
+          "Depends who's watching": 35
+        }
+      }
     ]
   },
   {
@@ -8172,6 +8214,15 @@
     "choices": [
       "Call",
       "Text"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.channel",
+        "values": {
+          "Call": 80,
+          "Text": 20
+        }
+      }
     ]
   },
   {
@@ -8202,6 +8253,24 @@
     "choices": [
       "Straight to the point",
       "Small talk first"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct",
+        "values": {
+          "Straight to the point": 75,
+          "Small talk first": 40
+        },
+        "weight": 0.5
+      },
+      {
+        "dim": "comm.detail",
+        "values": {
+          "Straight to the point": 25,
+          "Small talk first": 60
+        },
+        "weight": 0.5
+      }
     ]
   },
   {
@@ -8216,6 +8285,16 @@
     "choices": [
       "All at once",
       "Gently"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct",
+        "values": {
+          "All at once": 80,
+          "Gently": 30
+        },
+        "weight": 0.7
+      }
     ]
   },
   {
@@ -8690,6 +8769,11 @@
     "choices": [
       "Reading or watching",
       "Doing it"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.doing"
+      }
     ]
   },
   {
@@ -8704,6 +8788,11 @@
     "choices": [
       "By message",
       "In person"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.channel"
+      }
     ]
   },
   {
@@ -10222,5 +10311,487 @@
       }
     ],
     "title": "Small sensory things"
+  },
+  {
+    "id": "qq-lens-comm-ask",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When I need something from someone, I…",
+    "choices": [
+      "Hint and hope they notice",
+      "Ask for it plainly"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct"
+      }
+    ],
+    "title": "Asking for something"
+  },
+  {
+    "id": "qq-lens-comm-upset",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When someone upsets me, I tell them…",
+    "choices": [
+      "Gently, or not at all",
+      "Plainly"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct"
+      },
+      {
+        "dim": "b5.agree",
+        "reverse": true,
+        "weight": 0.3
+      }
+    ],
+    "title": "When someone upsets me"
+  },
+  {
+    "id": "qq-lens-comm-feedback",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "Feedback: softened and kind, or plain and clear?",
+    "choices": [
+      "Softened and kind",
+      "Plain and clear"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.direct",
+        "values": {
+          "Softened and kind": 30,
+          "Plain and clear": 80
+        },
+        "weight": 0.6
+      },
+      {
+        "dim": "comm.reading",
+        "values": {
+          "Softened and kind": 40,
+          "Plain and clear": 70
+        },
+        "weight": 0.4
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-comm-day",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When I tell someone about my day, I give…",
+    "choices": [
+      "The short version",
+      "The whole story"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.detail"
+      }
+    ],
+    "title": "Telling about my day"
+  },
+  {
+    "id": "qq-lens-comm-explain",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When someone explains something to me, I want…",
+    "choices": [
+      "Just the main point",
+      "All the details"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.detail"
+      }
+    ],
+    "title": "Being told something"
+  },
+  {
+    "id": "qq-lens-comm-hints",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When someone drops a hint, I…",
+    "choices": [
+      "Usually pick it up",
+      "Often miss it, and would rather be told"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.reading"
+      }
+    ],
+    "title": "Hints"
+  },
+  {
+    "id": "qq-lens-comm-mean",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "I like it when people…",
+    "choices": [
+      "Leave some things unsaid",
+      "Say exactly what they mean"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.reading"
+      }
+    ],
+    "title": "Saying what you mean"
+  },
+  {
+    "id": "qq-lens-comm-reply",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When someone asks me something important, I…",
+    "choices": [
+      "Need time to think first",
+      "Work it out as I talk"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.think"
+      },
+      {
+        "dim": "type.ie",
+        "weight": 0.3
+      }
+    ],
+    "title": "Answering something important"
+  },
+  {
+    "id": "qq-lens-comm-plan",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "Before a big talk: plan what to say, or just start?",
+    "choices": [
+      "Plan what to say",
+      "Just start"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.think",
+        "values": {
+          "Plan what to say": 20,
+          "Just start": 80
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-comm-listen",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When someone tells me about a problem, I first…",
+    "choices": [
+      "Listen and comfort",
+      "Suggest what to do"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.listen"
+      },
+      {
+        "dim": "type.tf",
+        "reverse": true,
+        "weight": 0.3
+      }
+    ],
+    "title": "When someone shares a problem"
+  },
+  {
+    "id": "qq-lens-comm-want",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When I share a problem, I mostly want the other person to…",
+    "choices": [
+      "Just listen",
+      "Help me fix it"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.listen",
+        "weight": 0.7
+      }
+    ],
+    "title": "When I share a problem"
+  },
+  {
+    "id": "qq-lens-comm-hard-talk",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "A hard conversation is easier for me…",
+    "choices": [
+      "By message, where I can think",
+      "Face to face or on a call"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.channel"
+      }
+    ],
+    "title": "Hard conversations"
+  },
+  {
+    "id": "qq-lens-comm-catchup",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "Catching up with a friend: a call, or messages through the day?",
+    "choices": [
+      "A call",
+      "Messages through the day"
+    ],
+    "lenses": [
+      {
+        "dim": "comm.channel",
+        "values": {
+          "A call": 80,
+          "Messages through the day": 20
+        }
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-learn-gadget",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "With a new gadget, I…",
+    "choices": [
+      "Read the instructions first",
+      "Press buttons and see"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.doing"
+      }
+    ],
+    "title": "A new gadget"
+  },
+  {
+    "id": "qq-lens-learn-recipe",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "A new recipe: follow it exactly, or wing it?",
+    "choices": [
+      "Follow it exactly",
+      "Wing it"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.doing",
+        "values": {
+          "Follow it exactly": 30,
+          "Wing it": 75
+        },
+        "weight": 0.6
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-learn-directions",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "Directions are easiest for me as…",
+    "choices": [
+      "Written or spoken steps",
+      "A map or a picture"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.input"
+      }
+    ],
+    "title": "Directions"
+  },
+  {
+    "id": "qq-lens-learn-clicks",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "Something new clicks for me when I…",
+    "choices": [
+      "Read or hear it explained",
+      "See a diagram or an example"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.input"
+      }
+    ],
+    "title": "When it clicks"
+  },
+  {
+    "id": "qq-lens-learn-start",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When I learn something new, I like to start with…",
+    "choices": [
+      "The first step, then the next",
+      "The big picture, then the details"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.structure"
+      },
+      {
+        "dim": "type.sn",
+        "weight": 0.3
+      }
+    ],
+    "title": "Starting something new"
+  },
+  {
+    "id": "qq-lens-learn-course",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "this_or_that",
+    "text": "A course with a set path, or pick the bits I need?",
+    "choices": [
+      "A set path",
+      "Pick the bits I need"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.structure",
+        "values": {
+          "A set path": 25,
+          "Pick the bits I need": 70
+        },
+        "weight": 0.7
+      }
+    ]
+  },
+  {
+    "id": "qq-lens-learn-alone",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "I learn best…",
+    "choices": [
+      "On my own, at my own pace",
+      "With other people around"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.social"
+      }
+    ],
+    "title": "Where I learn best"
+  },
+  {
+    "id": "qq-lens-learn-stuck",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "When I get stuck learning something, I…",
+    "choices": [
+      "Keep at it alone",
+      "Ask someone"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.social"
+      }
+    ],
+    "title": "Getting stuck"
+  },
+  {
+    "id": "qq-lens-learn-watched",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "Trying something new in front of other people feels…",
+    "choices": [
+      "Uncomfortable until I'm good at it",
+      "Fine, even if I'm bad at it"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.mistakes"
+      }
+    ],
+    "title": "Trying in front of others"
+  },
+  {
+    "id": "qq-lens-learn-practise",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "profile",
+    "area": "personality",
+    "format": "spectrum",
+    "text": "I'd rather…",
+    "choices": [
+      "Practise in private until I've got it",
+      "Get it wrong a few times and learn"
+    ],
+    "lenses": [
+      {
+        "dim": "learn.mistakes"
+      }
+    ],
+    "title": "Practising"
   }
 ]
