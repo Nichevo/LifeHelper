@@ -17,6 +17,20 @@ object QuickStack {
 
         /** A casual lifestyle question. */
         data class JustForFun(override val item: LibraryItem) : Slot
+
+        /** A worry map question: rate a risk, or look into a gap between worry and risk. */
+        data class Worry(val question: WorryMap.Question) : Slot {
+            override val item: LibraryItem = LibraryItem(
+                id = "worry:" + question.risk.id,
+                type = ItemType.QUICK_QUESTION,
+                text = when (question) {
+                    is WorryMap.Question.Rate -> question.risk.text
+                    is WorryMap.Question.Why -> WorryMap.whyQuestion(question.point)
+                },
+                track = Track.STRESS,
+                approach = "Worry map",
+            )
+        }
     }
 
     data class Today(
@@ -40,16 +54,19 @@ object QuickStack {
         val followUp = Variety.dueFollowUp(state, byId, today)?.let { (e, item) -> Slot.FollowUp(e, item) }
         val aboutYou = ProfileLogic.nextQuickQuestion(state, library, today)?.let { Slot.AboutYou(it) }
         val forFun = ProfileLogic.nextQuickQuestion(state, library, today, lifestyle = true)?.let { Slot.JustForFun(it) }
-        // Profile-building questions first; a follow-up comes last.
-        val waiting = listOfNotNull(aboutYou, forFun, followUp)
+        val worry = WorryMap.next(state, today)?.let { Slot.Worry(it) }
+        // Profile-building questions first, then the worry map; a follow-up comes last.
+        val waiting = listOfNotNull(aboutYou, forFun, worry, followUp)
 
         val done = listOf(
             Variety.followUpDoneToday(state, today),
             ProfileLogic.quickQuestionDoneToday(state, today),
             ProfileLogic.quickQuestionDoneToday(state, today, lifestyle = true),
+            WorryMap.doneToday(state, today),
         ).count { it }
         val answeredToday = state.profile.answers.count { it.day == today } +
-            state.entries.count { it.day == today && it.followUpOf != null }
+            state.entries.count { it.day == today && it.followUpOf != null } +
+            state.worry.ratings.count { it.day == today } + state.worry.whys.count { it.day == today }
 
         return Today(
             current = waiting.firstOrNull(),
@@ -62,15 +79,19 @@ object QuickStack {
         )
     }
 
-    /** Extras alternate between about-you and just-for-fun, falling back to whichever is left. */
+    /** Extras take turns: about you, just for fun, then the worry map, falling back to whichever is left. */
     private fun more(state: JournalState, library: List<LibraryItem>, today: Long, answeredToday: Int): Slot? {
         val about = { ProfileLogic.nextQuickQuestion(state, library, today, more = true)?.let { Slot.AboutYou(it) } }
         val fun_ = { ProfileLogic.nextQuickQuestion(state, library, today, lifestyle = true, more = true)?.let { Slot.JustForFun(it) } }
-        return if (answeredToday % 2 == 0) about() ?: fun_() else fun_() ?: about()
+        val worry = { WorryMap.next(state, today, more = true)?.let { Slot.Worry(it) } }
+        val order = listOf(about, fun_, worry)
+        val start = answeredToday % order.size
+        return (order.drop(start) + order.take(start)).firstNotNullOfOrNull { it() }
     }
 
     fun skip(state: JournalState, slot: Slot, today: Long): JournalState = when (slot) {
         is Slot.FollowUp -> Variety.skipFollowUp(state, slot.original.id, today)
+        is Slot.Worry -> WorryMap.skip(state, slot.question, today)
         else -> ProfileLogic.skipQuickQuestion(state, slot.item, today)
     }
 

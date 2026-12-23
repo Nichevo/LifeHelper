@@ -14,6 +14,11 @@ Each spectrum shows how sure the app is, what it is based on, and how it has cha
 DISC, communication and conflict can also read differently with a partner, family, friends or at
 work: each group gets its own dot once it has a couple of answers of its own.
 
+The worry map (Practices) rates how much each risk worries you apart from how likely and how bad
+it would be, then shows where worry runs ahead of the risk and where a big risk gets little thought.
+One rating, or a question about a gap, comes each day in Today's questions, and old ratings come back
+every couple of months so the map shows change.
+
 - Platform: Android (Kotlin, Jetpack Compose), built for a foldable phone.
 - AI: on-device Gemini Nano through Google's ML Kit GenAI APIs, with rule-based fallbacks.
 - Privacy: everything stays on the phone, encrypted. No accounts, no analytics.

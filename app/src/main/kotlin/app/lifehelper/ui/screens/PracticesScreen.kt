@@ -36,6 +36,8 @@ import app.lifehelper.ui.PrimaryButton
 import app.lifehelper.ui.ScaleRow
 import app.lifehelper.ui.ScreenTitle
 import app.lifehelper.ui.SecondaryButton
+import app.lifehelper.ui.TOOL_WORRY_MAP
+import app.lifehelper.ui.WorryMapScreen
 import app.lifehelper.ui.theme.Palette
 
 @Composable
@@ -54,6 +56,7 @@ fun PracticesScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -
             openId == TOOL_THOUGHT -> ThoughtRecordScreen(onBack = { onOpen(null) })
             openId == TOOL_CARDS -> ConversationCardsScreen(onBack = { onOpen(null) })
             openId == TOOL_PARTNER -> PartnerQuestionsScreen(onBack = { onOpen(null) })
+            openId == TOOL_WORRY_MAP -> WorryMapScreen(onBack = { onOpen(null) })
             openId != null && openId.startsWith(TOOL_UNPACK) ->
                 UnpackScreen(openId.removePrefix(TOOL_UNPACK).removePrefix(":").ifEmpty { null }, onBack = { onOpen(null) })
             open != null -> PracticeDetail(open, onBack = { onOpen(null) })
@@ -84,6 +87,7 @@ private fun PracticeList(practices: List<LibraryItem>, onOpen: (String?) -> Unit
     ToolCard("Unpack a feeling", "What happened, the story, the body and the urge. Does it fit the facts?") { onOpen(TOOL_UNPACK) }
     ToolCard("Conversation cards", "Card decks for talking together. Best unfolded and propped up between you.") { onOpen(TOOL_CARDS) }
     ToolCard("Questions for ${partnerName(state) ?: "your partner"}", "Send a few this-or-that questions by message, then add the answers to compare.") { onOpen(TOOL_PARTNER) }
+    ToolCard("Worry map", "Rate how much risks worry you, apart from how likely and how bad. See where worry and risk come apart.") { onOpen(TOOL_WORRY_MAP) }
     ToolCard("Panic help", "A calm guide through a panic wave. Also on the home-screen widget.", onPanic)
     PastUnpacks()
     CardTitle("Skills")

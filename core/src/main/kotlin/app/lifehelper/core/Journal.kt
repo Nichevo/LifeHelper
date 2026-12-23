@@ -72,6 +72,8 @@ data class JournalState(
     val savedCards: List<String> = emptyList(),
     /** Questions sent to a partner, with their answers once typed in. */
     val partnerQuestions: List<PartnerQuestion> = emptyList(),
+    /** Worry map ratings and the reasons behind its gaps. */
+    val worry: WorryState = WorryState(),
 )
 
 @Serializable
