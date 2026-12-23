@@ -275,7 +275,7 @@ fun StrengthsEntryDialog(state: JournalState, onClose: () -> Unit) {
             Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 LhCard {
                     CardTitle("Paste it")
-                    Hint("One theme per line, in order, or lines like \"1 Ideation\".")
+                    Hint("One theme per line, in order, or lines like \"1 Harmony\".")
                     OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp))
                     PrimaryButton("Use this ranking", {
                         val (next, n) = StrengthsFinder.importText(Repo.state.value, text, Repo.today())

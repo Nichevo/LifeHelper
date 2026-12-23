@@ -80,7 +80,7 @@ object StrengthsFinder {
         state.copy(profile = state.profile.copy(themeRanks = emptyList(), themesDay = null))
 
     /**
-     * Reads a ranking from pasted text: either "1 Ideation" style lines, or theme names one per
+     * Reads a ranking from pasted text: either "1 Harmony" style lines, or theme names one per
      * line in order. Unknown lines are skipped.
      */
     fun parse(text: String): List<String> {
