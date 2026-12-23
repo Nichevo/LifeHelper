@@ -390,12 +390,17 @@ private val QuickStack.Slot.kindLabel: String
         is QuickStack.Slot.FollowUp -> "Following up"
         is QuickStack.Slot.AboutYou -> "About you"
         is QuickStack.Slot.JustForFun -> "Just for fun · " + (item.format?.label ?: "Pick one")
+        is QuickStack.Slot.Worry -> when (question) {
+            is app.lifehelper.core.WorryMap.Question.Rate -> "Worry map · rate one"
+            is app.lifehelper.core.WorryMap.Question.Why -> "Worry map · a gap to look at"
+        }
     }
 
 private fun QuickStack.Slot.nextLabel(): String = when (this) {
     is QuickStack.Slot.FollowUp -> "a follow-up on an earlier answer"
     is QuickStack.Slot.AboutYou -> "one about you"
     is QuickStack.Slot.JustForFun -> "one just for fun"
+    is QuickStack.Slot.Worry -> "one for your worry map"
 }
 
 /**
@@ -466,6 +471,7 @@ private fun TodaysQuestionsCard(
             is QuickStack.Slot.FollowUp -> FollowUpBody(slot.original, slot.item, today, mood, stress, moodKnown, stressKnown, followUpDraft, onFollowUpDraft, onSafety)
             is QuickStack.Slot.AboutYou -> QuickQuestionBody(slot.item, today)
             is QuickStack.Slot.JustForFun -> LifestyleBody(slot.item, today)
+            is QuickStack.Slot.Worry -> app.lifehelper.ui.WorryQuestionBody(slot.question, today, onSafety)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = { Repo.update { QuickStack.skip(it, slot, today) } }) { Text("Skip", color = Palette.Muted) }

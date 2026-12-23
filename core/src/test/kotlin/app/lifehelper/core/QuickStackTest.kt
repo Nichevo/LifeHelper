@@ -17,6 +17,7 @@ class QuickStackTest {
             s,
             Entry(id = "fu-${slot.original.id}", day = day, createdAt = day * 1000 + 1, promptId = slot.item.id, mood = 3, stress = 3, choice = "Better", followUpOf = slot.original.id),
         )
+        is QuickStack.Slot.Worry -> WorryMap.rate(s, slot.question.risk.id, 5, 5, 5, day)
         else -> ProfileLogic.answerQuickQuestion(s, slot.item, listOf(slot.item.choices.first()), day)
     }
 
@@ -27,27 +28,32 @@ class QuickStackTest {
         var t = QuickStack.build(s, library, byId, 105)
         assertIs<QuickStack.Slot.AboutYou>(t.current)
         assertEquals(1, t.position)
-        assertEquals(3, t.total)
-        assertEquals(2, t.upNext.size)
+        assertEquals(4, t.total)
+        assertEquals(3, t.upNext.size)
         assertNull(t.more)
 
         s = answer(s, t.current!!, 105)
         t = QuickStack.build(s, library, byId, 105)
         assertIs<QuickStack.Slot.JustForFun>(t.current)
         assertEquals(2, t.position)
-        assertEquals(3, t.total)
+        assertEquals(4, t.total)
 
         s = QuickStack.skip(s, t.current!!, 105)
         t = QuickStack.build(s, library, byId, 105)
-        assertIs<QuickStack.Slot.FollowUp>(t.current)
+        assertIs<QuickStack.Slot.Worry>(t.current)
         assertEquals(3, t.position)
-        assertEquals(3, t.total)
+
+        s = answer(s, t.current!!, 105)
+        t = QuickStack.build(s, library, byId, 105)
+        assertIs<QuickStack.Slot.FollowUp>(t.current)
+        assertEquals(4, t.position)
+        assertEquals(4, t.total)
 
         s = answer(s, t.current!!, 105)
         t = QuickStack.build(s, library, byId, 105)
         assertNull(t.current)
-        assertEquals(3, t.total)
-        assertEquals(2, t.answeredToday)
+        assertEquals(4, t.total)
+        assertEquals(3, t.answeredToday)
         val more = assertNotNull(t.more)
 
         // Extras keep coming, never repeat one from today, and alternate kinds.
@@ -57,10 +63,11 @@ class QuickStackTest {
         assertTrue(next::class != more::class)
     }
 
-    @Test fun withNoFollowUpTheSetIsTwo() {
+    @Test fun withNoFollowUpTheSetIsThree() {
         val t = QuickStack.build(JournalState(), library, byId, 5)
         assertIs<QuickStack.Slot.AboutYou>(t.current)
-        assertEquals(2, t.total)
+        assertEquals(3, t.total)
+        assertIs<QuickStack.Slot.Worry>(t.upNext.last())
     }
 
     @Test fun doneForNowLastsTheDay() {
