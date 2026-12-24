@@ -56,7 +56,7 @@ fun LivingPatterns(state: JournalState) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 val (bg, ink) = when (l.trend) {
                     Patterns.Trend.STRONGER -> Palette.TealSoft to Palette.TealDeep
-                    Patterns.Trend.STEADY -> Palette.Ground to Palette.Ink
+                    Patterns.Trend.STEADY, Patterns.Trend.NEW, Patterns.Trend.ON_AND_OFF -> Palette.Ground to Palette.Ink
                     Patterns.Trend.FADING -> Palette.WoundUp to Palette.WoundUpInk
                 }
                 Text(l.trend.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.background(bg, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp))

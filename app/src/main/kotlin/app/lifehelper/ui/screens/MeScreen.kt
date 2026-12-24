@@ -94,9 +94,9 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
     val tab by Navigation.meTab.collectAsState()
     val toggle: @Composable () -> Unit = {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SelectChip("Reading", tab == 0, { Navigation.meTab.value = 0 }, Modifier.weight(1f))
-            SelectChip("Profiles", tab == 1, { Navigation.meTab.value = 1 }, Modifier.weight(1f))
-            SelectChip("Details", tab == 2, { Navigation.meTab.value = 2 }, Modifier.weight(1f))
+            SelectChip("Reading", tab == 0, { Navigation.meTab.value = 0 }, Modifier.weight(1f), sidePadding = 4.dp)
+            SelectChip("Profiles", tab == 1, { Navigation.meTab.value = 1 }, Modifier.weight(1f), sidePadding = 4.dp)
+            SelectChip("Details", tab == 2, { Navigation.meTab.value = 2 }, Modifier.weight(1f), sidePadding = 4.dp)
         }
     }
     // Movable, so text being typed survives folding and unfolding.
@@ -110,11 +110,12 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
             else -> MeCards()
         }
     }
+    val web = rememberMovable { ConnectionWebCard(onOpenPractice, tall = isWide()) }
     if (isWide()) {
         Row(Modifier.fillMaxSize().padding(padding).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 ScreenTitle("Me", "Everything here stays on this phone. You can change any of it.")
-                ConnectionWebCard(onOpenPractice, tall = true)
+                web()
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 toggle()
@@ -130,7 +131,7 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
         ScreenTitle("Me", "Everything here stays on this phone. You can change any of it.")
         toggle()
         body()
-        if (tab == 0) ConnectionWebCard(onOpenPractice)
+        if (tab == 0) web()
     }
 }
 

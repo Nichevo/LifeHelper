@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,7 @@ import app.lifehelper.core.ThinkingTraps
 import app.lifehelper.core.ThoughtRecord
 import app.lifehelper.core.Tools
 import app.lifehelper.core.Unpack
+import app.lifehelper.core.Wording
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.Hint
@@ -285,7 +287,7 @@ fun UnpackScreen(checkId: String?, onBack: () -> Unit) {
         }
         if (fits != null) {
             if (fits == "fits") {
-                Hint("It fits. Act on the need behind it: ${f?.need?.lowercase() ?: "what matters here"}.", Palette.TealDeep)
+                Hint("It fits. Act on the need behind it: ${f?.need?.let(Wording::midSentence) ?: "what matters here"}.", Palette.TealDeep)
                 Field("What I'll do", opposite, { opposite = it }, "One clear, kind step.", minHeight = 56)
             } else {
                 Hint(
@@ -358,8 +360,8 @@ fun ConversationCardsScreen(onBack: () -> Unit) {
     val list: @Composable () -> Unit = {
         decks.forEach { d ->
             LhCard(Modifier.clickable { deckId = d.id }) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    CardTitle(d.title, if (d.id == deckId) Palette.TealDeep else Palette.Ink)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CardTitle(d.title, if (d.id == deckId) Palette.TealDeep else Palette.Ink, Modifier.weight(1f))
                     Hint("${d.cards.size} cards")
                 }
                 Hint(d.blurb)
@@ -398,8 +400,8 @@ private fun CardView(deck: CardDeck, savedKeys: List<String>) {
     val index = order[pos.coerceIn(0, order.lastIndex)]
     val card = deck.cards[index]
     val key = if (deck.id == "saved") savedKeys.getOrNull(index) else ConversationCards.key(deck, index)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Hint("${deck.title} · card ${pos.coerceIn(0, order.lastIndex) + 1} of ${deck.cards.size}")
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Hint("${deck.title} · card ${pos.coerceIn(0, order.lastIndex) + 1} of ${deck.cards.size}", modifier = Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             SelectChip("Shuffle", seed != 0, { seed = if (seed == 0) Random.nextInt(1, Int.MAX_VALUE) else 0; pos = 0 })
             SelectChip("Take turns", turns, { turns = !turns })

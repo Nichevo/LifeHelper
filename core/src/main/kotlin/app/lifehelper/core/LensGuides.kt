@@ -338,7 +338,7 @@ object LensGuides {
 
     private fun commEnds(d: Dim): List<TypeInfo> {
         val (l, r) = commLines[d.id] ?: (emptyList<String>() to emptyList())
-        val group = "${d.left} or ${d.right.lowercase()}"
+        val group = "${d.left} or ${Wording.midSentence(d.right)}"
         return listOf(
             TypeInfo("${d.id}:left", d.left, l.firstOrNull() ?: d.left, l.drop(1), group),
             TypeInfo("${d.id}:right", d.right, r.firstOrNull() ?: d.right, r.drop(1), group),
@@ -355,7 +355,7 @@ object LensGuides {
 
     private fun learnEnds(d: Dim): List<TypeInfo> {
         val (l, r) = learnLines[d.id] ?: (emptyList<String>() to emptyList())
-        val group = "${d.left} or ${d.right.lowercase()}"
+        val group = "${d.left} or ${Wording.midSentence(d.right)}"
         return listOf(
             TypeInfo("${d.id}:left", d.left, l.firstOrNull() ?: d.left, l.drop(1), group),
             TypeInfo("${d.id}:right", d.right, r.firstOrNull() ?: d.right, r.drop(1), group),

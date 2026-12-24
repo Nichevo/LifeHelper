@@ -28,19 +28,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.core.Entry
-import app.lifehelper.core.Variety
 import app.lifehelper.core.Feelings
 import app.lifehelper.core.Journal
-import app.lifehelper.ui.FeelingsWeekTab
-import app.lifehelper.ui.PatternsTab
-import app.lifehelper.ui.SelectChip
+import app.lifehelper.core.PersonRole
+import app.lifehelper.core.Variety
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
+import app.lifehelper.ui.FeelingsWeekTab
 import app.lifehelper.ui.Hint
-import app.lifehelper.ui.TagsView
 import app.lifehelper.ui.LhCard
+import app.lifehelper.ui.PatternsTab
 import app.lifehelper.ui.ScreenTitle
 import app.lifehelper.ui.SecondaryButton
+import app.lifehelper.ui.SelectChip
+import app.lifehelper.ui.TagsView
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -137,7 +138,7 @@ private fun EntryCard(e: Entry) {
             listOfNotNull(
                 LocalDate.ofEpochDay(e.day).format(dayFormat),
                 "mood ${e.mood}".takeIf { e.moodKnown }, "stress ${e.stress}".takeIf { e.stressKnown },
-                e.personName ?: e.personRole?.name?.lowercase(),
+                e.personName ?: e.personRole?.let { if (it == PersonRole.SELF) "me" else it.name.lowercase() },
             ).joinToString(" · "),
         )
         prompt?.let {

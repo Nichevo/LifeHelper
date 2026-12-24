@@ -112,6 +112,8 @@ object Reading {
         val text: String,
         /** What it came from, as short lines the person can look through. */
         val sources: List<String>,
+        /** What it was built from, in a few words. */
+        val basis: String,
     )
 
     val titles = mapOf(
@@ -162,7 +164,7 @@ object Reading {
             else -> "${part.label.lowercase()}s"
         }
         val text = if (whenText != null) "$word moments cluster on $whenText." else "$word has come up most often lately (${checks.size} times)."
-        return Line("lately", titles.getValue("lately"), text, checks.sortedByDescending { it.createdAt }.map(::checkSource))
+        return Line("lately", titles.getValue("lately"), text, checks.sortedByDescending { it.createdAt }.map(::checkSource), "From ${checks.size} check-ins")
     }
 
     private fun helps(state: JournalState, library: Map<String, LibraryItem>, today: Long): Line? {
@@ -172,7 +174,7 @@ object Reading {
             .filter { (_, logs) -> logs.size >= 2 && logs.mapNotNull { it.helped }.average() >= 4.0 }
             .forEach { (id, logs) ->
                 val title = library[id]?.title ?: return@forEach
-                things += title.lowercase() to "$title: helped ${"%.1f".format(logs.mapNotNull { it.helped }.average())}/5 over ${logs.size} times"
+                things += "\"$title\"" to "$title: helped ${"%.1f".format(logs.mapNotNull { it.helped }.average())}/5 over ${logs.size} times"
             }
         FactorPatterns.find(state, today).filter { it.helps && !it.early }.take(3).forEach {
             things += Feelings.tagText(it.tag) to "${it.tag}: ${it.headline().lowercase()}"
@@ -183,8 +185,7 @@ object Reading {
         if (calmer.size >= 2) things += "writing out a fairer thought" to "Thought records eased the feeling ${calmer.size} times"
         if (things.isEmpty()) return null
         val names = things.map { it.first }.distinct().take(3)
-        val joined = if (names.size == 1) names[0] else names.dropLast(1).joinToString(", ") + " and " + names.last()
-        return Line("helps", titles.getValue("helps"), joined.replaceFirstChar { it.uppercase() } + ".", things.map { it.second })
+        return Line("helps", titles.getValue("helps"), Wording.join(names).replaceFirstChar { it.uppercase() } + ".", things.map { it.second }, "From your check-ins, practices and tools")
     }
 
     private fun stuck(state: JournalState, today: Long): Line? {
@@ -204,7 +205,7 @@ object Reading {
             topTrap?.let { "${ThinkingTraps.label(it.key)}: ${it.value} times in thought records and entries" },
             topUrge?.let { u -> "Urge \"${u.key}\": from ${urges.filter { it.urge == u.key }.map { it.word }.distinct().joinToString(", ")}" },
         )
-        return Line("stuck", titles.getValue("stuck"), parts.joinToString(" "), sources)
+        return Line("stuck", titles.getValue("stuck"), parts.joinToString(" "), sources, "From your check-ins, answers and thought records")
     }
 
     private fun feelings(state: JournalState, today: Long): Line? {
@@ -229,7 +230,7 @@ object Reading {
         val sources = listOf("Feeling words: " + words.sorted().joinToString(", ")) +
             recent.filter { it.body.isNotEmpty() }.sortedByDescending { it.createdAt }.take(12)
                 .map { checkSource(it) + " · " + it.body.joinToString(", ") }
-        return Line("feelings", titles.getValue("feelings"), parts.joinToString(" "), sources)
+        return Line("feelings", titles.getValue("feelings"), parts.joinToString(" "), sources, "From your check-ins")
     }
 
     /** Replaces a line's text with the person's own words; an empty text hides the line. Null goes back to the rules. */

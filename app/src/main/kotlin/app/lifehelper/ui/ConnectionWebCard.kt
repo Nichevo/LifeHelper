@@ -22,7 +22,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -32,6 +35,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.core.ConnectionWeb
@@ -57,21 +61,35 @@ private fun toneWord(t: Tone?): String = when (t) {
     null -> "no clear tone"
 }
 
+private fun nodeRadius(kind: Kind): Dp = when (kind) {
+    Kind.ME -> 20.dp; Kind.PERSON -> 15.dp; Kind.TOPIC -> 11.dp; Kind.HELPER -> 11.dp; Kind.NEED -> 9.dp
+}
+
 /** Places me in the middle, people on an inner ring, everything else on an outer ring. */
-private fun layout(web: ConnectionWeb.Web, w: Float, h: Float): Map<String, Offset> {
+private fun layout(web: ConnectionWeb.Web, w: Float, h: Float, sideRoom: Float, endRoom: Float): Map<String, Offset> {
     val c = Offset(w / 2, h / 2)
-    val r = min(w, h) / 2
+    // An oval that fills the card, with room for the labels at its edges.
+    val rx = w / 2 - sideRoom
+    val ry = h / 2 - endRoom
     val people = web.nodes.filter { it.kind == Kind.PERSON }.sortedBy { it.group ?: "~" }
     val outer = web.nodes.filter { it.kind != Kind.PERSON && it.kind != Kind.ME }
     val pos = mutableMapOf(ConnectionWeb.ME to c)
-    fun ring(list: List<ConnectionWeb.Node>, radius: Float, start: Double) {
+    fun ring(list: List<ConnectionWeb.Node>, start: Double, radius: (Int) -> Float) {
         list.forEachIndexed { i, n ->
             val a = start + 2 * Math.PI * i / list.size.coerceAtLeast(1)
-            pos[n.id] = Offset(c.x + radius * cos(a).toFloat(), c.y + radius * sin(a).toFloat())
+            pos[n.id] = Offset(c.x + rx * radius(i) * cos(a).toFloat(), c.y + ry * radius(i) * sin(a).toFloat())
         }
     }
-    ring(people, r * 0.42f, -Math.PI / 2)
-    ring(outer, r * 0.80f, -Math.PI / 2 + Math.PI / outer.size.coerceAtLeast(1))
+    ring(people, -Math.PI / 2) { 0.45f }
+    // Neighbours sit at two depths, so their labels don't run into each other.
+    ring(outer, -Math.PI / 2 + Math.PI / outer.size.coerceAtLeast(1)) { i ->
+        when {
+            outer.size < 8 -> 1f
+            outer.size % 2 == 1 && i == outer.lastIndex -> 0.88f
+            i % 2 == 0 -> 1f
+            else -> 0.76f
+        }
+    }
     return pos
 }
 
@@ -114,7 +132,7 @@ fun ConnectionWebCard(onOpenPractice: (String) -> Unit, tall: Boolean = false) {
                     }
                 },
         ) {
-            val pos = layout(web, size.width, size.height)
+            val pos = layout(web, size.width, size.height, 38.dp.toPx(), 28.dp.toPx())
             positions.clear()
             positions.putAll(pos)
             val focus = selected
@@ -131,9 +149,7 @@ fun ConnectionWebCard(onOpenPractice: (String) -> Unit, tall: Boolean = false) {
                 val p = pos[n.id] ?: return@forEach
                 val on = focus == null || n.id == focus || web.edgesOf(focus).any { it.from == n.id || it.to == n.id }
                 val alpha = if (on) 1f else 0.3f
-                val radius = when (n.kind) {
-                    Kind.ME -> 20.dp; Kind.PERSON -> 15.dp; Kind.TOPIC -> 11.dp; Kind.HELPER -> 11.dp; Kind.NEED -> 9.dp
-                }.toPx()
+                val radius = nodeRadius(n.kind).toPx()
                 val fill = when (n.kind) {
                     Kind.ME -> Palette.Night; Kind.PERSON -> Palette.TealDeep; Kind.TOPIC -> Palette.Card
                     Kind.HELPER -> Palette.Mint; Kind.NEED -> Palette.TealSoft
@@ -141,10 +157,28 @@ fun ConnectionWebCard(onOpenPractice: (String) -> Unit, tall: Boolean = false) {
                 drawCircle(fill.copy(alpha = alpha), radius, p)
                 drawCircle(Palette.Ink.copy(alpha = 0.5f * alpha), radius, p, style = Stroke(1.dp.toPx()))
                 if (n.id == focus) drawCircle(Palette.Teal, radius + 4.dp.toPx(), p, style = Stroke(2.dp.toPx()))
+            }
+            val placed = mutableListOf<Rect>()
+            // Labels go on last, each on a light patch, so lines and circles don't cut through them.
+            web.nodes.forEach { n ->
+                val p = pos[n.id] ?: return@forEach
+                val on = focus == null || n.id == focus || web.edgesOf(focus).any { it.from == n.id || it.to == n.id }
+                val alpha = if (on) 1f else 0.3f
+                val radius = nodeRadius(n.kind).toPx()
                 val text = if (n.label.length > 16) n.label.take(15) + "…" else n.label
                 val m = measurer.measure(text, labelStyle.copy(color = labelStyle.color.copy(alpha = alpha)))
                 val x = (p.x - m.size.width / 2).coerceIn(0f, size.width - m.size.width)
-                val y = (p.y + radius + 2.dp.toPx()).coerceAtMost(size.height - m.size.height)
+                val edge = 2.dp.toPx()
+                val below = (p.y + radius + edge).coerceAtMost(size.height - m.size.height)
+                val above = (p.y - radius - edge - m.size.height).coerceAtLeast(0f)
+                // Under the circle, unless another label is already there.
+                fun at(y: Float) = Rect(Offset(x, y), Size(m.size.width.toFloat(), m.size.height.toFloat()))
+                val y = listOf(below, above).firstOrNull { c -> placed.none { it.overlaps(at(c)) } } ?: below
+                placed += at(y)
+                drawRoundRect(
+                    Palette.Card.copy(alpha = 0.8f * alpha), Offset(x - edge, y),
+                    Size(m.size.width + 2 * edge, m.size.height.toFloat()), CornerRadius(4.dp.toPx()),
+                )
                 drawText(m, topLeft = Offset(x, y))
             }
         }

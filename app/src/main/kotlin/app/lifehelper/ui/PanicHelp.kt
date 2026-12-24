@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import app.lifehelper.core.CrisisLines
 import app.lifehelper.core.Feelings
 import app.lifehelper.core.PanicLog
+import app.lifehelper.core.Wording
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.theme.Palette
 import java.util.UUID
@@ -102,7 +103,7 @@ fun PanicHelpScreen(source: String, onClose: () -> Unit) {
         }
         Text(
             "Saved to your check-ins so you can spot patterns." +
-                (line?.let { " Need to talk to someone? ${it.name} (${it.note.lowercase()})." } ?: ""),
+                (line?.let { " Need to talk to someone? ${it.name} (${Wording.midSentence(it.note)})." } ?: ""),
             color = Palette.NightMuted, fontSize = 13.sp,
         )
         line?.phone?.let { phone ->

@@ -133,15 +133,41 @@ object ProfileLogic {
         ProfileArea.COMMUNICATION -> "Talking and messaging"
     }
 
-    private fun factText(item: LibraryItem, area: ProfileArea, choice: String): String = when (area) {
-        ProfileArea.STRESS_SIGNALS -> "An early sign of stress for you: ${choice.lowercase()}"
-        ProfileArea.RECHARGE -> "You recharge with: ${choice.lowercase()}"
-        ProfileArea.SENSORY -> "Wears you down: ${choice.lowercase()}"
-        ProfileArea.CONFLICT -> "In conflict you tend to: ${choice.lowercase()}"
-        ProfileArea.CARE -> "You feel cared for through: ${choice.lowercase()}"
-        ProfileArea.VALUES -> "Something you value: ${choice.lowercase()}"
-        ProfileArea.FAMILY -> "From family: ${choice.lowercase()}"
-        else -> "${item.title ?: areaLabel(area)}: ${choice.lowercase()}"
+    /** Answers that say nothing about the person, so they add nothing to what the app knows. */
+    private val noAnswer = setOf("Prefer not to say", "Not sure")
+
+    /** What a tapped answer says about the person: the question's own lead-in, then the answer. */
+    private fun factText(item: LibraryItem, choice: String): String =
+        "${item.title ?: areaLabel(item.area!!)}: ${Wording.midSentence(choice)}"
+
+    /** The same for a dot on a spectrum or grid. Null if the answer doesn't match the question's kind. */
+    private fun scaledText(item: LibraryItem, answer: ProfileAnswer): String? {
+        val label = item.title ?: item.text.trimEnd('…', '.', ' ')
+        val usual = answer.usual ?: return null
+        if (item.format == Format.GRID && answer.y != null && item.choices.size >= 4) {
+            return "$label: ${spectrumPhrase(item.choices[0], item.choices[1], usual)}, and ${spectrumPhrase(item.choices[2], item.choices[3], answer.y)}"
+        }
+        if (item.format != Format.SPECTRUM || item.choices.size < 2) return null
+        val depends = if ((answer.high ?: usual) - (answer.low ?: usual) >= 30) ", depends on the day" else ""
+        return "$label: usually ${spectrumPhrase(item.choices[0], item.choices[1], usual)}$depends"
+    }
+
+    /**
+     * Brings saved answers the person hasn't edited up to the question's current wording. Earlier
+     * versions had one sentence per area, so some said the opposite of what was picked: "Quiet"
+     * for "Which helps you feel settled?" was kept as "Wears you down: quiet".
+     */
+    fun refreshFacts(state: JournalState, library: Map<String, LibraryItem>): JournalState {
+        val answers = state.profile.answers.associateBy { it.questionId }
+        val facts = state.profile.facts.mapNotNull { f ->
+            val item = f.questionId?.let { library[it] }
+            if (f.source != FactSource.QUICK_QUESTION || item == null) return@mapNotNull f
+            if (f.value in noAnswer) return@mapNotNull null
+            val text = answers[f.questionId]?.let { scaledText(item, it) }
+                ?: f.value?.takeIf { it in item.choices }?.let { factText(item, it) }
+            if (text == null) f else f.copy(text = text)
+        }
+        return if (facts == state.profile.facts) state else state.copy(profile = state.profile.copy(facts = facts))
     }
 
     /** Lifestyle questions have ids starting with this, so a skip can be told apart. */
@@ -202,28 +228,23 @@ object ProfileLogic {
 
     /** Words for where a spectrum answer sits. */
     fun spectrumPhrase(left: String, right: String, usual: Int): String = when {
-        usual <= 20 -> left.lowercase()
-        usual < 42 -> "closer to ${left.lowercase()}"
+        usual <= 20 -> Wording.midSentence(left)
+        usual < 42 -> "closer to ${Wording.midSentence(left)}"
         usual <= 58 -> "in between"
-        usual < 80 -> "closer to ${right.lowercase()}"
-        else -> right.lowercase()
+        usual < 80 -> "closer to ${Wording.midSentence(right)}"
+        else -> Wording.midSentence(right)
     }
 
     /** Saves a spectrum answer: a dot for usually, and an optional band for "it depends". */
     fun answerSpectrum(state: JournalState, item: LibraryItem, usual: Int, low: Int, high: Int, today: Long): JournalState {
         require(item.choices.size >= 2) { "spectrum ${item.id} needs two poles" }
         val u = usual.coerceIn(0, 100)
-        val lo = low.coerceIn(0, u)
-        val hi = high.coerceIn(u, 100)
-        val phrase = spectrumPhrase(item.choices[0], item.choices[1], u)
-        val depends = if (hi - lo >= 30) ", depends on the day" else ""
-        val label = item.title ?: item.text.trimEnd('…', '.', ' ')
         val value = when {
             u < 42 -> item.choices[0]
             u > 58 -> item.choices[1]
-            else -> "In between"
+            else -> IN_BETWEEN
         }
-        return saveScaled(state, item, ProfileAnswer(item.id, item.area!!, today, listOf(value), u, lo, hi), "$label: usually $phrase$depends", value, today)
+        return saveScaled(state, item, ProfileAnswer(item.id, item.area!!, today, listOf(value), u, low.coerceIn(0, u), high.coerceIn(u, 100)), value, today)
     }
 
     /** Saves a grid answer. Choices are left, right, bottom, top. */
@@ -231,21 +252,18 @@ object ProfileLogic {
         require(item.choices.size >= 4) { "grid ${item.id} needs four labels" }
         val gx = x.coerceIn(0, 100)
         val gy = y.coerceIn(0, 100)
-        val across = spectrumPhrase(item.choices[0], item.choices[1], gx)
-        val up = spectrumPhrase(item.choices[2], item.choices[3], gy)
-        val label = item.title ?: item.text.trimEnd('…', '.', ' ')
         val value = listOf(
             if (gx < 50) item.choices[0] else item.choices[1],
             if (gy < 50) item.choices[2] else item.choices[3],
         ).joinToString(", ")
-        return saveScaled(state, item, ProfileAnswer(item.id, item.area!!, today, listOf(value), gx, null, null, gy), "$label: $across, and $up", value, today)
+        return saveScaled(state, item, ProfileAnswer(item.id, item.area!!, today, listOf(value), gx, null, null, gy), value, today)
     }
 
-    private fun saveScaled(state: JournalState, item: LibraryItem, answer: ProfileAnswer, text: String, value: String, today: Long): JournalState {
+    private fun saveScaled(state: JournalState, item: LibraryItem, answer: ProfileAnswer, value: String, today: Long): JournalState {
         val previous = state.profile.answers.firstOrNull { it.questionId == item.id }
         val fact = ProfileFact(
             id = "qq:${item.id}",
-            text = text,
+            text = scaledText(item, answer) ?: factText(item, value),
             source = FactSource.QUICK_QUESTION,
             day = today,
             status = FactStatus.CONFIRMED,
@@ -272,10 +290,10 @@ object ProfileLogic {
         val area = requireNotNull(item.area) { "quick question ${item.id} has no area" }
         val answer = ProfileAnswer(item.id, area, today, choices)
         val kept = state.profile.facts.filterNot { it.questionId == item.id }
-        val newFacts = choices.map { c ->
+        val newFacts = choices.filterNot { it in noAnswer }.map { c ->
             ProfileFact(
                 id = "qq:${item.id}:$c",
-                text = factText(item, area, c),
+                text = factText(item, c),
                 source = FactSource.QUICK_QUESTION,
                 day = today,
                 status = FactStatus.CONFIRMED,
@@ -364,6 +382,9 @@ object ProfileLogic {
 
     fun setAreaOff(state: JournalState, area: ProfileArea, off: Boolean): JournalState =
         state.copy(profile = state.profile.copy(areasOff = if (off) state.profile.areasOff + area else state.profile.areasOff - area))
+
+    /** The value saved for a spectrum answer near the middle. */
+    const val IN_BETWEEN = "In between"
 
     private const val SKIP_PREFIX = "skip:"
 

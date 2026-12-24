@@ -49,6 +49,7 @@ import app.lifehelper.core.Feelings
 import app.lifehelper.core.JournalState
 import app.lifehelper.core.PersonRole
 import app.lifehelper.core.Quadrant
+import app.lifehelper.core.Wording
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalTime
@@ -343,7 +344,8 @@ fun FeelingCardView(check: FeelingCheck, change: ((FeelingCheck) -> FeelingCheck
     val f = Feelings.find(check.word) ?: return
     Text("WHAT IS IT TELLING ME?", color = Palette.Teal, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
     Text(f.word, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = quadrantInk(f.quadrant))
-    Hint(listOfNotNull(check.intensity?.let { "$it of 10" }, check.body.takeIf { it.isNotEmpty() }?.joinToString(", ")?.lowercase()).joinToString(" · "))
+    listOfNotNull(check.intensity?.let { "$it of 10" }, check.body.takeIf { it.isNotEmpty() }?.joinToString(", ", transform = Wording::midSentence))
+        .takeIf { it.isNotEmpty() }?.let { Hint(it.joinToString(" · ")) }
     Text(f.blurb, fontSize = 14.sp, color = Palette.Ink, lineHeight = 20.sp)
     InfoRow("The need behind it", f.need)
     InfoRow("The urge it brings", f.urge)

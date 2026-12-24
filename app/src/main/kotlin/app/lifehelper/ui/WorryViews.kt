@@ -43,6 +43,7 @@ import app.lifehelper.core.JournalState
 import app.lifehelper.core.Risk
 import app.lifehelper.core.RiskArea
 import app.lifehelper.core.Safety
+import app.lifehelper.core.Wording
 import app.lifehelper.core.WorryMap
 import app.lifehelper.core.WorryRating
 import app.lifehelper.data.Repo
@@ -156,8 +157,11 @@ private fun WorryPlot(points: List<WorryMap.Point>) {
     Canvas(Modifier.fillMaxWidth().aspectRatio(1f).semantics { contentDescription = description }) {
         val pad = 28.dp.toPx()
         val w = size.width - pad
-        val h = size.height - pad
-        fun at(x: Double, y: Double) = Offset(pad + (x / 10.0 * w).toFloat(), (h - y / 10.0 * h).toFloat())
+        // Room above for the axis label and for half a dot at the very top.
+        val top = 20.dp.toPx()
+        val right = 10.dp.toPx()
+        val h = size.height - pad - top
+        fun at(x: Double, y: Double) = Offset(pad + (x / 10.0 * (w - right)).toFloat(), (top + h - y / 10.0 * h).toFloat())
         val g = WorryMap.GAP
         // Bands: above the line worries more than the risk, below it less.
         val over = Path().apply {
@@ -171,12 +175,15 @@ private fun WorryPlot(points: List<WorryMap.Point>) {
         drawLine(Palette.Line, at(0.0, 0.0), at(10.0, 0.0), 2f)
         drawLine(Palette.Line, at(0.0, 0.0), at(0.0, 10.0), 2f)
         drawLine(Palette.Muted, at(0.0, 0.0), at(10.0, 10.0), 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f)))
-        drawText(measurer, "Worries you more", Offset(pad + 6f, 4f), label)
+        drawText(measurer, "Worries you more", Offset(pad + 6f, top + 4f), label)
         drawText(measurer, "Worries you less", at(5.6, 0.6), label)
-        drawText(measurer, "Worry ↑", Offset(0f, h / 2), label)
-        drawText(measurer, "Likelihood × impact →", Offset(pad + w / 3, h + 8.dp.toPx()), label)
+        drawText(measurer, "Worry ↑", Offset(0f, 0f), label)
+        drawText(measurer, "Likelihood × impact →", Offset(pad + w / 3, top + h + 8.dp.toPx()), label)
+        // Dots with close ratings are nudged apart so every number can be read.
+        val gap = 21.dp.toPx() / minOf(w - right, h) * 10.0
+        val spots = WorryMap.spread(points.map { it.size to it.rating.worry.toDouble() }, gap)
         points.forEachIndexed { i, p ->
-            val c = at(p.size, p.rating.worry.toDouble())
+            val c = at(spots[i].first, spots[i].second)
             drawCircle(worryColor(p.kind), 10.dp.toPx(), c)
             val t = measurer.measure("${i + 1}", num)
             drawText(t, topLeft = Offset(c.x - t.size.width / 2, c.y - t.size.height / 2))
@@ -299,7 +306,7 @@ private fun PointRow(state: JournalState, n: Int, p: WorryMap.Point, open: Boole
             Hint("Worry ${p.rating.worry} · risk ${WorryMap.rounded(p.size)} · $verdict", worryColor(p.kind))
             WorryMap.drift(p, ::monthOf)?.let { Hint(it) }
             WorryMap.reasonsNow(state, p).takeIf { it.isNotEmpty() }
-                ?.let { Hint("Why: " + it.joinToString(", ").lowercase()) }
+                ?.let { Hint("Why: " + it.joinToString("; ", transform = Wording::midSentence)) }
         }
         TextButton(onClick = onToggle) { Text(if (open) "Close" else "Re-rate", color = Palette.TealDeep) }
     }
