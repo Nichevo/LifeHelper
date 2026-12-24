@@ -278,8 +278,9 @@ fun StrengthsEntryDialog(state: JournalState, onClose: () -> Unit) {
                     Hint("One theme per line, in order, or lines like \"1 Harmony\".")
                     OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp))
                     PrimaryButton("Use this ranking", {
-                        val (next, n) = StrengthsFinder.importText(Repo.state.value, text, Repo.today())
-                        if (n > 0) { Repo.update { next }; text = "" }
+                        val pasted = text
+                        val n = StrengthsFinder.parse(pasted).size
+                        if (n > 0) { Repo.update { StrengthsFinder.importText(it, pasted, Repo.today()).first }; text = "" }
                         note = if (n > 0) "Added $n themes." else "No theme names found."
                     }, enabled = text.isNotBlank())
                     note?.let { Hint(it, Palette.TealDeep) }
@@ -346,17 +347,23 @@ fun HoganEntryDialog(state: JournalState, onClose: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     var taken by rememberSaveable { mutableStateOf(state.profile.hoganTaken ?: "") }
     var note by remember { mutableStateOf<String?>(null) }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    // Closing keeps a date typed without pressing Save.
+    val close = {
+        if (taken.trim() != (state.profile.hoganTaken ?: "")) Repo.update { Hogan.setTaken(it, taken) }
+        onClose()
+    }
+    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxSize().background(Palette.Ground)) {
-            EntryHeader("Your Hogan results", "These are your starting point. New answers move each scale from here, and what you enter stays as a record. It all stays on this phone.", lensAccent(Lens.HOGAN_HPI), onClose)
+            EntryHeader("Your Hogan results", "These are your starting point. New answers move each scale from here, and what you enter stays as a record. It all stays on this phone.", lensAccent(Lens.HOGAN_HPI), close)
             Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 LhCard {
                     CardTitle("Paste from the reports")
                     Hint("Copy all the text from a report and paste it here. Headings like \"PRUDENCE - HIGH\" or \"CAUTIOUS - MODERATE RISK\" are picked up.")
                     OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp))
                     PrimaryButton("Read these results", {
-                        val (next, n) = Hogan.importText(Repo.state.value, text, Repo.today())
-                        if (n > 0) { Repo.update { next }; text = "" }
+                        val pasted = text
+                        val n = Hogan.parse(pasted).size
+                        if (n > 0) { Repo.update { Hogan.importText(it, pasted, Repo.today()).first }; text = "" }
                         note = if (n > 0) "Found $n scales." else "No scale headings found."
                     }, enabled = text.isNotBlank())
                     note?.let { Hint(it, Palette.TealDeep) }
@@ -390,7 +397,7 @@ fun HoganEntryDialog(state: JournalState, onClose: () -> Unit) {
                     }
                 }
                 if (state.profile.hogan.isNotEmpty()) {
-                    TextButton(onClick = { Repo.update { Hogan.clear(it) } }) { Text("Clear all Hogan results", color = Palette.Tense) }
+                    TextButton(onClick = { Repo.update { Hogan.clear(it) }; taken = "" }) { Text("Clear all Hogan results", color = Palette.Tense) }
                 }
             }
         }

@@ -402,7 +402,9 @@ object Lenses {
         val mine = clues.filter { it.dim == dim.id && it.day <= asOf }.sortedBy { it.day }
         val myEdits = edits.filter { it.dim == dim.id && it.day <= asOf }
         val set = myEdits.filter { it.usual != null }.maxByOrNull { it.day }
-        val points = mine.map { Triple(it.value.toDouble(), it.weight, it.day) } +
+        // Where you put the dot sums up everything before it, so it lands where you put it. Newer clues move it from there.
+        val counted = if (set == null) mine else mine.filter { it.day > set.day }
+        val points = counted.map { Triple(it.value.toDouble(), it.weight, it.day) } +
             listOfNotNull(set?.let { Triple(it.usual!!.toDouble(), YOU_WEIGHT, it.day) })
         if (points.isEmpty()) return null
         val weights = points.map { (_, w, day) -> w * 0.5.pow((asOf - day) / HALF_LIFE_DAYS) }

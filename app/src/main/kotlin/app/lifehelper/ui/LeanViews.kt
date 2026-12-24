@@ -97,7 +97,7 @@ fun LeanCards(state: JournalState) {
 
 @Composable
 private fun StillFillingIn(state: JournalState, est: Map<String, Estimate>) {
-    val need = Lenses.needScores(state, Repo.byId)
+    val need = remember(state) { Lenses.needScores(state, Repo.byId) }
     val thin = need.entries.sortedBy { it.value }.firstOrNull { (est[it.key]?.sure ?: Sureness.EARLY) == Sureness.EARLY } ?: return
     val dim = Lenses.byId.getValue(thin.key)
     LhCard {

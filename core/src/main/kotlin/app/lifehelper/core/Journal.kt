@@ -140,9 +140,23 @@ object Journal {
     fun promptAnswered(state: JournalState, day: Long): Boolean =
         state.entries.any { it.day == day && it.followUpOf == null }
 
-    /** Distinct days with a feeling check-in or a written answer in the 7 days ending today. */
-    fun daysCheckedInThisWeek(state: JournalState, today: Long): Int =
-        (state.entries.map { it.day } + state.feelings.map { it.day }).filter { it in (today - 6)..today }.toSet().size
+    /** The day of every quick question and worry map answer: the ones that need no writing. */
+    private fun quickAnswerDays(state: JournalState): List<Long> =
+        state.profile.answers.map { it.day } + state.profile.answerHistory.map { it.day } +
+            state.worry.ratings.map { it.day } + state.worry.whys.map { it.day }
+
+    fun quickAnswers(state: JournalState, days: LongRange): Int = quickAnswerDays(state).count { it in days }
+
+    /** Whether any of the day's questions was answered: written, quick, worry map or follow-up. */
+    fun anythingAnswered(state: JournalState, day: Long): Boolean =
+        state.entries.any { it.day == day } || quickAnswers(state, day..day) > 0
+
+    /** Days in the range with a feeling check-in or any answer. */
+    fun daysActive(state: JournalState, days: LongRange): Int =
+        (state.entries.map { it.day } + state.feelings.map { it.day } + quickAnswerDays(state)).filter { it in days }.toSet().size
+
+    /** Distinct days with a feeling check-in or any answer in the 7 days ending today. */
+    fun daysCheckedInThisWeek(state: JournalState, today: Long): Int = daysActive(state, (today - 6)..today)
 
     /** Approaches the person marked as landing more often than not, and ones that mostly missed. */
     fun approachFeedback(state: JournalState, library: Map<String, LibraryItem>): Pair<Set<String>, Set<String>> {

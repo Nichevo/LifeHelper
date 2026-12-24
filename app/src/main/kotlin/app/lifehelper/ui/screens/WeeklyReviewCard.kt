@@ -43,7 +43,7 @@ fun WeeklyReviewCard(onOpenPractice: (String) -> Unit) {
 
     var aiSummary by remember(review.summary) { mutableStateOf<String?>(null) }
     LaunchedEffect(review.summary) {
-        if (review.entries + review.checkIns > 0 && Assistant.modelOn()) {
+        if (review.entries + review.checkIns + review.quickAnswers > 0 && Assistant.modelOn()) {
             aiSummary = WeeklyReview.checkSummary(
                 OnDeviceModel.generate(WeeklyReview.summaryPrompt(review), maxTokens = 140, temperature = 0.3f),
                 review,

@@ -45,6 +45,8 @@ data class Review(
     val underneath: String? = null,
     val body: String? = null,
     val hardTime: String? = null,
+    /** Quick questions and worry map answers this week. */
+    val quickAnswers: Int = 0,
 )
 
 data class Suggestion(val text: String, val practiceId: String?)
@@ -123,7 +125,7 @@ object WeeklyReview {
 
         val partial = Review(
             weekEnd = weekEnd,
-            daysAnswered = (week.map { it.day } + checks.map { it.day }).toSet().size,
+            daysAnswered = Journal.daysActive(state, range),
             entries = week.size,
             avgMood = avgMood,
             avgStress = avgStress,
@@ -141,6 +143,7 @@ object WeeklyReview {
             checkIns = checks.size,
             underneath = underneath?.let { "Under ${it.first.lowercase()} you found ${it.second.lowercase()} ${it.third} times." },
             body = body?.let { "${it.key} came with hard moments ${it.value} times." },
+            quickAnswers = Journal.quickAnswers(state, range),
             hardTime = hardPart?.let { "Hard moments came mostly in the ${it.key.label.lowercase()}." },
         )
         return partial.copy(summary = summary(partial))
@@ -158,12 +161,13 @@ object WeeklyReview {
     }
 
     private fun summary(r: Review): String {
-        if (r.entries == 0 && r.checkIns == 0) return "No entries this week. That's fine. One short check-in is enough to start again."
+        if (r.entries == 0 && r.checkIns == 0 && r.quickAnswers == 0) return "No entries this week. That's fine. One short check-in is enough to start again."
         val parts = mutableListOf<String>()
         val how = listOfNotNull(
             r.checkIns.takeIf { it > 0 }?.let { "$it feeling check-in${if (it == 1) "" else "s"}" },
             r.entries.takeIf { it > 0 }?.let { "$it written answer${if (it == 1) "" else "s"}" },
-        ).joinToString(" and ")
+            r.quickAnswers.takeIf { it > 0 }?.let { "$it quick answer${if (it == 1) "" else "s"}" },
+        ).let { if (it.size < 3) it.joinToString(" and ") else it.dropLast(1).joinToString(", ") + " and " + it.last() }
         parts += "You checked in on ${r.daysAnswered} of 7 days ($how)."
         r.avgStress?.let { s ->
             val change = r.stressChange

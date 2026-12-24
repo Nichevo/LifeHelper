@@ -92,9 +92,10 @@ object ReminderPlan {
         val moodLogged = state.moodLogs.any { it.day == today } || state.feelings.any { it.day == today }
         return when (kind) {
             ReminderKind.MORNING -> !answered && !moodLogged
-            ReminderKind.EVENING -> !answered
+            // Writing is optional, so any of the day's questions counts.
+            ReminderKind.EVENING -> !Journal.anythingAnswered(state, today)
             ReminderKind.MIDDAY -> true
-            ReminderKind.WEEKLY -> state.weeklyNotes.none { it.weekEnd >= today && it.weekEnd - today < 7 }
+            ReminderKind.WEEKLY -> WeeklyReview.noteWeekEnd(today).let { end -> state.weeklyNotes.none { it.weekEnd == end } }
         }
     }
 

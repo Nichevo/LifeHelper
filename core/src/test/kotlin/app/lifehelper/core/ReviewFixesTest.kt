@@ -105,7 +105,8 @@ class ReviewFixesTest {
         val s = JournalState(entries = listOf(entry("a", 95), entry("b", 100).copy(followUpOf = "a")))
         assertFalse(WidgetSummary.build(s, library, 100).checkedIn)
         assertNotNull(WidgetSummary.build(s, library, 100).promptId)
-        assertTrue(ReminderPlan.shouldShow(ReminderKind.EVENING, s, 100))
+        // The evening reminder is about any of the day's questions, and a follow-up is one of them.
+        assertFalse(ReminderPlan.shouldShow(ReminderKind.EVENING, s, 100))
     }
 
     @Test fun widgetShowsTheWordingTheAppOpensWith() {

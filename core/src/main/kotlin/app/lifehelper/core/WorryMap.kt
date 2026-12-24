@@ -20,7 +20,13 @@ enum class RiskArea(val label: String) {
 
 /** One thing that could go wrong. Built-in ones live in [WorryMap.builtIn]; you can add your own. */
 @Serializable
-data class Risk(val id: String, val text: String, val area: RiskArea)
+data class Risk(
+    val id: String,
+    val text: String,
+    val area: RiskArea,
+    /** Builds up over years, so "how likely in the next year" would always make it look small. */
+    val slow: Boolean = false,
+)
 
 /** One rating of a risk, each 0 to 10. Kept every time, so the map can show change. */
 @Serializable
@@ -29,7 +35,7 @@ data class WorryRating(
     val day: Long,
     /** How much it worries you. */
     val worry: Int,
-    /** How likely it is in the next year or so. */
+    /** How likely it is: in the next year or so, or over the coming years for a slow risk. */
     val likelihood: Int,
     /** How bad it would be if it happened. */
     val impact: Int,
@@ -75,8 +81,8 @@ object WorryMap {
         Risk("family-ill", "A parent or relative becoming ill", RiskArea.FAMILY),
         Risk("home-road", "An accident on the road", RiskArea.HOME),
         Risk("self-letdown", "Letting people down", RiskArea.SELF),
-        Risk("health-slow", "Too little sleep or movement adding up over years", RiskArea.HEALTH),
-        Risk("money-later", "Not having enough put aside for later in life", RiskArea.MONEY),
+        Risk("health-slow", "Too little sleep or movement adding up over years", RiskArea.HEALTH, slow = true),
+        Risk("money-later", "Not having enough put aside for later in life", RiskArea.MONEY, slow = true),
         Risk("work-burnout", "Burning out", RiskArea.WORK),
         Risk("rel-repair", "A falling-out that never gets repaired", RiskArea.RELATIONSHIPS),
         Risk("family-rift", "Drifting apart from family", RiskArea.FAMILY),
@@ -122,6 +128,12 @@ object WorryMap {
     const val MEANING_QUESTION = "If it happened, what would it mean about you or us?"
 
     enum class Kind { OVER, BLIND, MATCHED }
+
+    /** How a kind of gap is saved in [WorryWhy.kind]. */
+    private fun kindKey(kind: Kind): String = if (kind == Kind.BLIND) "blind" else "over"
+
+    fun likelihoodQuestion(risk: Risk): String =
+        if (risk.slow) "How likely over the coming years" else "How likely in the next year or so"
 
     /** Where one risk sits on the map, from its latest rating. */
     data class Point(
@@ -194,7 +206,7 @@ object WorryMap {
 
         val why = points(state).firstOrNull { p ->
             p.kind != Kind.MATCHED && !touchedToday(WHY_PREFIX, p.risk.id) &&
-                state.worry.whys.none { it.riskId == p.risk.id && today - it.day < WHY_REST_DAYS } &&
+                state.worry.whys.none { it.riskId == p.risk.id && it.kind == kindKey(p.kind) && today - it.day < WHY_REST_DAYS } &&
                 (state.shown[WHY_PREFIX + p.risk.id]?.let { today - it >= 7 } ?: true)
         }
         if (why != null) return Question.Why(why.risk, why)
@@ -217,7 +229,7 @@ object WorryMap {
     }
 
     fun answerWhy(state: JournalState, riskId: String, kind: Kind, reasons: List<String>, meaning: String, today: Long): JournalState {
-        val w = WorryWhy(riskId, today, if (kind == Kind.BLIND) "blind" else "over", reasons, meaning.trim().take(1000))
+        val w = WorryWhy(riskId, today, kindKey(kind), reasons, meaning.trim().take(1000))
         val kept = state.worry.whys.filterNot { it.riskId == riskId && it.day == today }
         return Journal.markShown(state.copy(worry = state.worry.copy(whys = kept + w)), WHY_PREFIX + riskId, today)
     }
@@ -235,10 +247,26 @@ object WorryMap {
 
     // ---------------- Your own risks ----------------
 
-    fun addRisk(state: JournalState, text: String, area: RiskArea, id: String): JournalState {
+    /** Adds a risk of your own. One that's already there isn't doubled: if it was hidden, it comes back. */
+    fun addRisk(state: JournalState, text: String, area: RiskArea, id: String, slow: Boolean = false): JournalState {
         val t = text.trim().take(80)
-        if (t.isEmpty() || risks(state).any { it.text.equals(t, ignoreCase = true) }) return state
-        return state.copy(worry = state.worry.copy(custom = state.worry.custom + Risk("own-$id", t, area)))
+        if (t.isEmpty()) return state
+        (builtIn + state.worry.custom).firstOrNull { it.text.equals(t, ignoreCase = true) }?.let { return setOff(state, it.id, false) }
+        return state.copy(worry = state.worry.copy(custom = state.worry.custom + Risk("own-$id", t, area, slow)))
+    }
+
+    /** Deletes a risk you added, with its ratings and reasons. Built-in ones can only be hidden. */
+    fun removeOwn(state: JournalState, riskId: String): JournalState {
+        if (state.worry.custom.none { it.id == riskId }) return state
+        val w = state.worry
+        return state.copy(
+            worry = w.copy(
+                custom = w.custom.filterNot { it.id == riskId },
+                ratings = w.ratings.filterNot { it.riskId == riskId },
+                whys = w.whys.filterNot { it.riskId == riskId },
+                off = w.off - riskId,
+            ),
+        )
     }
 
     fun setOff(state: JournalState, riskId: String, off: Boolean): JournalState =
@@ -265,6 +293,11 @@ object WorryMap {
         if (abs(d) < 2) return null
         return "Worry ${first.worry} in ${monthOf(first.day)}, ${p.rating.worry} now"
     }
+
+    /** The latest reasons that go with the gap as it is now. Older ones, from when it leaned the other way, don't count. */
+    fun reasonsNow(state: JournalState, p: Point): List<String> =
+        if (p.kind == Kind.MATCHED) emptyList()
+        else state.worry.whys.filter { it.riskId == p.risk.id && it.kind == kindKey(p.kind) }.maxByOrNull { it.day }?.reasons.orEmpty()
 
     /** Reasons picked across all the "why" answers, most common first: your usual worry drivers. */
     fun drivers(state: JournalState): List<Pair<String, Int>> =

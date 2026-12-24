@@ -74,6 +74,7 @@ import app.lifehelper.ui.SafetyDialog
 import app.lifehelper.ui.ScreenTitle
 import app.lifehelper.ui.SecondaryButton
 import app.lifehelper.ui.SelectChip
+import app.lifehelper.ui.rememberMovable
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -190,7 +191,8 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
             }
         }
     }
-    val feelings: @Composable () -> Unit = {
+    // Movable, so a half-moved slider or half-written note survives folding and unfolding.
+    val feelings = rememberMovable {
         FeelingCheckInCard(state, today, onPanic = onPanic, onUnpack = { id -> onOpenPractice("tool:unpack:$id") })
     }
     val stressNow: @Composable () -> Unit = {
@@ -204,18 +206,23 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     val writing = current != null && (writeOpen || widgetAsked)
     var showReflection by rememberSaveable { mutableStateOf(false) }
     // The profile-building questions, one at a time.
-    val questions: @Composable () -> Unit = {
+    val questions = rememberMovable {
         TodaysQuestionsCard(state, quick, today, mood, stress, moodKnown, stressKnown, followUpDraft, { followUpDraft = it }, chaining, onChain = { chaining = it }, onSafety = { safety = it })
     }
-    val write: @Composable () -> Unit = {
+    val write = rememberMovable {
         WriteAboutItBox(
             item = current?.item,
             variant = variant,
             reasons = current?.reasons ?: emptyList(),
             open = writing,
+            hasDraft = answer.isNotBlank() || choice != null,
             onOpen = { o ->
                 writeOpen = o
-                if (!o) { answer = ""; choice = null; pinned = null; Navigation.preferredPrompt.value = null }
+                if (!o) {
+                    // Closing keeps a draft, with its question, for later.
+                    if (answer.isBlank() && choice == null) pinned = null
+                    Navigation.preferredPrompt.value = null
+                }
             },
             answered = todays.size,
             onReadReflection = { showReflection = !showReflection },
@@ -267,6 +274,7 @@ private fun WriteAboutItBox(
     variant: Int,
     reasons: List<String>,
     open: Boolean,
+    hasDraft: Boolean,
     onOpen: (Boolean) -> Unit,
     answered: Int,
     onReadReflection: () -> Unit,
@@ -288,14 +296,14 @@ private fun WriteAboutItBox(
                         label("WRITTEN TODAY · $answered")
                         Text("Your reflection is ready.", color = Palette.NightText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     } else {
-                        label("WRITE ABOUT IT · OPTIONAL")
+                        label(if (hasDraft) "WRITE ABOUT IT · DRAFT KEPT" else "WRITE ABOUT IT · OPTIONAL")
                         Text(Variety.text(item!!, variant), color = Palette.NightText, fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 21.sp)
                     }
                 }
-                Text(if (answered > 0) "Read" else "Open", color = Palette.Mint, fontWeight = FontWeight.Bold)
+                Text(if (answered > 0) "Read" else if (hasDraft) "Continue" else "Open", color = Palette.Mint, fontWeight = FontWeight.Bold)
             }
             if (answered > 0 && item != null) {
-                TextButton(onClick = { onOpen(true) }) { Text("Write about another question", color = Palette.Mint) }
+                TextButton(onClick = { onOpen(true) }) { Text(if (hasDraft) "Continue your draft" else "Write about another question", color = Palette.Mint) }
             }
         }
         return
@@ -476,7 +484,9 @@ private fun TodaysQuestionsCard(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = { Repo.update { QuickStack.skip(it, slot, today) } }) { Text("Skip", color = Palette.Muted) }
             TextButton(onClick = {
-                if (chaining) onChain(false) else Repo.update { QuickStack.pause(it, today) }
+                onChain(false)
+                // While the day's own set is showing, folding it away is what was asked, even if extras were open.
+                if (quick.current != null || !chaining) Repo.update { QuickStack.pause(it, today) }
             }) { Text("Done for now", color = Palette.TealDeep, fontWeight = FontWeight.Bold) }
         }
         if (quick.upNext.isNotEmpty()) {
