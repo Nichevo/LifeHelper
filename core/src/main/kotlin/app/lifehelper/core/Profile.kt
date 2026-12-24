@@ -167,7 +167,9 @@ object ProfileLogic {
         val questions = library.filter {
             it.type == ItemType.QUICK_QUESTION && it.area != null && it.area.lifestyle == lifestyle && it.area !in state.profile.areasOff &&
                 // When chaining, nothing already answered or skipped today comes back.
-                !(more && state.shown[it.id] == today)
+                !(more && state.shown[it.id] == today) &&
+                // A question that only feeds sections the person hid has nothing left to fill in.
+                (it.lenses.isEmpty() || it.lenses.any { l -> Lenses.byId[l.dim]?.lens !in state.profile.lensesOff })
         }
         if (questions.isEmpty()) return null
         val countByArea = state.profile.answers.groupingBy { it.area }.eachCount()

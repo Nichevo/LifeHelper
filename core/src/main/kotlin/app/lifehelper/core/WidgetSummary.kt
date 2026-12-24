@@ -9,7 +9,7 @@ import kotlin.random.Random
 data class WidgetSummary(
     val private: Boolean,
     val checkedIn: Boolean,
-    /** Days in the last 7 with a feeling check-in or an answered prompt. */
+    /** Days in the last 7 with a feeling check-in or any answer. */
     val daysThisWeek: Int,
     val checkInsToday: Int,
     val checkInsWeek: Int,

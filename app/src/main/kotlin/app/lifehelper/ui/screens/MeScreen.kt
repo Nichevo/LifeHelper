@@ -24,6 +24,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
@@ -72,6 +73,7 @@ import app.lifehelper.ui.PrimaryButton
 import app.lifehelper.ui.ScreenTitle
 import app.lifehelper.ui.SecondaryButton
 import app.lifehelper.ui.SelectChip
+import app.lifehelper.ui.rememberMovable
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalDate
 import java.util.UUID
@@ -97,7 +99,8 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
             SelectChip("Details", tab == 2, { Navigation.meTab.value = 2 }, Modifier.weight(1f))
         }
     }
-    val body: @Composable () -> Unit = {
+    // Movable, so text being typed survives folding and unfolding.
+    val body = rememberMovable {
         when (tab) {
             0 -> ReadingCards(state)
             1 -> {
@@ -199,6 +202,8 @@ private fun ProgressCard() {
     }
 }
 
+private const val FACTS_SHOWN = 8
+
 @Composable
 private fun FactsCard() {
     val state by Repo.state.collectAsState()
@@ -209,7 +214,12 @@ private fun FactsCard() {
         CardTitle("What I know about me")
         Hint("From your answers and your own notes. Confirm, edit or remove anything.")
         if (facts.isEmpty()) Hint("Nothing yet. Answer a quick question on Today to start.")
-        facts.forEach { FactRow(it) }
+        // Every quick answer adds a line, so older ones open on request.
+        var all by rememberSaveable { mutableStateOf(false) }
+        (if (all) facts else facts.take(FACTS_SHOWN)).forEach { key(it.id) { FactRow(it) } }
+        if (facts.size > FACTS_SHOWN) {
+            TextButton(onClick = { all = !all }) { Text(if (all) "Show fewer" else "Show all ${facts.size}", color = Palette.TealDeep) }
+        }
         if (adding) {
             OutlinedTextField(newText, { newText = it }, Modifier.fillMaxWidth(), label = { Text("Something true about me") })
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -428,8 +438,10 @@ private fun DataCard() {
             TextButton(onClick = { showPass = !showPass }) { Text(if (showPass) "Hide passphrase" else "Show passphrase", color = Palette.TealDeep) }
         }
         val passOk = pass.length >= Backup.MIN_PASSPHRASE && !busy
+        // If the saved data could not be opened there is nothing real to back up.
+        val canSave = passOk && Repo.loadError == null
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PrimaryButton("Save backup", { backup.launch("lifehelper-${LocalDate.now()}.lhb") }, Modifier.weight(1f), enabled = passOk)
+            PrimaryButton("Save backup", { backup.launch("lifehelper-${LocalDate.now()}.lhb") }, Modifier.weight(1f), enabled = canSave)
             SecondaryButton("Restore", { if (passOk) restore.launch(arrayOf("*/*")) else toast("Enter the backup's passphrase first") }, Modifier.weight(1f))
         }
         if (busy) Hint("Working…", Palette.TealDeep)

@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,6 +31,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -82,30 +83,33 @@ fun WorryRater(risk: Risk, last: WorryRating?, today: Long, onSaved: () -> Unit 
     var worry by rememberSaveable(risk.id) { mutableIntStateOf(last?.worry ?: 5) }
     var likely by rememberSaveable(risk.id) { mutableIntStateOf(last?.likelihood ?: 5) }
     var impact by rememberSaveable(risk.id) { mutableIntStateOf(last?.impact ?: 5) }
+    // Three untouched sliders would save as a real 5, 5 and 5.
+    var touched by rememberSaveable(risk.id) { mutableStateOf(last != null) }
     last?.let {
         Hint("Last time, in ${monthOf(it.day)}: worry ${it.worry}, likely ${it.likelihood}, impact ${it.impact}. Has it moved?", Palette.TealDeep)
     }
-    TenSlider("How much it worries you", "Not at all", "A lot", worry) { worry = it }
+    TenSlider("How much it worries you", "Not at all", "A lot", worry) { worry = it; touched = true }
     Hint("Now leave the feeling aside for these two.")
-    TenSlider("How likely in the next year or so", "Very unlikely", "Very likely", likely) { likely = it }
-    TenSlider("How bad it would be", "Minor", "Life-changing", impact) { impact = it }
+    TenSlider(WorryMap.likelihoodQuestion(risk), "Very unlikely", "Very likely", likely) { likely = it; touched = true }
+    TenSlider("How bad it would be", "Minor", "Life-changing", impact) { impact = it; touched = true }
     PrimaryButton("Save", {
         Repo.update { WorryMap.rate(it, risk.id, worry, likely, impact, today) }
         onSaved()
-    }, Modifier.fillMaxWidth())
+    }, Modifier.fillMaxWidth(), enabled = touched)
+    if (!touched) Hint("Move a slider to save.")
 }
 
 /** Why a gap is there: pick reasons, and for an over-worry, follow it down. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WorryWhyBody(point: WorryMap.Point, today: Long, onSafety: (Safety.Level) -> Unit) {
-    val picked = remember(point.risk.id) { mutableStateListOf<String>() }
+    var picked by rememberSaveable(point.risk.id) { mutableStateOf(listOf<String>()) }
     var meaning by rememberSaveable(point.risk.id) { mutableStateOf("") }
     Hint("You rated it worry ${point.rating.worry}, likely ${point.rating.likelihood}, impact ${point.rating.impact}.")
     Hint("Pick any that fit.")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         WorryMap.reasonsFor(point.kind).forEach { c ->
-            SelectChip(c, c in picked, { if (c in picked) picked.remove(c) else picked.add(c) }, pill = false)
+            SelectChip(c, c in picked, { picked = if (c in picked) picked - c else picked + c }, pill = false)
         }
     }
     if (point.kind == WorryMap.Kind.OVER) {
@@ -114,7 +118,7 @@ fun WorryWhyBody(point: WorryMap.Point, today: Long, onSafety: (Safety.Level) ->
         OutlinedTextField(meaning, { meaning = it }, Modifier.fillMaxWidth(), placeholder = { Text("Optional") })
     }
     PrimaryButton("Save", {
-        Repo.update { WorryMap.answerWhy(it, point.risk.id, point.kind, picked.toList(), meaning, today) }
+        Repo.update { WorryMap.answerWhy(it, point.risk.id, point.kind, picked, meaning, today) }
         val level = Safety.check(meaning)
         if (level != Safety.Level.NONE) onSafety(level)
     }, Modifier.fillMaxWidth(), enabled = picked.isNotEmpty() || meaning.isNotBlank())
@@ -148,7 +152,8 @@ private fun WorryPlot(points: List<WorryMap.Point>) {
     val measurer = rememberTextMeasurer()
     val label = TextStyle(fontSize = 10.sp, color = Palette.Muted)
     val num = TextStyle(fontSize = 10.sp, color = Color.White, fontWeight = FontWeight.Bold)
-    Canvas(Modifier.fillMaxWidth().aspectRatio(1f)) {
+    val description = "Worry map. " + points.mapIndexed { i, p -> "${i + 1}: worry ${p.rating.worry}, risk ${WorryMap.rounded(p.size)}" }.joinToString("; ")
+    Canvas(Modifier.fillMaxWidth().aspectRatio(1f).semantics { contentDescription = description }) {
         val pad = 28.dp.toPx()
         val w = size.width - pad
         val h = size.height - pad
@@ -194,6 +199,7 @@ fun WorryMapScreen(onBack: () -> Unit) {
     var rating by rememberSaveable { mutableStateOf<String?>(null) }
     var adding by rememberSaveable { mutableStateOf("") }
     var addArea by rememberSaveable { mutableStateOf(RiskArea.SELF) }
+    var addSlow by rememberSaveable { mutableStateOf(false) }
     var showOff by rememberSaveable { mutableStateOf(false) }
     var safety by remember { mutableStateOf(Safety.Level.NONE) }
     if (safety != Safety.Level.NONE) SafetyDialog(safety) { safety = Safety.Level.NONE }
@@ -216,7 +222,7 @@ fun WorryMapScreen(onBack: () -> Unit) {
     WorryMap.matchedPair(state)?.let { (hi, lo) ->
         LhCard(dark = true) {
             Hint("Compare a pair", Palette.NightMuted)
-            CardTitle("\"${hi.risk.text}\" and \"${lo.risk.text}\" are about the same size for you, but only the first worries you.", Palette.NightText)
+            CardTitle("\"${hi.risk.text}\" and \"${lo.risk.text}\" are about the same size for you, but the first worries you more.", Palette.NightText)
             Hint("What differs? Control, how vivid it is, whether it happened before, or what it would say about you.", Palette.NightMuted)
         }
     }
@@ -253,9 +259,14 @@ fun WorryMapScreen(onBack: () -> Unit) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             RiskArea.entries.forEach { a -> SelectChip(a.label, addArea == a, { addArea = a }) }
         }
+        SelectChip("Builds up over years", addSlow, { addSlow = !addSlow }, pill = false)
         PrimaryButton("Add", {
-            Repo.update { WorryMap.addRisk(it, adding, addArea, UUID.randomUUID().toString()) }
+            val text = adding
+            val slow = addSlow
+            Repo.update { WorryMap.addRisk(it, text, addArea, UUID.randomUUID().toString(), slow) }
+            safety = Safety.check(text)
             adding = ""
+            addSlow = false
         }, enabled = adding.isNotBlank())
     }
     if (state.worry.off.isNotEmpty()) {
@@ -264,6 +275,9 @@ fun WorryMapScreen(onBack: () -> Unit) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(r.text, fontSize = 14.sp, color = Palette.Ink, modifier = Modifier.weight(1f))
                 TextButton(onClick = { Repo.update { WorryMap.setOff(it, r.id, false) } }) { Text("Bring back", color = Palette.TealDeep) }
+                if (state.worry.custom.any { it.id == r.id }) {
+                    TextButton(onClick = { Repo.update { WorryMap.removeOwn(it, r.id) } }) { Text("Delete", color = Palette.Tense) }
+                }
             }
         }
     }
@@ -284,7 +298,7 @@ private fun PointRow(state: JournalState, n: Int, p: WorryMap.Point, open: Boole
             }
             Hint("Worry ${p.rating.worry} · risk ${WorryMap.rounded(p.size)} · $verdict", worryColor(p.kind))
             WorryMap.drift(p, ::monthOf)?.let { Hint(it) }
-            state.worry.whys.filter { it.riskId == p.risk.id }.maxByOrNull { it.day }?.reasons?.takeIf { it.isNotEmpty() }
+            WorryMap.reasonsNow(state, p).takeIf { it.isNotEmpty() }
                 ?.let { Hint("Why: " + it.joinToString(", ").lowercase()) }
         }
         TextButton(onClick = onToggle) { Text(if (open) "Close" else "Re-rate", color = Palette.TealDeep) }

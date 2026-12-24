@@ -16,6 +16,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -49,6 +53,16 @@ fun CardTitle(text: String, color: androidx.compose.ui.graphics.Color = Palette.
 @Composable
 fun Hint(text: String, color: androidx.compose.ui.graphics.Color = Palette.Muted) {
     Text(text, fontSize = 12.5.sp, color = color)
+}
+
+/**
+ * Content that keeps its state (typed text, sliders, picked chips) when it moves between the folded
+ * and unfolded layouts. Without this, folding the phone starts it again from scratch.
+ */
+@Composable
+fun rememberMovable(content: @Composable () -> Unit): @Composable () -> Unit {
+    val latest by rememberUpdatedState(content)
+    return remember { movableContentOf { latest() } }
 }
 
 @Composable

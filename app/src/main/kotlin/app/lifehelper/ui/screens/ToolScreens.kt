@@ -48,6 +48,7 @@ import app.lifehelper.ui.ScreenTitle
 import app.lifehelper.ui.SecondaryButton
 import app.lifehelper.ui.SelectChip
 import app.lifehelper.ui.isWide
+import app.lifehelper.ui.rememberMovable
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -366,18 +367,20 @@ fun ConversationCardsScreen(onBack: () -> Unit) {
         }
         Hint("Tip: unfold the phone, prop it up between you, and take turns answering.")
     }
+    // Movable, so folding the phone stays on the same card.
+    val cardView = rememberMovable { if (deck != null) CardView(deck, state.savedCards) }
     SecondaryButton("Back to practices", onBack)
     ScreenTitle("Conversation cards", "For talking together. Nothing is saved unless you star a card.")
     if (isWide()) {
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             Column(Modifier.weight(0.4f), verticalArrangement = Arrangement.spacedBy(12.dp)) { list() }
             Column(Modifier.weight(0.6f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (deck != null) CardView(deck, state.savedCards) else Hint("Pick a deck to start.")
+                if (deck != null) cardView() else Hint("Pick a deck to start.")
             }
         }
     } else if (deck != null) {
         SecondaryButton("All decks", { deckId = null })
-        CardView(deck, state.savedCards)
+        cardView()
     } else {
         list()
     }
