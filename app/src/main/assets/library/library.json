@@ -303,7 +303,7 @@
     "approach": "gottman",
     "title": "The arrival pause",
     "minutes": 2,
-    "text": "When you get home, notice the first bid for your attention: a comment, a question, a look.",
+    "text": "Reconnect in the first minute home, before the day's noise takes over.",
     "steps": [
       "When you get home, notice the first bid for your attention: a comment, a question, a look.",
       "Give it 60 seconds of full attention. Phone down, eyes up, one question back.",
@@ -318,7 +318,7 @@
     "approach": "slow-breathing",
     "title": "Two-minute slow breathing",
     "minutes": 2,
-    "text": "Rate your stress from 1 to 5.",
+    "text": "Settle your body when stress is up, using a longer breath out.",
     "steps": [
       "Rate your stress from 1 to 5.",
       "Breathe in through your nose for a count of 4.",
@@ -334,7 +334,7 @@
     "approach": "gottman",
     "title": "Soft start-up rewrite",
     "minutes": 3,
-    "text": "Think of a complaint you want to raise.",
+    "text": "Raise a complaint in a way the other person can hear.",
     "steps": [
       "Think of a complaint you want to raise.",
       "Rewrite it as: \"I feel [feeling] about [specific situation]. I need [positive need].\"",
@@ -350,7 +350,7 @@
     "approach": "double-empathy",
     "title": "Say what you mean, plainly",
     "minutes": 3,
-    "text": "Pick something you need the other person to understand.",
+    "text": "Get a need across without hints, and check that it landed.",
     "steps": [
       "Pick something you need the other person to understand.",
       "Write it in one plain sentence with no hints.",
@@ -366,7 +366,7 @@
     "approach": "dbt",
     "title": "Plan a clear request (DEAR MAN)",
     "minutes": 5,
-    "text": "Describe the situation in plain facts.",
+    "text": "Prepare for asking something that matters, step by step.",
     "steps": [
       "Describe the situation in plain facts.",
       "Express how you feel about it, in one sentence.",
@@ -383,7 +383,7 @@
     "approach": "problem-solving",
     "title": "Circle of control",
     "minutes": 4,
-    "text": "Write the stressor in the middle of a page or note.",
+    "text": "Sort what you can change from what you can't.",
     "steps": [
       "Write the stressor in the middle of a page or note.",
       "List what you control about it.",
@@ -399,7 +399,7 @@
     "approach": "sensory-awareness",
     "title": "Five-minute sensory break",
     "minutes": 5,
-    "text": "Rate how loud, bright or busy things feel, 1 to 5.",
+    "text": "Recover when things are too loud, bright or busy.",
     "steps": [
       "Rate how loud, bright or busy things feel, 1 to 5.",
       "Go somewhere quieter, or use headphones or dim the screen.",
@@ -415,7 +415,7 @@
     "approach": "act",
     "title": "One small values action",
     "minutes": 3,
-    "text": "Pick one value that matters this week, such as patience or honesty.",
+    "text": "Turn something you care about into one short action.",
     "steps": [
       "Pick one value that matters this week, such as patience or honesty.",
       "Choose one action under 5 minutes that shows it.",
@@ -431,7 +431,7 @@
     "approach": "cbt",
     "title": "Check the story",
     "minutes": 4,
-    "text": "Write the situation in plain facts.",
+    "text": "Separate what happened from the story you told yourself about it.",
     "steps": [
       "Write the situation in plain facts.",
       "Write the story you told yourself about it.",
@@ -447,7 +447,7 @@
     "approach": "compassion-focused",
     "title": "Self-compassion break",
     "minutes": 3,
-    "text": "Say to yourself: \"This is a hard moment.\"",
+    "text": "Be kind to yourself in a hard moment.",
     "steps": [
       "Say to yourself: \"This is a hard moment.\"",
       "Remind yourself: \"Other people feel this too.\"",
@@ -461,6 +461,7 @@
     "track": "stress",
     "approach": "profile",
     "area": "recharge",
+    "title": "You recharge with",
     "text": "After a long day, what helps you reset?",
     "choices": [
       "Quiet time alone",
@@ -477,6 +478,7 @@
     "track": "stress",
     "approach": "profile",
     "area": "recharge",
+    "title": "Time you need to unwind after work",
     "text": "How long do you usually need to unwind after work?",
     "choices": [
       "A few minutes",
@@ -491,6 +493,7 @@
     "track": "stress",
     "approach": "profile",
     "area": "stress_signals",
+    "title": "An early sign of stress for you",
     "text": "What is usually your first sign that stress is building?",
     "choices": [
       "Tight body",
@@ -506,6 +509,7 @@
     "track": "stress",
     "approach": "profile",
     "area": "stress_signals",
+    "title": "When stress is high, you tend to",
     "text": "When stress is high, what do you tend to do?",
     "choices": [
       "Push on harder",
@@ -531,6 +535,7 @@
     "track": "neurodiversity",
     "approach": "profile",
     "area": "sensory",
+    "title": "Wears you down",
     "text": "Which of these wears you down fastest?",
     "choices": [
       "Noise",
@@ -561,6 +566,7 @@
     "track": "neurodiversity",
     "approach": "profile",
     "area": "sensory",
+    "title": "Helps you feel settled",
     "text": "Which helps you feel settled?",
     "choices": [
       "Quiet",
@@ -577,6 +583,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "conflict",
+    "title": "In conflict you tend to",
     "text": "In a disagreement, what do you do first?",
     "choices": [
       "Go quiet",
@@ -610,6 +617,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "conflict",
+    "title": "Helps you come back after an argument",
     "text": "What helps you come back after an argument?",
     "choices": [
       "Time alone first",
@@ -625,6 +633,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "care",
+    "title": "You feel cared for through",
     "text": "What makes you feel most cared for?",
     "choices": [
       "Kind words",
@@ -683,6 +692,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "care",
+    "title": "How you usually show care",
     "text": "How do you usually show care?",
     "choices": [
       "Doing things for people",
@@ -732,6 +742,7 @@
     "track": "self",
     "approach": "profile",
     "area": "values",
+    "title": "Something you value",
     "text": "Which of these matter most to you right now?",
     "choices": [
       "Honesty",
@@ -775,6 +786,7 @@
     "track": "self",
     "approach": "profile",
     "area": "values",
+    "title": "Something you want more of in your days",
     "text": "What would you like more of in your days?",
     "choices": [
       "Rest",
@@ -810,6 +822,7 @@
     "track": "self",
     "approach": "profile",
     "area": "family",
+    "title": "Strong feelings at home when you grew up",
     "text": "Growing up, how were strong feelings handled at home?",
     "choices": [
       "Talked about openly",
@@ -825,6 +838,7 @@
     "track": "self",
     "approach": "profile",
     "area": "family",
+    "title": "What you want to keep from how you grew up",
     "text": "What do you want to keep from how you grew up?",
     "choices": [
       "Loyalty",
@@ -2341,7 +2355,7 @@
     "approach": "gottman",
     "title": "Say one appreciation",
     "minutes": 1,
-    "text": "Pick one specific thing someone did recently.",
+    "text": "Tell someone what they did and why it mattered.",
     "steps": [
       "Pick one specific thing someone did recently.",
       "Tell them in one sentence: what they did, and why it mattered to you.",
@@ -2356,7 +2370,7 @@
     "approach": "gottman",
     "title": "Repair after a tense moment",
     "minutes": 3,
-    "text": "Wait until both of you are calm enough to talk (often 20 minutes or more).",
+    "text": "Find a way back to each other after things got heated.",
     "steps": [
       "Wait until both of you are calm enough to talk (often 20 minutes or more).",
       "Use one plain repair line: \"I got heated. Can we try again?\" or \"I see your point about...\"",
@@ -2372,7 +2386,7 @@
     "approach": "gottman",
     "title": "Take a proper time-out",
     "minutes": 20,
-    "text": "Notice the signs you're flooded: fast heart, hot face, can't think.",
+    "text": "Pause an argument before it goes too far, and come back to it.",
     "steps": [
       "Notice the signs you're flooded: fast heart, hot face, can't think.",
       "Say clearly: \"I need 20 minutes to calm down. I'll come back to this.\"",
@@ -2388,7 +2402,7 @@
     "approach": "assertiveness",
     "title": "Calm repeat",
     "minutes": 2,
-    "text": "Decide your answer in one short sentence, such as \"I can't take that on this week.\"",
+    "text": "Hold a no without arguing or explaining it away.",
     "steps": [
       "Decide your answer in one short sentence, such as \"I can't take that on this week.\"",
       "Say it calmly. You don't need to give a long reason.",
@@ -2403,7 +2417,7 @@
     "approach": "stress-inoculation",
     "title": "Plan B card",
     "minutes": 5,
-    "text": "Name the situation that might change or go wrong.",
+    "text": "Feel readier for something that might change or go wrong.",
     "steps": [
       "Name the situation that might change or go wrong.",
       "Write what you'll do if it does: first step, who to tell, what to say.",
@@ -2419,7 +2433,7 @@
     "approach": "cbt",
     "title": "Worry window",
     "minutes": 15,
-    "text": "When a worry shows up during the day, write it down in a few words and set it aside.",
+    "text": "Give worries a set time, so they take up less of the day.",
     "steps": [
       "When a worry shows up during the day, write it down in a few words and set it aside.",
       "At a set time (for example 6pm), spend 15 minutes on the list.",
@@ -2435,7 +2449,7 @@
     "approach": "cbt",
     "title": "Wind-down hour",
     "minutes": 60,
-    "text": "Set a regular time to start winding down, about an hour before bed.",
+    "text": "Ease into sleep with a calmer last hour.",
     "steps": [
       "Set a regular time to start winding down, about an hour before bed.",
       "Lower the lights and screens. Pick something calm and predictable.",
@@ -2451,7 +2465,7 @@
     "approach": "behavioural-activation",
     "title": "One small thing",
     "minutes": 10,
-    "text": "Pick one small action that is either useful or enjoyable. Keep it under 10 minutes.",
+    "text": "Get moving again when your mood or energy is low.",
     "steps": [
       "Pick one small action that is either useful or enjoyable. Keep it under 10 minutes.",
       "Decide exactly when you'll do it today.",
@@ -2467,7 +2481,7 @@
     "approach": "dbt",
     "title": "Fast calm-down (TIPP)",
     "minutes": 5,
-    "text": "Temperature: hold cold water or a cold pack to your face for 30 seconds. Skip this if you have a heart condition.",
+    "text": "Bring down very strong feelings quickly, using your body.",
     "steps": [
       "Temperature: hold cold water or a cold pack to your face for 30 seconds. Skip this if you have a heart condition.",
       "Intense movement: a minute of brisk walking or star jumps, if that's safe for you.",
@@ -2483,7 +2497,7 @@
     "approach": "act",
     "title": "Leaves on a stream",
     "minutes": 5,
-    "text": "Sit comfortably and picture a slow stream with leaves floating by.",
+    "text": "Step back from thoughts that keep circling.",
     "steps": [
       "Sit comfortably and picture a slow stream with leaves floating by.",
       "Each time a thought comes, place it on a leaf and watch it float away.",
@@ -2499,7 +2513,7 @@
     "approach": "mindfulness",
     "title": "Five senses check",
     "minutes": 2,
-    "text": "Name 5 things you can see.",
+    "text": "Come back to the present when your mind is racing.",
     "steps": [
       "Name 5 things you can see.",
       "Name 4 things you can feel (feet on the floor, clothes, air).",
@@ -2741,6 +2755,7 @@
     "track": "stress",
     "approach": "profile",
     "area": "recharge",
+    "title": "Your best kind of weekend morning",
     "text": "What is the best kind of weekend morning for you?",
     "choices": [
       "Slow and quiet",
@@ -2756,6 +2771,7 @@
     "track": "stress",
     "approach": "profile",
     "area": "recharge",
+    "title": "Alone time you need in a day",
     "text": "How much alone time do you need in a typical day to feel okay?",
     "choices": [
       "Under 30 minutes",
@@ -2782,6 +2798,7 @@
     "track": "stress",
     "approach": "profile",
     "area": "stress_signals",
+    "title": "Your sleep when you're stressed",
     "text": "When you're stressed, what happens to your sleep?",
     "choices": [
       "Hard to fall asleep",
@@ -2796,6 +2813,7 @@
     "track": "stress",
     "approach": "profile",
     "area": "stress_signals",
+    "title": "What others notice first when you're stressed",
     "text": "What do other people notice first when you're stressed?",
     "choices": [
       "I go quiet",
@@ -2811,6 +2829,7 @@
     "track": "stress",
     "approach": "profile",
     "area": "sensory",
+    "title": "Places that drain you",
     "text": "Which places tend to drain you fastest?",
     "choices": [
       "Supermarkets",
@@ -2826,6 +2845,7 @@
     "track": "stress",
     "approach": "profile",
     "area": "sensory",
+    "title": "Clothing that feels best on a hard day",
     "text": "Which textures or clothing feel best on a hard day?",
     "choices": [
       "Soft and loose",
@@ -2840,6 +2860,7 @@
     "track": "self",
     "approach": "profile",
     "area": "conflict",
+    "title": "Helps you most after a disagreement",
     "text": "After a disagreement, what helps you most?",
     "choices": [
       "Time alone first",
@@ -2855,6 +2876,7 @@
     "track": "self",
     "approach": "profile",
     "area": "conflict",
+    "title": "What you most want understood in a disagreement",
     "text": "In a disagreement, what do you most want the other person to understand?",
     "choices": [
       "My intentions",
@@ -2870,6 +2892,7 @@
     "track": "self",
     "approach": "profile",
     "area": "care",
+    "title": "How you like to show care",
     "text": "How do you most like to show care to others?",
     "choices": [
       "Doing practical things",
@@ -2927,6 +2950,7 @@
     "track": "self",
     "approach": "profile",
     "area": "care",
+    "title": "What you want from others when you're low",
     "text": "When you're unwell or low, what do you want from people close to you?",
     "choices": [
       "Check in, then leave me be",
@@ -2942,6 +2966,7 @@
     "track": "self",
     "approach": "profile",
     "area": "values",
+    "title": "What matters more to you at work",
     "text": "Which matters more to you at work?",
     "choices": [
       "Doing things properly",
@@ -2990,6 +3015,7 @@
     "track": "self",
     "approach": "profile",
     "area": "values",
+    "title": "Something you want more of this year",
     "text": "What would you like more of in your life this year?",
     "choices": [
       "Calm",
@@ -3038,6 +3064,7 @@
     "track": "self",
     "approach": "profile",
     "area": "family",
+    "title": "Disagreements at home when you grew up",
     "text": "Growing up, how were disagreements usually handled at home?",
     "choices": [
       "Openly and calmly",
@@ -3052,6 +3079,7 @@
     "track": "self",
     "approach": "profile",
     "area": "family",
+    "title": "What you want to keep from your family",
     "text": "What is something from your family you want to keep?",
     "choices": [
       "Humour",
@@ -9232,6 +9260,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "What you trust more",
     "format": "this_or_that",
     "text": "Trust what's proven, or what could be?",
     "choices": [
@@ -9304,6 +9333,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "Fair or kind, if you had to pick",
     "format": "this_or_that",
     "text": "If you had to pick: fair or kind?",
     "choices": [
@@ -9743,6 +9773,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "care",
+    "title": "You feel cared for through",
     "format": "this_or_that",
     "text": "A long hug or a kind note?",
     "choices": [
@@ -9772,6 +9803,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "care",
+    "title": "You feel cared for through",
     "format": "this_or_that",
     "text": "An afternoon together or help with a chore?",
     "choices": [
@@ -9801,6 +9833,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "care",
+    "title": "You feel cared for through",
     "format": "this_or_that",
     "text": "A small, thoughtful gift or hearing \"I'm proud of you\"?",
     "choices": [
@@ -9830,6 +9863,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "care",
+    "title": "You feel cared for through",
     "format": "this_or_that",
     "text": "Help with a job or holding hands?",
     "choices": [
@@ -9859,6 +9893,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "care",
+    "title": "You feel cared for through",
     "format": "this_or_that",
     "text": "Time together or a surprise treat?",
     "choices": [
@@ -9888,6 +9923,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "care",
+    "title": "When someone you love has a hard day, you tend to",
     "format": "pick_one",
     "text": "When someone you love has a hard day, you most likely…",
     "choices": [
@@ -10366,6 +10402,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "Feedback you prefer",
     "format": "this_or_that",
     "text": "Feedback: softened and kind, or plain and clear?",
     "choices": [
@@ -10496,6 +10533,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "Before a big talk, you'd rather",
     "format": "this_or_that",
     "text": "Before a big talk: plan what to say, or just start?",
     "choices": [
@@ -10586,6 +10624,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "Catching up with a friend",
     "format": "this_or_that",
     "text": "Catching up with a friend: a call, or messages through the day?",
     "choices": [
@@ -10627,6 +10666,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "With a new recipe, you'd rather",
     "format": "this_or_that",
     "text": "A new recipe: follow it exactly, or wing it?",
     "choices": [
@@ -10711,6 +10751,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "How you like a course",
     "format": "this_or_that",
     "text": "A course with a set path, or pick the bits I need?",
     "choices": [
@@ -10871,6 +10912,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "A sudden change of plan feels",
     "format": "this_or_that",
     "text": "A sudden change of plan: exciting or unsettling?",
     "choices": [
@@ -10932,6 +10974,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "Praise that feels best",
     "format": "this_or_that",
     "text": "Which feels better: \"You did that really well\" or \"It was great having you there\"?",
     "choices": [
@@ -10998,6 +11041,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "What comes first for you",
     "format": "this_or_that",
     "text": "Get it right, or get it moving?",
     "choices": [
@@ -11111,6 +11155,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "personality",
+    "title": "If something your partner does bothers you, you'd rather",
     "format": "this_or_that",
     "text": "Something my partner does bothers me: say so, or let it go?",
     "choices": [
@@ -11196,6 +11241,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "personality",
+    "title": "What matters more in an argument with your partner",
     "format": "this_or_that",
     "text": "In an argument with my partner, what matters more: being heard or fixing it?",
     "choices": [
@@ -11300,6 +11346,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "personality",
+    "title": "If something a family member does bothers you, you'd rather",
     "format": "this_or_that",
     "text": "Something a family member does bothers me: say so, or let it go?",
     "choices": [
@@ -11385,6 +11432,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "personality",
+    "title": "What matters more in an argument with family",
     "format": "this_or_that",
     "text": "In an argument with family, what matters more: being heard or fixing it?",
     "choices": [
@@ -11489,6 +11537,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "personality",
+    "title": "If something a friend does bothers you, you'd rather",
     "format": "this_or_that",
     "text": "Something a friend does bothers me: say so, or let it go?",
     "choices": [
@@ -11574,6 +11623,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "personality",
+    "title": "What matters more in an argument with friends",
     "format": "this_or_that",
     "text": "In an argument with friends, what matters more: being heard or fixing it?",
     "choices": [
@@ -11659,6 +11709,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "personality",
+    "title": "If something a colleague does bothers you, you'd rather",
     "format": "this_or_that",
     "text": "Something a colleague does bothers me: say so, or let it go?",
     "choices": [
@@ -11744,6 +11795,7 @@
     "track": "relationships",
     "approach": "profile",
     "area": "personality",
+    "title": "What matters more in an argument at work",
     "format": "this_or_that",
     "text": "In an argument at work, what matters more: being heard or fixing it?",
     "choices": [
@@ -12944,6 +12996,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "People often thank you for",
     "format": "pick_any",
     "text": "What do people most often thank you for?",
     "choices": [
@@ -13011,6 +13064,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "Friends come to you for",
     "format": "pick_any",
     "text": "Friends come to you when they need…",
     "choices": [
@@ -13078,6 +13132,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "Gives you energy",
     "format": "pick_any",
     "text": "Which of these give you energy rather than drain it?",
     "choices": [
@@ -13163,6 +13218,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "In a group, you usually end up",
     "text": "In a group, you usually end up…",
     "choices": [
       "Keeping it on track",
@@ -13229,6 +13285,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "With a free afternoon, you'd rather",
     "format": "pick_any",
     "text": "With a free afternoon, you'd rather…",
     "choices": [
@@ -13296,6 +13353,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "You're quietly proud of",
     "format": "pick_any",
     "text": "What are you quietly proud of?",
     "choices": [
@@ -13363,6 +13421,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "What shows when you're worn out",
     "format": "pick_any",
     "text": "When you're worn out or stressed, what shows?",
     "choices": [
@@ -13430,6 +13489,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "What shows under strain",
     "format": "pick_any",
     "text": "And which of these, under strain?",
     "choices": [
@@ -13488,6 +13548,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "What drives you",
     "format": "pick_any",
     "text": "Which of these drive you most?",
     "choices": [
@@ -13591,6 +13652,7 @@
     "track": "self",
     "approach": "profile",
     "area": "personality",
+    "title": "You on a normal day",
     "format": "pick_any",
     "text": "Which describe you on a normal day?",
     "choices": [

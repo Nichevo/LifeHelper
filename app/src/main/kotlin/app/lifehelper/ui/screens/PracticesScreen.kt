@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import app.lifehelper.core.ItemType
 import app.lifehelper.core.Journal
 import app.lifehelper.core.LibraryItem
+import app.lifehelper.core.Patterns
 import app.lifehelper.core.PracticeLog
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
@@ -95,8 +96,8 @@ private fun PracticeList(practices: List<LibraryItem>, onOpen: (String?) -> Unit
         val logs = state.practiceLogs.filter { it.practiceId == p.id }
         val rated = logs.mapNotNull { it.helped }
         LhCard(Modifier.clickable { onOpen(p.id) }) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                CardTitle(p.title ?: p.text)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CardTitle(p.title ?: p.text, modifier = Modifier.weight(1f))
                 p.minutes?.let { Hint("$it min") }
             }
             Hint(p.text)
@@ -117,7 +118,7 @@ private fun PracticeDetail(p: LibraryItem, onBack: () -> Unit) {
     var saved by rememberSaveable(p.id) { mutableStateOf(false) }
 
     SecondaryButton("Back to all practices", onBack)
-    ScreenTitle(p.title ?: "Practice", p.minutes?.let { "About $it minutes · ${p.approach}" } ?: p.approach)
+    ScreenTitle(p.title ?: "Practice", listOfNotNull(p.minutes?.let { "About $it minute${if (it == 1) "" else "s"}" }, "based on ${Patterns.approachLabel(p.approach)}").joinToString(", ").replaceFirstChar { it.uppercase() })
     LhCard {
         Hint(p.text)
     }

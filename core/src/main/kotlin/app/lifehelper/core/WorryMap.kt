@@ -3,7 +3,10 @@ package app.lifehelper.core
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** Parts of life the worry map covers, so the list isn't only the risks that already worry you. */
@@ -316,6 +319,35 @@ object WorryMap {
         }
         val head = "${pts.size} of $total rated."
         return if (parts.isEmpty()) "$head Your worry fits the risks so far." else "$head " + parts.joinToString(", ").replaceFirstChar { it.uppercase() } + "."
+    }
+
+    /**
+     * Moves dots that would cover each other just far enough apart to be [gap] from each other,
+     * staying on the 0 to 10 chart. Dots with room around them stay exactly where they are.
+     */
+    fun spread(at: List<Pair<Double, Double>>, gap: Double): List<Pair<Double, Double>> {
+        val x = at.map { it.first }.toDoubleArray()
+        val y = at.map { it.second }.toDoubleArray()
+        var rounds = 0
+        do {
+            var moved = false
+            for (i in x.indices) for (j in i + 1 until x.size) {
+                var dx = x[j] - x[i]
+                var dy = y[j] - y[i]
+                var d = sqrt(dx * dx + dy * dy)
+                if (d >= gap - 0.001) continue
+                // The same spot: pick a direction that differs from pair to pair.
+                if (d < 0.01) { dx = cos((i + j) * 2.4); dy = sin((i + j) * 2.4); d = 1.0 }
+                val push = (gap - sqrt((x[j] - x[i]).pow(2) + (y[j] - y[i]).pow(2))) / 2
+                x[i] = (x[i] - dx / d * push).coerceIn(0.0, 10.0)
+                y[i] = (y[i] - dy / d * push).coerceIn(0.0, 10.0)
+                x[j] = (x[j] + dx / d * push).coerceIn(0.0, 10.0)
+                y[j] = (y[j] + dy / d * push).coerceIn(0.0, 10.0)
+                moved = true
+            }
+            rounds++
+        } while (moved && rounds < 80)
+        return x.indices.map { x[it] to y[it] }
     }
 
     fun rounded(d: Double): String = ((d * 10).roundToInt() / 10.0).let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() }

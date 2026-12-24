@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.ui.theme.Palette
@@ -46,13 +47,13 @@ fun ScreenTitle(text: String, sub: String? = null) {
 }
 
 @Composable
-fun CardTitle(text: String, color: androidx.compose.ui.graphics.Color = Palette.Ink) {
-    Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = color)
+fun CardTitle(text: String, color: androidx.compose.ui.graphics.Color = Palette.Ink, modifier: Modifier = Modifier) {
+    Text(text, modifier, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = color)
 }
 
 @Composable
-fun Hint(text: String, color: androidx.compose.ui.graphics.Color = Palette.Muted) {
-    Text(text, fontSize = 12.5.sp, color = color)
+fun Hint(text: String, color: androidx.compose.ui.graphics.Color = Palette.Muted, modifier: Modifier = Modifier) {
+    Text(text, modifier, fontSize = 12.5.sp, color = color)
 }
 
 /**
@@ -66,7 +67,7 @@ fun rememberMovable(content: @Composable () -> Unit): @Composable () -> Unit {
 }
 
 @Composable
-fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, pill: Boolean = true, onDark: Boolean = false) {
+fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, pill: Boolean = true, onDark: Boolean = false, sidePadding: Dp = 16.dp) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 44.dp),
@@ -88,8 +89,12 @@ fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: 
                 else -> if (selected) Palette.TealDeep else Palette.Ink
             },
         ),
+        contentPadding = PaddingValues(horizontal = sidePadding, vertical = 8.dp),
     ) { Text(label, fontWeight = FontWeight.Bold) }
 }
+
+/** Narrower than Material's 24dp, so two or three buttons fit side by side without breaking words. */
+private val buttonPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
 
 @Composable
 fun PrimaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
@@ -97,6 +102,7 @@ fun PrimaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modif
         onClick = onClick,
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(containerColor = Palette.Teal),
+        contentPadding = buttonPadding,
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
     ) { Text(label, fontWeight = FontWeight.ExtraBold) }
 }
@@ -108,6 +114,7 @@ fun SecondaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Mod
         modifier = modifier.heightIn(min = 48.dp),
         border = BorderStroke(1.5.dp, if (onDark) Palette.NightMuted else Palette.Line),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = if (onDark) Palette.NightText else Palette.Ink),
+        contentPadding = buttonPadding,
     ) { Text(label, fontWeight = FontWeight.Bold) }
 }
 

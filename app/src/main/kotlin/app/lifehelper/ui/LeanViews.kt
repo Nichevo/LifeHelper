@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,11 +22,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import kotlinx.coroutines.launch
-import app.lifehelper.core.Hogan
-import app.lifehelper.core.StrengthsFinder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,17 +39,21 @@ import androidx.compose.ui.unit.sp
 import app.lifehelper.core.Clue
 import app.lifehelper.core.Dim
 import app.lifehelper.core.Estimate
+import app.lifehelper.core.Hogan
 import app.lifehelper.core.JournalState
 import app.lifehelper.core.Lens
 import app.lifehelper.core.Lenses
 import app.lifehelper.core.PersonRole
+import app.lifehelper.core.StrengthsFinder
 import app.lifehelper.core.Sureness
+import app.lifehelper.core.Wording
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 /** Me > Profiles: one bold section per lens, each with a link to an explainer of its types. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -102,7 +103,7 @@ private fun StillFillingIn(state: JournalState, est: Map<String, Estimate>) {
     val dim = Lenses.byId.getValue(thin.key)
     LhCard {
         CardTitle("Still filling in")
-        Hint("${dim.lens.title}: ${dim.label.lowercase()} has ${thin.value} clue${if (thin.value == 1) "" else "s"} so far. Quick questions will aim at it next.")
+        Hint("${dim.lens.title}: ${Wording.midSentence(dim.label)} has ${thin.value} clue${if (thin.value == 1) "" else "s"} so far. Quick questions will aim at it next.")
     }
 }
 
@@ -410,7 +411,7 @@ private fun DimDetail(dim: Dim, e: Estimate?, clues: List<Clue>, state: JournalS
                 val toward = if (c.value < 42) dim.left else if (c.value > 58) dim.right else "In between"
                 Column(Modifier.weight(1f)) {
                     Text(c.text, fontSize = 13.sp, color = ink, lineHeight = 18.sp)
-                    Text("${c.source.label} · ${LocalDate.ofEpochDay(c.day).format(shortDate)} · points to ${toward.lowercase()}", fontSize = 11.5.sp, color = muted)
+                    Text("${c.source.label} · ${LocalDate.ofEpochDay(c.day).format(shortDate)} · points to ${Wording.midSentence(toward)}", fontSize = 11.5.sp, color = muted)
                 }
                 TextButton(onClick = { Repo.update { Lenses.rejectClue(it, c.id) } }) {
                     Text("Not this", fontSize = 12.sp, color = if (dark) Palette.Mint else Palette.TealDeep)
@@ -477,7 +478,7 @@ fun todaysClues(state: JournalState, today: Long) = remember(state.profile.answe
 fun clueLine(c: app.lifehelper.core.Clue): String {
     val dim = Lenses.byId.getValue(c.dim)
     val toward = if (c.value < 42) dim.left else if (c.value > 58) dim.right else "in between"
-    return "${dim.lens.title}${dim.name?.let { ": $it" } ?: ""}, towards ${toward.lowercase()}"
+    return "${dim.lens.title}${dim.name?.let { ": $it" } ?: ""}, towards ${Wording.midSentence(toward)}"
 }
 
 @Composable

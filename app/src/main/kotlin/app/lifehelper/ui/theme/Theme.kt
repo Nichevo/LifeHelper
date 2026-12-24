@@ -1,9 +1,11 @@
 package app.lifehelper.ui.theme
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.em
 
 /** Colours from the screen mockups. */
 object Palette {
@@ -43,9 +45,21 @@ private val colors = lightColorScheme(
     onSurface = Palette.Ink,
     surfaceVariant = Palette.TealSoft,
     outline = Palette.Line,
+    // Without these, the selected tab and dialogs fall back to Material's purple tints.
+    secondaryContainer = Palette.TealSoft,
+    onSecondaryContainer = Palette.TealDeep,
+    surfaceTint = Palette.Teal,
+    surfaceContainerLow = Palette.Card,
+    surfaceContainer = Palette.Card,
+    surfaceContainerHigh = Palette.Card,
+    surfaceContainerHighest = Palette.TealSoft,
 )
 
 @Composable
 fun LifeHelperTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = colors) {
+        // Line spacing that follows the text size, so small print isn't double-spaced and big titles don't collide when
+        // they wrap. Set here and not in the typography: labelled text fields blend two of its styles, and crash if one uses em.
+        ProvideTextStyle(MaterialTheme.typography.bodyLarge.copy(lineHeight = 1.4.em), content)
+    }
 }

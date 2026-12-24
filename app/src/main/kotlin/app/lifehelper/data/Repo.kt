@@ -8,6 +8,7 @@ import app.lifehelper.core.Journal
 import app.lifehelper.core.JournalState
 import app.lifehelper.core.Library
 import app.lifehelper.core.LibraryItem
+import app.lifehelper.core.ProfileLogic
 import java.time.LocalDate
 import java.util.concurrent.Executors
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,12 +43,15 @@ object Repo {
         byId = library.associateBy { it.id }
         decks = ConversationCards.parse(context.assets.open("library/cards.json").bufferedReader().use { it.readText() })
         try {
-            store.read()?.let { _state.value = Journal.decode(it) }
+            store.read()?.let { _state.value = open(it) }
         } catch (e: Exception) {
             Log.e("LifeHelper", "Could not read saved data", e)
             loadError = "Saved data could not be opened. Nothing will be overwritten."
         }
     }
+
+    /** Reads saved data, with quick answers in the current wording. */
+    private fun open(json: String): JournalState = ProfileLogic.refreshFacts(Journal.decode(json), byId)
 
     /** Called after each change, on the caller's thread. Used to refresh widgets. */
     @Volatile var onChange: (() -> Unit)? = null
@@ -87,7 +91,7 @@ object Repo {
     /** Replaces everything with a restored backup. Throws if the text is not a valid backup. */
     @Synchronized
     fun restore(json: String) {
-        val restored = Journal.decode(json)
+        val restored = open(json)
         loadError = null
         update { restored }
     }

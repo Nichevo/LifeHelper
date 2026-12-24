@@ -40,6 +40,24 @@ object ConnectionWeb {
     private const val WINDOW_DAYS = 60
     private const val MAX_TOPICS = 6
 
+    /**
+     * Questions whose answer names something you need, the most direct first. Others in the same
+     * areas are about amounts ("a few hours") or how you show care, so they stay off the web.
+     */
+    val needQuestions = listOf(
+        "qq-recharge-1", "qq-care-1", "qq-spec-recharge-recharging", "qq-care-4",
+        "qq-spec-recharge-after-a-hard-day", "qq-spec-care-when-i-m-low",
+        "qq-lens-love-hug-note", "qq-lens-love-time-help", "qq-lens-love-gift-words",
+        "qq-lens-love-help-touch", "qq-lens-love-time-treat",
+    )
+
+    /** What to call a need: the answer, or the person's own words if they rewrote it. */
+    private fun needLabel(f: ProfileFact): String {
+        val value = f.value!!
+        if (f.source != FactSource.YOU || f.text.contains(value, ignoreCase = true)) return value
+        return f.text.substringAfter(": ").trim().ifEmpty { value }.replaceFirstChar { it.uppercase() }
+    }
+
     private val growthPractice = mapOf(
         "conflict" to "soft-startup",
         "feeling-unheard" to "clear-meaning",
@@ -131,13 +149,12 @@ object ConnectionWeb {
                 link(ME, "helper:$pid", Tone.WARM)
             }
 
-        // Confirmed recharge and care answers are needs that sit next to me.
+        // Confirmed answers about what I need sit next to me.
         state.profile.facts.filter {
-            it.status == FactStatus.CONFIRMED && it.value != null &&
-                (it.area == ProfileArea.RECHARGE || it.area == ProfileArea.CARE)
-        }.take(4).forEach { f ->
+            it.status == FactStatus.CONFIRMED && it.value != null && it.value != ProfileLogic.IN_BETWEEN && it.questionId in needQuestions
+        }.sortedBy { needQuestions.indexOf(it.questionId) }.distinctBy { it.value!!.lowercase() }.take(4).forEach { f ->
             val id = "need:${f.value!!.lowercase()}"
-            nodes[id] = Node(id, f.value, Kind.NEED, 1)
+            nodes[id] = Node(id, needLabel(f), Kind.NEED, 1)
             link(ME, id, Tone.WARM)
         }
 
@@ -177,7 +194,7 @@ object ConnectionWeb {
                 val topicLabel = nodes[e.to]?.label ?: topic
                 val where = if (who != null) "$topicLabel with $who" else topicLabel
                 val word = if (e.tone == Tone.TENSE) "often feels tense" else "is a mix of good and hard"
-                Growth("$where $word (${e.count} times).", practice, e.from, e.to)
+                Growth("$where $word (${e.count} times).".replaceFirstChar { it.uppercase() }, practice, e.from, e.to)
             }
     }
 }

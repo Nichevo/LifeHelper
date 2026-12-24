@@ -29,6 +29,7 @@ import app.lifehelper.core.FactorPatterns
 import app.lifehelper.core.Feelings
 import app.lifehelper.core.JournalState
 import app.lifehelper.core.Reading
+import app.lifehelper.core.Wording
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalDate
@@ -67,7 +68,7 @@ private fun ReadingLine(line: Reading.Line) {
     LhCard(Modifier.clickable { open = !open }) {
         Text(line.title.uppercase(), color = Palette.Teal, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         Text(line.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Palette.Ink, lineHeight = 22.sp)
-        Hint(if (edited) "In your words" else "From ${line.sources.size} ${if (line.sources.size == 1) "entry" else "entries"}")
+        Hint(if (edited) "In your words" else line.basis)
         if (open) {
             line.sources.take(12).forEach { Hint("• $it") }
             if (editing) {
@@ -167,7 +168,7 @@ fun FeelingsWeekTab(state: JournalState) {
         if (words.isEmpty()) Hint("Pick a word after tapping the grid and it shows up here.")
         else Text(words.joinToString("  ·  ") { "${it.key} ${it.value}" }, fontSize = 14.sp, color = Palette.Ink)
         val body = week.flatMap { it.body }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(4)
-        if (body.isNotEmpty()) Hint("In your body: " + body.joinToString(", ") { "${it.key.lowercase()} (${it.value})" })
+        if (body.isNotEmpty()) Hint("In your body: " + body.joinToString(", ") { "${Wording.midSentence(it.key)} (${it.value})" })
         val panics = state.panics.count { it.day in (today - 6)..today }
         if (panics > 0) Hint("Panic help used $panics time${if (panics == 1) "" else "s"} this week. That took courage.", Palette.TealDeep)
     }

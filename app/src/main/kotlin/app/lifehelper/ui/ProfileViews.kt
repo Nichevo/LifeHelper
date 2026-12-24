@@ -97,7 +97,7 @@ fun SectionCard(
             Modifier.fillMaxWidth().background(accent, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(lens.title, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.weight(1f), lineHeight = 26.sp)
                 count?.let {
                     Text(

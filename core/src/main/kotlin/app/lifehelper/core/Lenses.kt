@@ -96,7 +96,7 @@ data class Dim(
     val base: String? = null,
 ) {
     val label: String get() = when {
-        base != null && role != null -> "$left or $right, ${Lenses.withWhom(role).lowercase()}"
+        base != null && role != null -> "$left or $right, ${Wording.midSentence(Lenses.withWhom(role))}"
         else -> name ?: "$left or $right"
     }
 }
@@ -500,7 +500,7 @@ object Lenses {
         val diff = now.usual - then.usual
         if (abs(diff) < 12) return null
         val toward = if (diff < 0) dim.left else dim.right
-        return "Further toward ${toward.lowercase()} than three months ago."
+        return "Further toward ${Wording.midSentence(toward)} than three months ago."
     }
 
     /** Clues that came from one question answer, for "this answer added clues". */

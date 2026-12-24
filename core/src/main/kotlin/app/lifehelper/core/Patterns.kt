@@ -36,13 +36,29 @@ object Patterns {
         return out
     }
 
-    /** Adds newly found patterns as NEW facts. */
+    /**
+     * Adds newly found patterns as NEW facts. A finding that contradicts an earlier one, such as
+     * "mostly tense" after "mostly warm", takes its place, and unedited ones get the current wording.
+     */
     fun apply(state: JournalState, library: Map<String, LibraryItem>, today: Long): JournalState {
-        val known = state.profile.facts.map { it.id }.toSet()
-        val fresh = find(state, library, today).filter { it.id !in known }
-        if (fresh.isEmpty()) return state
-        val facts = fresh.map { ProfileFact(id = it.id, text = it.text, source = FactSource.PATTERN, day = today) }
-        return state.copy(profile = state.profile.copy(facts = state.profile.facts + facts))
+        val found = find(state, library, today).associateBy { it.id }
+        val slots = found.keys.map(::slot).toSet()
+        val old = state.profile.facts
+        val kept = old.filterNot { it.source == FactSource.PATTERN && it.status != FactStatus.REMOVED && it.id !in found && slot(it.id) in slots }
+            .map { f -> found[f.id]?.takeIf { f.source == FactSource.PATTERN }?.let { f.copy(text = it.text) } ?: f }
+        val known = old.map { it.id }.toSet()
+        val fresh = found.values.filter { it.id !in known }
+            .map { ProfileFact(id = it.id, text = it.text, source = FactSource.PATTERN, day = today) }
+        val facts = kept + fresh
+        return if (facts == old) state else state.copy(profile = state.profile.copy(facts = facts))
+    }
+
+    /** Patterns with the same slot can't both be true at once. */
+    private fun slot(id: String): String = when {
+        id.startsWith("pattern:tone:") -> id.substringBeforeLast(":")
+        id.startsWith("pattern:theme-stress-") -> "pattern:theme-stress:" + id.substringAfterLast(":")
+        id.startsWith("pattern:practice-") -> "pattern:practice:" + id.substringAfterLast(":")
+        else -> id
     }
 
     private fun themesOf(e: Entry): List<String> = e.tags?.themes ?: emptyList()
@@ -55,8 +71,8 @@ object Patterns {
             val s = with.map { it.stress }.average()
             val label = Tagger.themeLabels[theme] ?: theme
             when {
-                s >= avg + 0.8 -> Found("pattern:theme-stress-high:$theme", "Stress tends to run higher when $label comes up.")
-                s <= avg - 0.8 -> Found("pattern:theme-stress-low:$theme", "Stress tends to be lower when $label comes up.")
+                s >= avg + 0.8 -> Found("pattern:theme-stress-high:$theme", "Stress tends to run higher when the topic is $label.")
+                s <= avg - 0.8 -> Found("pattern:theme-stress-low:$theme", "Stress tends to be lower when the topic is $label.")
                 else -> null
             }
         }
@@ -122,8 +138,8 @@ object Patterns {
                 val title = library[id]?.title ?: return@mapNotNull null
                 val avg = logs.mapNotNull { it.helped }.average()
                 when {
-                    avg >= 4.0 -> Found("pattern:practice-helps:$id", "$title tends to help you.")
-                    avg <= 2.0 -> Found("pattern:practice-meh:$id", "$title doesn't seem to help you much.")
+                    avg >= 4.0 -> Found("pattern:practice-helps:$id", "\"$title\" tends to help you.")
+                    avg <= 2.0 -> Found("pattern:practice-meh:$id", "\"$title\" doesn't seem to help you much.")
                     else -> null
                 }
             }
@@ -138,7 +154,7 @@ object Patterns {
 
     // ---- Keeping patterns current ----------------------------------------------------------
 
-    enum class Trend(val label: String) { STRONGER("Getting stronger"), STEADY("Steady"), FADING("Fading") }
+    enum class Trend(val label: String) { STRONGER("Getting stronger"), STEADY("Steady"), NEW("New lately"), ON_AND_OFF("Comes and goes"), FADING("Fading") }
 
     /** A pattern fact with whether it held in each of the last [WEEKS] weeks (oldest first). */
     data class Living(val fact: ProfileFact, val weeks: List<Boolean>, val trend: Trend, val askStillTrue: Boolean) {
@@ -160,7 +176,9 @@ object Patterns {
             val trend = when {
                 recent == 0 || (recent <= 1 && older >= 3) -> Trend.FADING
                 recent > older && recent >= 3 -> Trend.STRONGER
-                else -> Trend.STEADY
+                recent >= 3 -> Trend.STEADY
+                older == 0 -> Trend.NEW
+                else -> Trend.ON_AND_OFF
             }
             val kept = state.shown[KEEP_PREFIX + f.id]
             val ask = weeks.takeLast(5).none { it } && today - f.day >= 35 && (kept == null || today - kept > 60)
@@ -196,5 +214,6 @@ object Patterns {
         "narrative" to "narrative therapy",
         "solution-focused" to "solution-focused therapy",
         "sensory-awareness" to "sensory awareness",
+        "slow-breathing" to "paced breathing",
     )
 }
