@@ -18,7 +18,10 @@ import kotlinx.serialization.json.int
  *
  * Each device writes only its own file, so the folder never holds two edits of one file.
  * To take in the other device's changes, a device merges that device's new file with its own
- * data, using the other device's file from the last sync as the common base:
+ * data. The common base is what each side last took in from the other: the other device's
+ * data this device merged last time, plus this device's data that the other one merged
+ * (each file carries that as [Snapshot.seen]). Using both means a delete is still noticed when
+ * the file it first showed up in was replaced before the other device read it.
  *
  * - Something only one side changed since the base keeps that side's change.
  * - Something one side deleted stays deleted, unless the other side edited it meanwhile.
@@ -39,6 +42,8 @@ object Sync {
         /** When the device's data last changed, in epoch milliseconds. */
         val changedAt: Long,
         val state: JournalState,
+        /** The other device's data as this device last merged it, or null if it never has. */
+        val seen: JournalState? = null,
     )
 
     /** The merged data, and how many details both sides had changed differently. */
@@ -61,6 +66,7 @@ object Sync {
             put("device", JsonPrimitive(s.device))
             put("changedAt", JsonPrimitive(s.changedAt))
             put("state", json.encodeToJsonElement(JournalState.serializer(), s.state))
+            s.seen?.let { put("seen", json.encodeToJsonElement(JournalState.serializer(), it)) }
         }
         return Backup.encrypt(doc.toString(), pass)
     }
@@ -76,6 +82,7 @@ object Sync {
                 device = doc.getValue("device").jsonPrimitive.content,
                 changedAt = doc.getValue("changedAt").jsonPrimitive.long,
                 state = json.decodeFromJsonElement(JournalState.serializer(), doc.getValue("state")),
+                seen = doc["seen"]?.let { json.decodeFromJsonElement(JournalState.serializer(), it) },
             )
         } catch (e: NotASyncFile) {
             throw e
@@ -117,16 +124,46 @@ object Sync {
     private val local = setOf("version", "settings.useOnDeviceModel", "settings.widgetPrivate", "settings.reminders")
 
     /**
-     * Merges [theirs] into [mine]. [base] is the other device's snapshot from the last sync,
-     * or null the first time, when everything from both sides is kept.
+     * Merges [theirs] into [mine]. [base] is the other device's data as this device last merged
+     * it, or null the first time. With no base on either side, everything from both is kept.
      */
     fun merge(mine: Snapshot, base: JournalState?, theirs: Snapshot): Merged {
-        val m = json.encodeToJsonElement(JournalState.serializer(), mine.state).jsonObject
-        val t = json.encodeToJsonElement(JournalState.serializer(), theirs.state).jsonObject
-        val b = base?.let { json.encodeToJsonElement(JournalState.serializer(), it).jsonObject }
+        fun tree(s: JournalState) = json.encodeToJsonElement(JournalState.serializer(), s).jsonObject
+        val m = tree(mine.state)
+        val t = tree(theirs.state)
+        val b = listOfNotNull(base?.let(::tree), theirs.seen?.let(::tree)).reduceOrNull { a, c -> combine("", a, c) as JsonObject }
         val merger = Merger(theirsWins = theirs.changedAt > mine.changedAt)
         val out = merger.obj("", b, m, t)
         return Merged(json.decodeFromJsonElement(JournalState.serializer(), out), merger.conflicts)
+    }
+
+    /**
+     * Two bases in one: every record either had, with [first]'s version where both had it.
+     * A record in the combined base that one side no longer has was deleted there.
+     */
+    private fun combine(path: String, first: JsonElement, second: JsonElement): JsonElement = when {
+        first is JsonObject && second is JsonObject -> JsonObject(
+            LinkedHashMap<String, JsonElement>().apply {
+                putAll(second)
+                first.forEach { (k, v) ->
+                    val at = if (path.isEmpty()) k else "$path.$k"
+                    put(k, second[k]?.let { combine(at, v, it) } ?: v)
+                }
+            },
+        )
+        first is JsonArray && second is JsonArray && path !in ordered -> {
+            val out = LinkedHashMap<String, JsonElement>()
+            second.forEach { out[keyOf(path, it)] = it }
+            first.forEach { out[keyOf(path, it)] = it }
+            JsonArray(out.values.toList())
+        }
+        else -> first
+    }
+
+    private fun keyOf(path: String, e: JsonElement): String {
+        val fields = keys[path]
+        if (fields == null || e !is JsonObject) return e.toString()
+        return fields.joinToString("\u0000") { e[it]?.toString() ?: "" }
     }
 
     private class Merger(val theirsWins: Boolean) {
@@ -158,12 +195,6 @@ object Sync {
                 v?.let { fields[k] = it }
             }
             return JsonObject(fields)
-        }
-
-        private fun keyOf(path: String, e: JsonElement): String {
-            val fields = keys[path]
-            if (fields == null || e !is JsonObject) return e.toString()
-            return fields.joinToString("\u0000") { e[it]?.toString() ?: "" }
         }
 
         private fun byKey(path: String, list: JsonArray?): LinkedHashMap<String, JsonElement> {

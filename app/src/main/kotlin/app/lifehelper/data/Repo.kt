@@ -61,9 +61,23 @@ object Repo {
     /** Local hour, 0 to 23, so prompts fit the time of day. */
     fun hour(): Int = java.time.LocalTime.now().hour
 
+    /** Called after each change made on this phone (not ones taken in from another device). */
+    @Volatile var onEdit: (() -> Unit)? = null
+
     @Synchronized
     fun update(change: (JournalState) -> JournalState) {
-        val next = change(_state.value)
+        commit(change(_state.value))
+        if (loadError == null) onEdit?.invoke()
+    }
+
+    /** Takes in changes from another device: saved like any change, but not counted as an edit here. */
+    @Synchronized
+    fun applySync(change: (JournalState) -> JournalState) {
+        if (loadError != null) return
+        commit(change(_state.value))
+    }
+
+    private fun commit(next: JournalState) {
         _state.value = next
         if (loadError != null) return
         onChange?.invoke()

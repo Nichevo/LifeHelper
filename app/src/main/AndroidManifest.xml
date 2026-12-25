@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Only for sync with the PC through Dropbox, which is off until turned on in Me. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".LifeHelperApp"
