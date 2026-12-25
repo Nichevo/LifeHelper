@@ -88,6 +88,8 @@ data class Settings(
     /** Widgets hide prompts and numbers. */
     val widgetPrivate: Boolean = false,
     val reminders: ReminderSettings = ReminderSettings(),
+    /** An answer in one profile also leaves a lighter clue in the profiles related to it. */
+    val answersTravel: Boolean = true,
 )
 
 object Journal {

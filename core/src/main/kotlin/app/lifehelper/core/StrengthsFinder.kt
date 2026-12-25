@@ -130,7 +130,7 @@ object StrengthsFinder {
                 n >= 30 && rank > n - 10 -> 25
                 else -> null
             }
-            listOf(own) + (value?.let { v -> theme.links.map { dim -> Clue("sf:${theme.key}:$dim", dim, v, day, ClueSource.STRENGTHS_REPORT, text, 1.0) } } ?: emptyList())
+            listOf(own) + (value?.let { v -> theme.links.map { dim -> Clue("sf:${theme.key}:$dim", dim, v, day, ClueSource.STRENGTHS_REPORT, text, 1.0, borrowedFrom = Lens.STRENGTHS) } } ?: emptyList())
         }
     }
 

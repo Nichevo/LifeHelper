@@ -109,7 +109,13 @@ fun LinkEditor(web: ConnectionWeb.Web, e: ConnectionWeb.Edge) {
     val b = web.node(e.to)?.label ?: e.to
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("$a – $b", color = Palette.Ink, fontSize = 14.sp)
-        Hint(if (e.edited) "Set by you" else "From your entries (${e.count} time${if (e.count == 1) "" else "s"})")
+        Hint(
+            when {
+                e.edited -> "Set by you"
+                e.count == 0 -> "Nothing logged yet"
+                else -> "From what you've logged (${e.count} time${if (e.count == 1) "" else "s"})"
+            },
+        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(Tone.WARM to "Warm", Tone.MIXED to "Mixed", Tone.TENSE to "Tense").forEach { (t, label) ->
                 SelectChip(label, e.tone == t && e.edited, { Repo.update { ProfileLogic.editLink(it, e.from, e.to, t, hidden = false) } })
