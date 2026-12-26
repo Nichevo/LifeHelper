@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import app.lifehelper.core.Format
 import app.lifehelper.core.LibraryItem
 import app.lifehelper.core.ProfileLogic
+import app.lifehelper.core.Scenes
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalDate
@@ -203,7 +204,7 @@ fun ScaledQuestionBody(item: LibraryItem, today: Long) {
             }
             Hint(moved, Palette.TealDeep)
         }
-        PrimaryButton("Save", { Repo.update { ProfileLogic.answerSpectrum(it, item, usual, low, high, today) } })
+        PrimaryButton("Save", { Repo.update { Scenes.afterAnswer(ProfileLogic.answerSpectrum(it, item, usual, low, high, today), Repo.byId, today) } })
     } else {
         var x by rememberSaveable(item.id) { mutableStateOf(prev?.usual) }
         var y by rememberSaveable(item.id) { mutableStateOf(prev?.y) }
@@ -212,7 +213,7 @@ fun ScaledQuestionBody(item: LibraryItem, today: Long) {
         PrimaryButton("Save", {
             val gx = x ?: return@PrimaryButton
             val gy = y ?: return@PrimaryButton
-            Repo.update { ProfileLogic.answerGrid(it, item, gx, gy, today) }
+            Repo.update { Scenes.afterAnswer(ProfileLogic.answerGrid(it, item, gx, gy, today), Repo.byId, today) }
         }, enabled = x != null && y != null)
     }
 }
@@ -229,7 +230,7 @@ fun QuickQuestionBody(item: LibraryItem, today: Long) {
             Hint("Tap the closest.")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 item.choices.forEach { c ->
-                    SelectChip(c, false, { Repo.update { ProfileLogic.answerQuickQuestion(it, item, listOf(c), today) } }, pill = false)
+                    SelectChip(c, false, { Repo.update { Scenes.afterAnswer(ProfileLogic.answerQuickQuestion(it, item, listOf(c), today), Repo.byId, today) } }, pill = false)
                 }
             }
         }
@@ -241,7 +242,7 @@ fun QuickQuestionBody(item: LibraryItem, today: Long) {
                 }
             }
             PrimaryButton("Save", {
-                Repo.update { ProfileLogic.answerQuickQuestion(it, item, picked.toList(), today) }
+                Repo.update { Scenes.afterAnswer(ProfileLogic.answerQuickQuestion(it, item, picked.toList(), today), Repo.byId, today) }
             }, enabled = picked.isNotEmpty())
         }
     }

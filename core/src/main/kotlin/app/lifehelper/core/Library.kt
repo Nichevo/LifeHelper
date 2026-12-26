@@ -38,6 +38,10 @@ object Library {
                 if (!scaled && link.values.isEmpty()) problems += "${item.id}: lens link ${link.dim} needs values for its choices"
                 if (link.axis !in setOf("x", "y")) problems += "${item.id}: lens axis must be x or y"
             }
+            if (item.axis != null && !((item.format == Format.SPECTRUM || item.format == Format.THIS_OR_THAT) && item.choices.size == 2)) {
+                problems += "${item.id}: a scene with an axis needs two choices, as a spectrum or this-or-that"
+            }
+            if (item.setting != null && item.axis == null) problems += "${item.id}: a setting only means something with an axis"
             if (item.type == ItemType.PROMPT && item.choices.isEmpty()) {
                 problems += "${item.id}: prompt needs tap choices for low-word days"
             }

@@ -462,7 +462,7 @@
     "approach": "profile",
     "area": "recharge",
     "title": "You recharge with",
-    "text": "After a long day, what helps you reset?",
+    "text": "You get home after a long, full-on day and finally shut the door. What do you reach for first?",
     "choices": [
       "Quiet time alone",
       "Moving my body",
@@ -479,7 +479,7 @@
     "approach": "profile",
     "area": "recharge",
     "title": "Time you need to unwind after work",
-    "text": "How long do you usually need to unwind after work?",
+    "text": "You walk in the door after work. How long before you actually feel off the clock?",
     "choices": [
       "A few minutes",
       "About 15 minutes",
@@ -494,7 +494,7 @@
     "approach": "profile",
     "area": "stress_signals",
     "title": "An early sign of stress for you",
-    "text": "What is usually your first sign that stress is building?",
+    "text": "A busy week is starting to pile up. What's the first thing that tips you off?",
     "choices": [
       "Tight body",
       "Short temper",
@@ -510,7 +510,7 @@
     "approach": "profile",
     "area": "stress_signals",
     "title": "When stress is high, you tend to",
-    "text": "When stress is high, what do you tend to do?",
+    "text": "Three deadlines land on the same day. What do you find yourself doing?",
     "choices": [
       "Push on harder",
       "Shut down",
@@ -536,7 +536,7 @@
     "approach": "profile",
     "area": "sensory",
     "title": "Wears you down",
-    "text": "Which of these wears you down fastest?",
+    "text": "You've been in a busy shopping centre for an hour. What's wearing you down the most?",
     "choices": [
       "Noise",
       "Bright light",
@@ -567,7 +567,7 @@
     "approach": "profile",
     "area": "sensory",
     "title": "Helps you feel settled",
-    "text": "Which helps you feel settled?",
+    "text": "It's been a jangly day and you want to feel settled again. What helps?",
     "choices": [
       "Quiet",
       "Dim light",
@@ -584,7 +584,7 @@
     "approach": "profile",
     "area": "conflict",
     "title": "In conflict you tend to",
-    "text": "In a disagreement, what do you do first?",
+    "text": "Someone close says something that stings and it turns into a disagreement. What do you do first?",
     "choices": [
       "Go quiet",
       "Explain my side",
@@ -618,7 +618,7 @@
     "approach": "profile",
     "area": "conflict",
     "title": "Helps you come back after an argument",
-    "text": "What helps you come back after an argument?",
+    "text": "The argument's over but the air still feels heavy. What brings you back?",
     "choices": [
       "Time alone first",
       "A hug",
@@ -634,7 +634,7 @@
     "approach": "profile",
     "area": "care",
     "title": "You feel cared for through",
-    "text": "What makes you feel most cared for?",
+    "text": "You've had a rough week. Which of these from someone close would mean the most?",
     "choices": [
       "Kind words",
       "Time together",
@@ -693,7 +693,7 @@
     "approach": "profile",
     "area": "care",
     "title": "How you usually show care",
-    "text": "How do you usually show care?",
+    "text": "Someone you care about is having a hard time. What do you find yourself doing?",
     "choices": [
       "Doing things for people",
       "Saying it",
@@ -743,7 +743,7 @@
     "approach": "profile",
     "area": "values",
     "title": "Something you value",
-    "text": "Which of these matter most to you right now?",
+    "text": "If you had to put one word on your fridge to live by this month, which would it be?",
     "choices": [
       "Honesty",
       "Calm",
@@ -787,7 +787,7 @@
     "approach": "profile",
     "area": "values",
     "title": "Something you want more of in your days",
-    "text": "What would you like more of in your days?",
+    "text": "Picture next Tuesday going really well. What was there more of?",
     "choices": [
       "Rest",
       "Connection",
@@ -823,7 +823,7 @@
     "approach": "profile",
     "area": "family",
     "title": "Strong feelings at home when you grew up",
-    "text": "Growing up, how were strong feelings handled at home?",
+    "text": "Think back to being a kid and someone at home got really upset. What usually happened next?",
     "choices": [
       "Talked about openly",
       "Kept quiet",
@@ -839,7 +839,7 @@
     "approach": "profile",
     "area": "family",
     "title": "What you want to keep from how you grew up",
-    "text": "What do you want to keep from how you grew up?",
+    "text": "If you could keep one thing from the home you grew up in, what would it be?",
     "choices": [
       "Loyalty",
       "Humour",
@@ -2756,7 +2756,7 @@
     "approach": "profile",
     "area": "recharge",
     "title": "Your best kind of weekend morning",
-    "text": "What is the best kind of weekend morning for you?",
+    "text": "You wake up on Saturday with nothing booked. What would make it the perfect morning?",
     "choices": [
       "Slow and quiet",
       "Out early doing something",
@@ -2772,7 +2772,7 @@
     "approach": "profile",
     "area": "recharge",
     "title": "Alone time you need in a day",
-    "text": "How much alone time do you need in a typical day to feel okay?",
+    "text": "On a normal day, how much time just to yourself do you need before you start to fray?",
     "choices": [
       "Under 30 minutes",
       "About an hour",
@@ -2799,7 +2799,7 @@
     "approach": "profile",
     "area": "stress_signals",
     "title": "Your sleep when you're stressed",
-    "text": "When you're stressed, what happens to your sleep?",
+    "text": "It's a stressful week. What's bedtime like?",
     "choices": [
       "Hard to fall asleep",
       "Wake in the night",
@@ -2814,7 +2814,7 @@
     "approach": "profile",
     "area": "stress_signals",
     "title": "What others notice first when you're stressed",
-    "text": "What do other people notice first when you're stressed?",
+    "text": "You're having a stressful week. What would a friend spot first?",
     "choices": [
       "I go quiet",
       "I get short or snappy",
@@ -2830,7 +2830,7 @@
     "approach": "profile",
     "area": "sensory",
     "title": "Places that drain you",
-    "text": "Which places tend to drain you fastest?",
+    "text": "You've got a free afternoon but a few errands to run. Which stop would drain you the most?",
     "choices": [
       "Supermarkets",
       "Open-plan offices",
@@ -2846,7 +2846,7 @@
     "approach": "profile",
     "area": "sensory",
     "title": "Clothing that feels best on a hard day",
-    "text": "Which textures or clothing feel best on a hard day?",
+    "text": "It's been a hard day and you're getting changed when you get home. What do you put on?",
     "choices": [
       "Soft and loose",
       "Weighted or snug",
@@ -2861,7 +2861,7 @@
     "approach": "profile",
     "area": "conflict",
     "title": "Helps you most after a disagreement",
-    "text": "After a disagreement, what helps you most?",
+    "text": "You and someone close had a falling-out this morning. What would help most by tonight?",
     "choices": [
       "Time alone first",
       "Talking it through soon",
@@ -2877,7 +2877,7 @@
     "approach": "profile",
     "area": "conflict",
     "title": "What you most want understood in a disagreement",
-    "text": "In a disagreement, what do you most want the other person to understand?",
+    "text": "Halfway through a disagreement, you wish they'd just get one thing. What is it?",
     "choices": [
       "My intentions",
       "How I feel",
@@ -2893,7 +2893,7 @@
     "approach": "profile",
     "area": "care",
     "title": "How you like to show care",
-    "text": "How do you most like to show care to others?",
+    "text": "It's a friend's birthday week. How are you most likely to show you care?",
     "choices": [
       "Doing practical things",
       "Saying it in words",
@@ -2951,7 +2951,7 @@
     "approach": "profile",
     "area": "care",
     "title": "What you want from others when you're low",
-    "text": "When you're unwell or low, what do you want from people close to you?",
+    "text": "You're in bed with a cold and feeling low. What do you want from the people close to you?",
     "choices": [
       "Check in, then leave me be",
       "Stay close",
@@ -2967,7 +2967,7 @@
     "approach": "profile",
     "area": "values",
     "title": "What matters more to you at work",
-    "text": "Which matters more to you at work?",
+    "text": "Two jobs, same pay. What would tip it for you?",
     "choices": [
       "Doing things properly",
       "Helping people",
@@ -3016,7 +3016,7 @@
     "approach": "profile",
     "area": "values",
     "title": "Something you want more of this year",
-    "text": "What would you like more of in your life this year?",
+    "text": "It's next December and you're looking back on the year. What do you hope there was more of?",
     "choices": [
       "Calm",
       "Connection",
@@ -3065,7 +3065,7 @@
     "approach": "profile",
     "area": "family",
     "title": "Disagreements at home when you grew up",
-    "text": "Growing up, how were disagreements usually handled at home?",
+    "text": "When the grown-ups disagreed at home when you were young, what did it usually look like?",
     "choices": [
       "Openly and calmly",
       "Loudly",
@@ -3080,7 +3080,7 @@
     "approach": "profile",
     "area": "family",
     "title": "What you want to keep from your family",
-    "text": "What is something from your family you want to keep?",
+    "text": "If you had kids over for a family dinner, which family habit would you want them to pick up?",
     "choices": [
       "Humour",
       "Loyalty",
@@ -7430,7 +7430,7 @@
     "area": "routines",
     "title": "Mornings",
     "format": "this_or_that",
-    "text": "Sleep in or up early?",
+    "text": "It's your day off and the alarm isn't set. Do you sleep in, or are you up early anyway?",
     "choices": [
       "Sleep in",
       "Up early"
@@ -7444,7 +7444,7 @@
     "area": "routines",
     "title": "Plans",
     "format": "this_or_that",
-    "text": "Planned day or go with the flow?",
+    "text": "A free day stretches out ahead. Do you plan it out, or see where it takes you?",
     "choices": [
       "Planned",
       "Go with the flow"
@@ -7475,7 +7475,7 @@
     "area": "routines",
     "title": "Routine",
     "format": "pick_one",
-    "text": "How much sameness do you like in a day?",
+    "text": "Think about your ideal ordinary week. How alike would the days be?",
     "choices": [
       "Same every day",
       "Mostly the same",
@@ -7502,7 +7502,7 @@
     "area": "routines",
     "title": "Keeping track",
     "format": "pick_any",
-    "text": "How do you keep track of things?",
+    "text": "Someone asks you to pick up three things on your way home. How do you remember them?",
     "choices": [
       "Lists on paper",
       "Phone notes",
@@ -7520,7 +7520,7 @@
     "area": "sleep",
     "title": "Bedtime",
     "format": "this_or_that",
-    "text": "Night owl or early bird?",
+    "text": "It's 11pm, the house is quiet and you're wide awake. Is this your best time, or are you a morning person at heart?",
     "choices": [
       "Night owl",
       "Early bird"
@@ -7534,7 +7534,7 @@
     "area": "sleep",
     "title": "Sleep you need",
     "format": "pick_one",
-    "text": "How much sleep do you need to feel OK?",
+    "text": "How much sleep before you wake up feeling like a person?",
     "choices": [
       "Under 6 hours",
       "6 to 7",
@@ -7550,7 +7550,7 @@
     "area": "sleep",
     "title": "Falling asleep",
     "format": "pick_any",
-    "text": "What helps you fall asleep?",
+    "text": "It's late and your head won't switch off. What helps you drift off?",
     "choices": [
       "Dark room",
       "White noise",
@@ -7568,7 +7568,7 @@
     "area": "sleep",
     "title": "Naps",
     "format": "this_or_that",
-    "text": "Naps: yes or no?",
+    "text": "It's a lazy Sunday afternoon and your eyes are getting heavy. Do you give in to a nap?",
     "choices": [
       "Love a nap",
       "Not for me"
@@ -7582,7 +7582,7 @@
     "area": "energy_times",
     "title": "Best time of day",
     "format": "pick_one",
-    "text": "When is your energy best?",
+    "text": "You've got one hard thing to think through this week. When would you pick to do it?",
     "choices": [
       "Early morning",
       "Late morning",
@@ -7599,7 +7599,7 @@
     "area": "energy_times",
     "title": "Energy dip",
     "format": "pick_one",
-    "text": "When do you usually hit a slump?",
+    "text": "When does the day usually hit you with a slump?",
     "choices": [
       "Mid-morning",
       "After lunch",
@@ -7616,10 +7616,10 @@
     "area": "energy_times",
     "title": "Hard tasks",
     "format": "this_or_that",
-    "text": "Hard task first, or warm up with easy ones?",
+    "text": "You sit down to a to-do list of ten things. Do you tackle the worst one first, or warm up with the easy ones?",
     "choices": [
-      "Hard first",
-      "Easy first"
+      "Worst one first",
+      "Warm up first"
     ]
   },
   {
@@ -7630,7 +7630,7 @@
     "area": "energy_times",
     "title": "Best day",
     "format": "pick_one",
-    "text": "Which part of the week suits you best?",
+    "text": "Which part of the week do you feel most like yourself?",
     "choices": [
       "Start of the week",
       "Middle",
@@ -7646,7 +7646,7 @@
     "area": "social",
     "title": "Group size",
     "format": "this_or_that",
-    "text": "One-on-one or a group?",
+    "text": "A free evening and you fancy company. One good friend, or a whole table of people?",
     "choices": [
       "One-on-one",
       "Group"
@@ -7670,7 +7670,7 @@
     "area": "social",
     "title": "Meeting up",
     "format": "this_or_that",
-    "text": "Go out or stay in?",
+    "text": "A friend texts on Friday: \"Out somewhere, or come over to mine?\" Which do you say?",
     "choices": [
       "Go out",
       "Stay in"
@@ -7702,7 +7702,7 @@
     "area": "social",
     "title": "Social time",
     "format": "pick_one",
-    "text": "How often do you like to see people outside work or home?",
+    "text": "Outside work and home, how often do you like to catch up with people?",
     "choices": [
       "Most days",
       "A few times a week",
@@ -7719,7 +7719,7 @@
     "area": "social",
     "title": "Social activities",
     "format": "pick_any",
-    "text": "What do you like doing with others?",
+    "text": "A friend says \"Let's catch up this weekend.\" What are you hoping you'll do?",
     "choices": [
       "Eating together",
       "Games",
@@ -7737,7 +7737,7 @@
     "area": "interests",
     "title": "Interests",
     "format": "pick_any",
-    "text": "Which of these do you enjoy?",
+    "text": "A free afternoon falls in your lap. Which of these would you happily lose it to?",
     "choices": [
       "Music",
       "Games",
@@ -7757,10 +7757,10 @@
     "area": "interests",
     "title": "Stories",
     "format": "this_or_that",
-    "text": "Books or shows?",
+    "text": "Rainy Sunday on the couch. A book, or a few episodes of something?",
     "choices": [
-      "Books",
-      "Shows"
+      "A book",
+      "A few episodes"
     ]
   },
   {
@@ -7771,10 +7771,10 @@
     "area": "interests",
     "title": "Interest style",
     "format": "this_or_that",
-    "text": "Go deep on one interest, or dabble in many?",
+    "text": "You get hooked on something new. Do you go all the way down the rabbit hole, or move on to the next thing?",
     "choices": [
-      "Deep on one",
-      "Dabble in many"
+      "Down the rabbit hole",
+      "On to the next thing"
     ]
   },
   {
@@ -7785,7 +7785,7 @@
     "area": "interests",
     "title": "Trying new things",
     "format": "pick_one",
-    "text": "How do you feel about trying something new?",
+    "text": "A friend invites you to try something you've never done, like a pottery class. How do you feel?",
     "choices": [
       "Love it",
       "Like it with a bit of notice",
@@ -7801,7 +7801,7 @@
     "area": "food",
     "title": "Cooking",
     "format": "this_or_that",
-    "text": "Cook or order in?",
+    "text": "It's 6pm on a Wednesday and there's food in the fridge. Do you cook, or order in?",
     "choices": [
       "Cook",
       "Order in"
@@ -7815,10 +7815,10 @@
     "area": "food",
     "title": "Meals",
     "format": "this_or_that",
-    "text": "Favourite meals on repeat, or something new?",
+    "text": "Your favourite café has your usual on the menu, and a special you've never had. Which do you order?",
     "choices": [
-      "Favourites",
-      "Something new"
+      "My usual",
+      "The special"
     ]
   },
   {
@@ -7829,7 +7829,7 @@
     "area": "food",
     "title": "Food textures",
     "format": "pick_any",
-    "text": "Which food textures do you avoid?",
+    "text": "Is there a texture that makes you push the plate away?",
     "choices": [
       "Mushy",
       "Slimy",
@@ -7847,7 +7847,7 @@
     "area": "food",
     "title": "Eating pattern",
     "format": "pick_one",
-    "text": "How regular are your meals?",
+    "text": "If someone followed your eating for a week, what would they say?",
     "choices": [
       "Very regular",
       "Mostly regular",
@@ -7863,7 +7863,7 @@
     "area": "movement",
     "title": "Moving",
     "format": "pick_any",
-    "text": "How do you like to move?",
+    "text": "You've got 30 minutes and want to move. What do you do?",
     "choices": [
       "Walking",
       "Gym",
@@ -7882,10 +7882,10 @@
     "area": "movement",
     "title": "Exercise setting",
     "format": "this_or_that",
-    "text": "Indoors or outdoors?",
+    "text": "Exercise today: inside where it's dry, or outside whatever the weather?",
     "choices": [
-      "Indoors",
-      "Outdoors"
+      "Inside",
+      "Outside"
     ]
   },
   {
@@ -7896,10 +7896,10 @@
     "area": "movement",
     "title": "Exercise company",
     "format": "this_or_that",
-    "text": "Exercise alone or with others?",
+    "text": "Going for a run or a walk: earbuds in on your own, or with a friend to chat?",
     "choices": [
-      "Alone",
-      "With others"
+      "On my own",
+      "With a friend"
     ]
   },
   {
@@ -7910,7 +7910,7 @@
     "area": "movement",
     "title": "Why you move",
     "format": "pick_any",
-    "text": "What do you get from moving?",
+    "text": "You've just come back from a walk or a workout. What are you most glad you got from it?",
     "choices": [
       "Calmer head",
       "Better sleep",
@@ -7928,10 +7928,10 @@
     "area": "home",
     "title": "Tidiness",
     "format": "this_or_that",
-    "text": "Tidy and minimal, or cosy and full?",
+    "text": "A friend drops round without warning. What does your lounge look like?",
     "choices": [
-      "Tidy and minimal",
-      "Cosy and full"
+      "Tidy and clear",
+      "Cosy and full of stuff"
     ]
   },
   {
@@ -7942,7 +7942,7 @@
     "area": "home",
     "title": "Background sound",
     "format": "pick_one",
-    "text": "What do you like in the background at home?",
+    "text": "You're home on your own on a quiet evening. What's playing in the background?",
     "choices": [
       "Silence",
       "Music",
@@ -7959,10 +7959,10 @@
     "area": "home",
     "title": "Lighting",
     "format": "this_or_that",
-    "text": "Bright lights or soft lamps?",
+    "text": "It's evening at home. Big light on, or just the lamps?",
     "choices": [
-      "Bright",
-      "Soft"
+      "Big light on",
+      "Just the lamps"
     ]
   },
   {
@@ -7973,7 +7973,7 @@
     "area": "home",
     "title": "Favourite spot",
     "format": "pick_one",
-    "text": "Where do you like to unwind at home?",
+    "text": "Where in your home do you go to properly unwind?",
     "choices": [
       "Bedroom",
       "Couch",
@@ -7991,7 +7991,7 @@
     "area": "screens",
     "title": "Screen time",
     "format": "pick_one",
-    "text": "How do you feel about your screen time?",
+    "text": "Your phone shows you your weekly screen time. How do you feel?",
     "choices": [
       "Happy with it",
       "A bit too much",
@@ -8007,10 +8007,10 @@
     "area": "screens",
     "title": "Phone at night",
     "format": "this_or_that",
-    "text": "Phone in the bedroom or outside it?",
+    "text": "Bedtime. Does your phone come into the bedroom with you?",
     "choices": [
-      "In the bedroom",
-      "Outside it"
+      "It comes with me",
+      "It stays out"
     ]
   },
   {
@@ -8021,7 +8021,7 @@
     "area": "screens",
     "title": "Screens for",
     "format": "pick_any",
-    "text": "What are screens mostly for, for you?",
+    "text": "You pick up your phone for a few minutes of downtime. What do you usually open?",
     "choices": [
       "Unwinding",
       "Keeping in touch",
@@ -8039,10 +8039,10 @@
     "area": "screens",
     "title": "Notifications",
     "format": "this_or_that",
-    "text": "Notifications on or mostly off?",
+    "text": "Your phone buzzes while you're focused on something. Is that normal, or do you keep most alerts off?",
     "choices": [
-      "Mostly on",
-      "Mostly off"
+      "Normal, most are on",
+      "Most are off"
     ]
   },
   {
@@ -8053,10 +8053,10 @@
     "area": "weekends",
     "title": "Weekend pace",
     "format": "this_or_that",
-    "text": "Busy weekend or slow weekend?",
+    "text": "Sunday night, looking back on a great weekend. Was it packed, or slow and easy?",
     "choices": [
-      "Busy",
-      "Slow"
+      "Packed",
+      "Slow and easy"
     ]
   },
   {
@@ -8067,7 +8067,7 @@
     "area": "weekends",
     "title": "Weekend plans",
     "format": "this_or_that",
-    "text": "Plan the weekend or decide on the day?",
+    "text": "It's Thursday. Do you know what you're doing this weekend yet?",
     "choices": [
       "Plan it",
       "On the day"
@@ -8090,7 +8090,7 @@
     "area": "weekends",
     "title": "Ideal weekend",
     "format": "pick_any",
-    "text": "What's in an ideal weekend?",
+    "text": "Build your ideal weekend. What has to be in it?",
     "choices": [
       "Lie-in",
       "Time outside",
@@ -8108,7 +8108,7 @@
     "area": "weekends",
     "title": "Holidays",
     "format": "this_or_that",
-    "text": "Holiday: explore or relax?",
+    "text": "Day three of a holiday somewhere warm. Out exploring, or flat out by the water?",
     "choices": [
       "Explore",
       "Relax"
@@ -8132,7 +8132,7 @@
     "area": "learning",
     "title": "How you learn",
     "format": "pick_any",
-    "text": "How do you learn best?",
+    "text": "You want to learn to make a proper curry. How do you go about it?",
     "choices": [
       "Reading",
       "Videos",
@@ -8172,7 +8172,7 @@
     "area": "learning",
     "title": "Instructions",
     "format": "this_or_that",
-    "text": "Read the manual or figure it out?",
+    "text": "A new flat-pack bookshelf arrives. Do you read the instructions, or start building?",
     "choices": [
       "Read the manual",
       "Figure it out"
@@ -8195,7 +8195,7 @@
     "area": "learning",
     "title": "Learning now",
     "format": "pick_one",
-    "text": "Are you learning anything at the moment?",
+    "text": "Are you learning anything at the moment, even something small?",
     "choices": [
       "Yes, and loving it",
       "Yes, it's hard going",
@@ -8211,7 +8211,7 @@
     "area": "learning",
     "title": "Getting it wrong",
     "format": "pick_one",
-    "text": "When learning, how do you feel about mistakes?",
+    "text": "You're learning something new and you mess it up. How does that feel?",
     "choices": [
       "Fine, part of it",
       "Frustrating",
@@ -8238,7 +8238,7 @@
     "area": "communication",
     "title": "Calls or texts",
     "format": "this_or_that",
-    "text": "Call or text?",
+    "text": "You've got some news for a friend. Do you ring them, or send a message?",
     "choices": [
       "Call",
       "Text"
@@ -8261,7 +8261,7 @@
     "area": "communication",
     "title": "Replying",
     "format": "pick_one",
-    "text": "How quickly do you usually reply to messages?",
+    "text": "A friend sends you a long message. When do they get a reply?",
     "choices": [
       "Right away",
       "Within a few hours",
@@ -8277,7 +8277,7 @@
     "area": "communication",
     "title": "Talking style",
     "format": "this_or_that",
-    "text": "Straight to the point, or a bit of small talk first?",
+    "text": "You bump into a neighbour and need to ask them something. Straight to it, or a bit of chat first?",
     "choices": [
       "Straight to the point",
       "Small talk first"
@@ -8309,7 +8309,7 @@
     "area": "communication",
     "title": "Hearing news",
     "format": "this_or_that",
-    "text": "Bad news: all at once, or gently?",
+    "text": "Someone has bad news for you. Do you want it all at once, or eased into it?",
     "choices": [
       "All at once",
       "Gently"
@@ -8333,9 +8333,9 @@
     "area": "conflict",
     "format": "spectrum",
     "title": "Disagreeing",
-    "text": "When we disagree, I tend to…",
+    "text": "You and someone close don't see eye to eye about weekend plans. You…",
     "choices": [
-      "Push to sort it now",
+      "Want to sort it out now",
       "Step back and go quiet"
     ],
     "lenses": [
@@ -8353,10 +8353,10 @@
     "area": "conflict",
     "format": "spectrum",
     "title": "What I want in an argument",
-    "text": "In an argument, I mostly want to…",
+    "text": "Mid-argument, you'd settle for one thing. Would it be…",
     "choices": [
-      "Be understood",
-      "Find a fix"
+      "Feeling understood",
+      "Finding a fix"
     ],
     "lenses": [
       {
@@ -8382,10 +8382,10 @@
     "area": "recharge",
     "format": "spectrum",
     "title": "After a hard day",
-    "text": "After a hard day, I would rather…",
+    "text": "Rubbish day. Someone you trust asks, \"Want to talk about it?\" You'd rather…",
     "choices": [
-      "Talk it through",
-      "Have quiet time"
+      "Talk it all through",
+      "Have some quiet first"
     ],
     "lenses": [
       {
@@ -8408,7 +8408,7 @@
     "area": "recharge",
     "format": "spectrum",
     "title": "Recharging",
-    "text": "I recharge best…",
+    "text": "You've got a free evening to recharge. It works best…",
     "choices": [
       "On my own",
       "With people I like"
@@ -8430,9 +8430,9 @@
     "area": "care",
     "format": "spectrum",
     "title": "When I'm low",
-    "text": "When I'm low, I would like people to…",
+    "text": "You've been feeling low for a few days. You'd like people to…",
     "choices": [
-      "Give me space",
+      "Give me some space",
       "Check in on me"
     ]
   },
@@ -8444,10 +8444,10 @@
     "area": "care",
     "format": "spectrum",
     "title": "Feeling cared for",
-    "text": "Feeling cared for is more about…",
+    "text": "Someone wants to show they care. What lands more?",
     "choices": [
-      "What people say",
-      "What people do"
+      "What they say",
+      "What they do"
     ],
     "lenses": [
       {
@@ -8469,7 +8469,7 @@
     "area": "stress_signals",
     "format": "spectrum",
     "title": "Noticing stress",
-    "text": "I usually notice stress…",
+    "text": "A stressful month is building. When do you notice?",
     "choices": [
       "Early, in my body",
       "Late, once it boils over"
@@ -8483,7 +8483,7 @@
     "area": "stress_signals",
     "format": "spectrum",
     "title": "Under stress",
-    "text": "When stressed, I tend to…",
+    "text": "Everything's due at once. You…",
     "choices": [
       "Speed up",
       "Shut down"
@@ -8497,10 +8497,10 @@
     "area": "sensory",
     "format": "spectrum",
     "title": "Busy places",
-    "text": "Busy, noisy places…",
+    "text": "A packed street market on a Saturday, music and crowds everywhere. It…",
     "choices": [
-      "Energise me",
-      "Drain me"
+      "Gives me a buzz",
+      "Wears me out"
     ],
     "lenses": [
       {
@@ -8521,10 +8521,10 @@
     "area": "sensory",
     "format": "spectrum",
     "title": "Last-minute changes",
-    "text": "Surprises and last-minute changes…",
+    "text": "An hour before dinner, your plans get moved to a different place and time. That…",
     "choices": [
-      "Are fine by me",
-      "Throw me off"
+      "Is fine by me",
+      "Throws me off"
     ],
     "lenses": [
       {
@@ -8542,7 +8542,7 @@
     "area": "values",
     "format": "spectrum",
     "title": "Where my energy goes",
-    "text": "Right now I'm putting more of myself into…",
+    "text": "Look at your last week. More of you went into…",
     "choices": [
       "Getting things done",
       "People and connection"
@@ -8567,9 +8567,9 @@
     "area": "values",
     "format": "spectrum",
     "title": "Most like myself",
-    "text": "I feel most like myself when I'm…",
+    "text": "When do you feel most like you?",
     "choices": [
-      "Steady and reliable",
+      "Being steady and reliable",
       "Trying new things"
     ],
     "lenses": [
@@ -8595,7 +8595,7 @@
     "area": "family",
     "format": "spectrum",
     "title": "Feelings growing up",
-    "text": "Growing up, feelings were…",
+    "text": "When you were a kid and something upset you, at home it was…",
     "choices": [
       "Talked about openly",
       "Kept to yourself"
@@ -8609,7 +8609,7 @@
     "area": "family",
     "format": "spectrum",
     "title": "Family conflict",
-    "text": "In my family, conflict was…",
+    "text": "When your family fell out when you were growing up, it was…",
     "choices": [
       "Out in the open",
       "Swept under the rug"
@@ -8623,7 +8623,7 @@
     "area": "recharge",
     "format": "grid",
     "title": "Ideal evening",
-    "text": "Where does your ideal evening sit?",
+    "text": "A free evening, all yours. Where does it land?",
     "choices": [
       "Quiet",
       "Lively",
@@ -8648,7 +8648,7 @@
     "area": "conflict",
     "format": "grid",
     "title": "After a disagreement",
-    "text": "After a disagreement, where are you usually?",
+    "text": "Straight after a disagreement with someone close, where are you?",
     "choices": [
       "Want to talk",
       "Want space",
@@ -8675,10 +8675,10 @@
     "area": "weekends",
     "format": "spectrum",
     "title": "Saturday mornings",
-    "text": "My ideal Saturday morning…",
+    "text": "Saturday, 8am. You're…",
     "choices": [
-      "Slow and lazy",
-      "Up and out early"
+      "Still under the covers",
+      "Already out the door"
     ]
   },
   {
@@ -8689,10 +8689,10 @@
     "area": "routines",
     "format": "spectrum",
     "title": "Days",
-    "text": "My days work best when they are…",
+    "text": "Your best days lately. Were they…",
     "choices": [
-      "Planned",
-      "Open"
+      "Planned out",
+      "Left open"
     ],
     "lenses": [
       {
@@ -8708,10 +8708,10 @@
     "area": "sleep",
     "format": "spectrum",
     "title": "Sleep rhythm",
-    "text": "I am more of a…",
+    "text": "If nobody needed you anywhere for a month, you'd drift towards…",
     "choices": [
-      "Night owl",
-      "Early bird"
+      "Late nights",
+      "Early mornings"
     ]
   },
   {
@@ -8722,10 +8722,10 @@
     "area": "social",
     "format": "spectrum",
     "title": "Nights out",
-    "text": "A good night out is…",
+    "text": "Saturday night out. The best ones are…",
     "choices": [
       "A few close friends",
-      "A big group"
+      "A big crowd"
     ],
     "lenses": [
       {
@@ -8742,10 +8742,10 @@
     "area": "food",
     "format": "spectrum",
     "title": "Food",
-    "text": "When it comes to food, I like…",
+    "text": "Out for dinner, menu in hand. You go for…",
     "choices": [
-      "Old favourites",
-      "Trying new things"
+      "An old favourite",
+      "Something I've never tried"
     ]
   },
   {
@@ -8756,9 +8756,9 @@
     "area": "movement",
     "format": "spectrum",
     "title": "Moving",
-    "text": "I like moving my body…",
+    "text": "Your ideal workout is…",
     "choices": [
-      "Gently",
+      "A gentle stretch or stroll",
       "Hard and sweaty"
     ]
   },
@@ -8770,9 +8770,9 @@
     "area": "home",
     "format": "spectrum",
     "title": "Home",
-    "text": "At home I like things…",
+    "text": "Walk into your place right now. It's…",
     "choices": [
-      "Tidy and in place",
+      "Tidy, everything in its spot",
       "Lived-in"
     ]
   },
@@ -8784,10 +8784,10 @@
     "area": "screens",
     "format": "spectrum",
     "title": "Evening screens",
-    "text": "Screens in the evening are…",
+    "text": "Screens in the evening help you…",
     "choices": [
-      "Switching off",
-      "Winding down"
+      "Switch off",
+      "Wind down"
     ]
   },
   {
@@ -8798,10 +8798,10 @@
     "area": "learning",
     "format": "spectrum",
     "title": "Learning",
-    "text": "I learn best by…",
+    "text": "Learning to fix a leaky tap. You'd rather…",
     "choices": [
-      "Reading or watching",
-      "Doing it"
+      "Read or watch how first",
+      "Just have a go"
     ],
     "lenses": [
       {
@@ -8817,7 +8817,7 @@
     "area": "communication",
     "format": "spectrum",
     "title": "Sorting things out",
-    "text": "I would rather sort things out…",
+    "text": "A friend's annoyed with you over something small. You'd rather sort it…",
     "choices": [
       "By message",
       "In person"
@@ -8836,10 +8836,10 @@
     "area": "interests",
     "format": "spectrum",
     "title": "Free time",
-    "text": "My free time goes more into…",
+    "text": "A free afternoon. You'd rather be…",
     "choices": [
-      "Making things",
-      "Taking things in"
+      "Making something",
+      "Taking something in"
     ]
   },
   {
@@ -8850,10 +8850,10 @@
     "area": "energy_times",
     "format": "spectrum",
     "title": "Best thinking",
-    "text": "My best thinking happens…",
+    "text": "Your best ideas turn up…",
     "choices": [
-      "Morning",
-      "Night"
+      "In the morning",
+      "Late at night"
     ]
   },
   {
@@ -8864,7 +8864,7 @@
     "area": "social",
     "format": "spectrum",
     "title": "After socialising",
-    "text": "After a busy social day I need…",
+    "text": "You've had a wedding all day. The next day you need…",
     "choices": [
       "A quick reset",
       "A whole quiet day"
@@ -8884,9 +8884,9 @@
     "area": "weekends",
     "format": "spectrum",
     "title": "Weekend plans",
-    "text": "Plans for the weekend are…",
+    "text": "By Friday night, your weekend plans are usually…",
     "choices": [
-      "Made ahead",
+      "Already made",
       "Made on the day"
     ],
     "lenses": [
@@ -8904,7 +8904,7 @@
     "area": "weekends",
     "format": "grid",
     "title": "Ideal weekend",
-    "text": "My ideal weekend",
+    "text": "Your ideal weekend, if nobody else got a say",
     "choices": [
       "Restful",
       "Adventurous",
@@ -8920,7 +8920,7 @@
     "area": "food",
     "format": "grid",
     "title": "Weeknight dinner",
-    "text": "Dinner on a weeknight",
+    "text": "It's 6pm on a Tuesday. What's for dinner?",
     "choices": [
       "Quick",
       "Slow-cooked",
@@ -8936,7 +8936,7 @@
     "area": "social",
     "format": "grid",
     "title": "Catching up",
-    "text": "Catching up with friends",
+    "text": "A friend says \"Let's catch up.\" What does that look like?",
     "choices": [
       "One on one",
       "In a group",
@@ -8952,7 +8952,7 @@
     "area": "movement",
     "format": "grid",
     "title": "Exercise",
-    "text": "Exercise that suits me",
+    "text": "Exercise that you'd actually keep doing",
     "choices": [
       "Alone",
       "With others",
@@ -8968,13 +8968,1048 @@
     "area": "screens",
     "format": "grid",
     "title": "Screen time",
-    "text": "What I watch or play",
+    "text": "What you put on the screen when you have an evening free",
     "choices": [
       "Light and easy",
       "Deep and absorbing",
       "Short bits",
       "Long stretches"
     ]
+  },
+  {
+    "id": "life-scene-food-friday-cook",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Cooking on a Friday",
+    "format": "this_or_that",
+    "text": "Friday night, you're cooking. The dish you could make in your sleep, or a recipe you've been meaning to try?",
+    "choices": [
+      "The one I know",
+      "The new recipe"
+    ],
+    "axis": "familiar_new",
+    "setting": "making"
+  },
+  {
+    "id": "life-scene-food-bake",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Baking",
+    "format": "this_or_that",
+    "text": "You're baking for a friend's birthday. Your trusty cake, or something you've never made before?",
+    "choices": [
+      "My trusty cake",
+      "Something new"
+    ],
+    "axis": "familiar_new",
+    "setting": "making"
+  },
+  {
+    "id": "life-scene-food-lunch-usual",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Weekday lunch",
+    "format": "this_or_that",
+    "text": "Tuesday lunch at the café near work. Your usual, or whatever's on the board today?",
+    "choices": [
+      "My usual",
+      "Today's special"
+    ],
+    "axis": "familiar_new",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-food-book-restaurant",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Booking dinner",
+    "format": "this_or_that",
+    "text": "You're booking dinner for two. The place you already love, or the new spot everyone's talking about?",
+    "choices": [
+      "The place I love",
+      "The new spot"
+    ],
+    "axis": "familiar_new",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-food-friend-orders",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "When a friend orders",
+    "format": "this_or_that",
+    "text": "At dinner, a friend says \"Let me order for the table.\" Do you ask for your favourite dish too, or let them surprise you?",
+    "choices": [
+      "Ask for my favourite",
+      "Let them surprise me"
+    ],
+    "axis": "familiar_new",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-food-birthday-dinner",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Birthday dinner",
+    "format": "spectrum",
+    "text": "Your birthday dinner. Would you want…",
+    "choices": [
+      "A favourite that never lets me down",
+      "Something I've never had"
+    ],
+    "axis": "familiar_new",
+    "setting": "special"
+  },
+  {
+    "id": "life-scene-music-own",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "music",
+    "title": "Music on your own",
+    "format": "spectrum",
+    "text": "Headphones in on the walk to work. What's playing?",
+    "choices": [
+      "Songs I know by heart",
+      "Something I've never heard"
+    ],
+    "axis": "familiar_new",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-music-road-trip",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "music",
+    "title": "Road trip music",
+    "format": "this_or_that",
+    "text": "You're in charge of the music for a long drive. Your go-to playlist, or new stuff to discover together?",
+    "choices": [
+      "My go-to playlist",
+      "New stuff"
+    ],
+    "axis": "familiar_new",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-music-friend-plays",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "music",
+    "title": "When a friend plays music",
+    "format": "this_or_that",
+    "text": "At a friend's place, they say \"You have to hear this band.\" Do you hope it sounds like what you already like, or something totally different?",
+    "choices": [
+      "Like what I like",
+      "Totally different"
+    ],
+    "axis": "familiar_new",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-music-gig",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "music",
+    "title": "A gig",
+    "format": "this_or_that",
+    "text": "You've got one free gig ticket. A band you've loved for years, or one you've never heard of?",
+    "choices": [
+      "One I love",
+      "Never heard of them"
+    ],
+    "axis": "familiar_new",
+    "setting": "special"
+  },
+  {
+    "id": "life-scene-music-make",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "music",
+    "title": "Making music",
+    "format": "this_or_that",
+    "text": "You get handed a guitar at a campfire. Play a song everyone knows, or make one up on the spot?",
+    "choices": [
+      "A song everyone knows",
+      "Make one up"
+    ],
+    "axis": "familiar_new",
+    "setting": "making",
+    "imagined": true
+  },
+  {
+    "id": "life-scene-travel-where",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "travel",
+    "title": "Where to go",
+    "format": "this_or_that",
+    "text": "You're booking a week away. A place you know you love, or somewhere you've never been?",
+    "choices": [
+      "A place I love",
+      "Somewhere new"
+    ],
+    "axis": "familiar_new",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-travel-friend-picks",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "travel",
+    "title": "When a friend picks the trip",
+    "format": "this_or_that",
+    "text": "A friend is planning a weekend away for you both and asks what you fancy. Somewhere you've been and liked, or anywhere new?",
+    "choices": [
+      "Somewhere I liked",
+      "Anywhere new"
+    ],
+    "axis": "familiar_new",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-travel-street",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "travel",
+    "title": "Exploring a new city",
+    "format": "spectrum",
+    "text": "Day two in a new city. You…",
+    "choices": [
+      "Go back to the café I found yesterday",
+      "Find a new street to wander"
+    ],
+    "axis": "familiar_new",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-interests-new-hobby",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "interests",
+    "title": "A new hobby",
+    "format": "this_or_that",
+    "text": "You've got a month of free evenings. Get better at something you already do, or start something you've never tried?",
+    "choices": [
+      "Get better at mine",
+      "Start something new"
+    ],
+    "axis": "familiar_new",
+    "setting": "making"
+  },
+  {
+    "id": "life-scene-social-new-faces",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "New faces",
+    "format": "this_or_that",
+    "text": "A friend asks if they can bring two people you've never met to your catch-up. Rather keep it the usual crowd, or the more the merrier?",
+    "choices": [
+      "The usual crowd",
+      "Bring them along"
+    ],
+    "axis": "familiar_new",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-home-rearrange",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "home",
+    "title": "Changing things at home",
+    "format": "this_or_that",
+    "text": "You've had the same lounge layout for years. Leave it, it works, or shove everything around just to see?",
+    "choices": [
+      "Leave it",
+      "Shove it around"
+    ],
+    "axis": "familiar_new",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-weekends-time-machine",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "title": "A time machine",
+    "format": "this_or_that",
+    "text": "A time machine gives you one free day. Relive the best day you've ever had, or jump to a day you've never seen?",
+    "choices": [
+      "Relive my best day",
+      "A day I've never seen"
+    ],
+    "axis": "familiar_new",
+    "setting": "special",
+    "imagined": true
+  },
+  {
+    "id": "life-scene-travel-door",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "travel",
+    "title": "A magic door",
+    "format": "this_or_that",
+    "text": "A door in your hallway can open onto one place every Saturday. The same favourite spot each week, or somewhere random every time?",
+    "choices": [
+      "My favourite spot",
+      "Somewhere random"
+    ],
+    "axis": "familiar_new",
+    "setting": "everyday",
+    "imagined": true
+  },
+  {
+    "id": "life-scene-food-dream-chef",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "A chef for a night",
+    "format": "this_or_that",
+    "text": "A top chef comes to cook in your kitchen for one night. Do you ask for the best version of your favourite meal, or tell them to surprise you?",
+    "choices": [
+      "My favourite, done perfectly",
+      "Surprise me"
+    ],
+    "axis": "familiar_new",
+    "setting": "special",
+    "imagined": true
+  },
+  {
+    "id": "life-scene-travel-itinerary",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "travel",
+    "title": "Holiday plans",
+    "format": "spectrum",
+    "text": "Your holiday is a week away. How much is planned?",
+    "choices": [
+      "Most days mapped out",
+      "Not much, we'll see"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-travel-stay",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "travel",
+    "title": "Where to stay",
+    "format": "this_or_that",
+    "text": "Road trip. Book every night's bed ahead, or find somewhere when you get there?",
+    "choices": [
+      "Book ahead",
+      "Find it on the day"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-travel-friends-trip",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "travel",
+    "title": "A trip with friends",
+    "format": "this_or_that",
+    "text": "Friends invite you on a trip they've barely planned. Does that sound fun, or would you quietly start a spreadsheet?",
+    "choices": [
+      "Start a spreadsheet",
+      "Sounds fun"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-social-dinner-plan",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "Seeing friends",
+    "format": "this_or_that",
+    "text": "You want to see a friend this week. Lock in Thursday at 7, or text \"Free now?\" when the mood strikes?",
+    "choices": [
+      "Lock in a time",
+      "Text when the mood strikes"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-social-invite-now",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "A last-minute invite",
+    "format": "this_or_that",
+    "text": "A friend messages at 5pm: \"Drinks in an hour?\" You had a quiet night planned. Go, or stick to the plan?",
+    "choices": [
+      "Stick to my plan",
+      "Go"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-food-shop",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Food shopping",
+    "format": "this_or_that",
+    "text": "Food shopping. A list and a plan for the week, or wander the aisles and see what looks good?",
+    "choices": [
+      "A list and a plan",
+      "Wander and see"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-food-cook-method",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Cooking dinner",
+    "format": "this_or_that",
+    "text": "You're cooking dinner. Follow the recipe step by step, or open the fridge and make it up?",
+    "choices": [
+      "Follow the recipe",
+      "Make it up"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "making"
+  },
+  {
+    "id": "life-scene-interests-make",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "interests",
+    "title": "Making something",
+    "format": "this_or_that",
+    "text": "You're starting a craft project. Sketch it all out first, or start and let it find its shape?",
+    "choices": [
+      "Sketch it out",
+      "Let it find its shape"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "making"
+  },
+  {
+    "id": "life-scene-work-life-hours",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "work_life",
+    "title": "Work hours",
+    "format": "this_or_that",
+    "text": "Your job offers you a choice. Set hours you can count on, or start and finish when you like?",
+    "choices": [
+      "Set hours",
+      "When I like"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-work-life-breaks",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "work_life",
+    "title": "Time off",
+    "format": "this_or_that",
+    "text": "Planning your year off work. Big holidays booked months ahead, or days off taken when you feel like it?",
+    "choices": [
+      "Booked ahead",
+      "When I feel like it"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-work-life-day",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "work_life",
+    "title": "A work day",
+    "format": "spectrum",
+    "text": "How do you like a work day to start?",
+    "choices": [
+      "Knowing exactly what's on",
+      "Seeing what comes up"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-weekends-celebrate",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "title": "A celebration",
+    "format": "this_or_that",
+    "text": "It's your birthday this weekend. A plan people know about weeks ahead, or decide on the day?",
+    "choices": [
+      "Planned weeks ahead",
+      "Decide on the day"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "special"
+  },
+  {
+    "id": "life-scene-weekends-surprise",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "title": "A surprise weekend",
+    "format": "this_or_that",
+    "text": "Someone close says \"Keep Saturday free, I've planned something.\" Do you want to know what it is, or love the mystery?",
+    "choices": [
+      "Tell me what it is",
+      "Love the mystery"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-travel-ticket",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "travel",
+    "title": "A free ticket",
+    "format": "this_or_that",
+    "text": "You win a plane ticket that leaves tomorrow morning to somewhere they won't tell you. Do you take it?",
+    "choices": [
+      "No, I'd want to plan",
+      "Yes, I'm packing"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "special",
+    "imagined": true
+  },
+  {
+    "id": "life-scene-weekends-dice",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "title": "Roll the dice",
+    "format": "this_or_that",
+    "text": "For one Saturday, a dice decides everything you do. Sounds stressful, or sounds like the best day in ages?",
+    "choices": [
+      "Sounds stressful",
+      "Best day in ages"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "everyday",
+    "imagined": true
+  },
+  {
+    "id": "life-scene-movement-route",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "movement",
+    "title": "A walk",
+    "format": "this_or_that",
+    "text": "Heading out for a walk. Your usual loop, or turn wherever looks interesting?",
+    "choices": [
+      "My usual loop",
+      "Wherever looks good"
+    ],
+    "axis": "planned_spontaneous",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-social-friday",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "Friday night",
+    "format": "this_or_that",
+    "text": "Friday night after a long week. A quiet night in, or somewhere with a bit of buzz?",
+    "choices": [
+      "A quiet night in",
+      "Somewhere with buzz"
+    ],
+    "axis": "quiet_lively",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-social-host",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "Hosting",
+    "format": "this_or_that",
+    "text": "You're having people over. A small dinner where everyone can talk, or a big party with music up?",
+    "choices": [
+      "A small dinner",
+      "A big party"
+    ],
+    "axis": "quiet_lively",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-social-friends-party",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "A friend's party",
+    "format": "spectrum",
+    "text": "You're at a friend's party. Where are you most of the night?",
+    "choices": [
+      "Somewhere quieter, chatting",
+      "In the middle of it"
+    ],
+    "axis": "quiet_lively",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-music-background",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "music",
+    "title": "Background music",
+    "format": "this_or_that",
+    "text": "Background music while you potter around at home. Something calm, or something to move to?",
+    "choices": [
+      "Something calm",
+      "Something to move to"
+    ],
+    "axis": "quiet_lively",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-music-party",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "music",
+    "title": "Party music",
+    "format": "this_or_that",
+    "text": "You're at a party and someone hands you the music. Keep it low so people can talk, or turn it up?",
+    "choices": [
+      "Keep it low",
+      "Turn it up"
+    ],
+    "axis": "quiet_lively",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-travel-day",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "travel",
+    "title": "A day on holiday",
+    "format": "this_or_that",
+    "text": "A day on holiday. A packed list of sights, or two or three things and plenty of sitting about?",
+    "choices": [
+      "Two or three things",
+      "A packed list"
+    ],
+    "axis": "quiet_lively",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-travel-market",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "travel",
+    "title": "A busy market",
+    "format": "this_or_that",
+    "text": "Friends want to check out a famous night market, heaving with people. You're in, or you'll meet them after?",
+    "choices": [
+      "Meet them after",
+      "I'm in"
+    ],
+    "axis": "quiet_lively",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-food-restaurant-feel",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Where to eat",
+    "format": "this_or_that",
+    "text": "You're choosing where to eat. A quiet corner table, or a loud, busy place with the kitchen on show?",
+    "choices": [
+      "A quiet corner",
+      "Loud and busy"
+    ],
+    "axis": "quiet_lively",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-work-life-office",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "work_life",
+    "title": "Where to work",
+    "format": "this_or_that",
+    "text": "A day of work ahead. A quiet room to yourself, or a buzzy café or office?",
+    "choices": [
+      "A quiet room",
+      "Somewhere buzzy"
+    ],
+    "axis": "quiet_lively",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-weekends-big-day",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "title": "A big day out",
+    "format": "this_or_that",
+    "text": "It's a holiday weekend. A festival with thousands of people, or a long lunch with a few people you love?",
+    "choices": [
+      "A long lunch",
+      "A festival"
+    ],
+    "axis": "quiet_lively",
+    "setting": "special"
+  },
+  {
+    "id": "life-scene-home-sunday",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "home",
+    "title": "Sunday at home",
+    "format": "this_or_that",
+    "text": "Sunday at home. The place quiet, or people coming and going?",
+    "choices": [
+      "Quiet",
+      "People coming and going"
+    ],
+    "axis": "quiet_lively",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-interests-island",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "interests",
+    "title": "A desert island",
+    "format": "this_or_that",
+    "text": "You're stranded on an island for a month. A quiet one with a hut full of books, or one with a small, chatty village?",
+    "choices": [
+      "The quiet one",
+      "The chatty village"
+    ],
+    "axis": "quiet_lively",
+    "setting": "everyday",
+    "imagined": true
+  },
+  {
+    "id": "life-scene-social-superpower",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "A superpower",
+    "format": "this_or_that",
+    "text": "You can pick one party trick. Turn invisible whenever you like, or have everyone in the room hang off your stories?",
+    "choices": [
+      "Turn invisible",
+      "Hold the room"
+    ],
+    "axis": "quiet_lively",
+    "setting": "shared",
+    "imagined": true
+  },
+  {
+    "id": "life-scene-movement-together",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "movement",
+    "title": "Moving with others",
+    "format": "this_or_that",
+    "text": "A friend asks you to join them. A gentle walk and a chat, or a loud, sweaty group class?",
+    "choices": [
+      "A walk and a chat",
+      "The group class"
+    ],
+    "axis": "quiet_lively",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-food-dinner-guests",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "Cooking for guests",
+    "format": "this_or_that",
+    "text": "Friends are coming for dinner. Something easy so you can relax, or three courses to really impress?",
+    "choices": [
+      "Keep it easy",
+      "Three courses"
+    ],
+    "axis": "simple_fancy",
+    "setting": "making"
+  },
+  {
+    "id": "life-scene-food-weeknight-effort",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "A weeknight dinner",
+    "format": "this_or_that",
+    "text": "It's a weeknight and you're hungry. Toast and done, or a proper meal even though it's late?",
+    "choices": [
+      "Toast and done",
+      "A proper meal"
+    ],
+    "axis": "simple_fancy",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-weekends-birthday-party",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "weekends",
+    "title": "Your birthday",
+    "format": "this_or_that",
+    "text": "It's a big birthday. A low-key dinner, or a party with a theme and a cake that's taken all week?",
+    "choices": [
+      "Low-key",
+      "All out"
+    ],
+    "axis": "simple_fancy",
+    "setting": "special"
+  },
+  {
+    "id": "life-scene-social-friend-birthday",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "A friend's birthday",
+    "format": "this_or_that",
+    "text": "You're organising a friend's birthday. A quick message round to meet at a bar, or a whole plan with a surprise?",
+    "choices": [
+      "Meet at a bar",
+      "A whole plan"
+    ],
+    "axis": "simple_fancy",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-social-joint-gift",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "social",
+    "title": "A group present",
+    "format": "this_or_that",
+    "text": "The group is putting in for a present. Happy with a voucher, or push for something handmade and personal?",
+    "choices": [
+      "A voucher's fine",
+      "Something personal"
+    ],
+    "axis": "simple_fancy",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-home-guest-room",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "home",
+    "title": "When people stay",
+    "format": "this_or_that",
+    "text": "Someone's staying the night. Clean sheets and that's that, or fresh flowers and a towel folded on the bed?",
+    "choices": [
+      "Clean sheets will do",
+      "Flowers and folded towels"
+    ],
+    "axis": "simple_fancy",
+    "setting": "arranging"
+  },
+  {
+    "id": "life-scene-interests-project",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "interests",
+    "title": "A project",
+    "format": "spectrum",
+    "text": "You start a little project, like a shelf or a painting. You…",
+    "choices": [
+      "Get it done and move on",
+      "Keep going till it's just right"
+    ],
+    "axis": "simple_fancy",
+    "setting": "making"
+  },
+  {
+    "id": "life-scene-work-life-holiday",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "work_life",
+    "title": "A day off",
+    "format": "this_or_that",
+    "text": "You've got a random Wednesday off work. Do very little, or fill it with things you never get to do?",
+    "choices": [
+      "Do very little",
+      "Fill it up"
+    ],
+    "axis": "simple_fancy",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-travel-trip-style",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "travel",
+    "title": "How you travel",
+    "format": "this_or_that",
+    "text": "A once-in-a-lifetime trip. A simple backpack and see what happens, or the full works with the fancy hotel?",
+    "choices": [
+      "A simple backpack",
+      "The full works"
+    ],
+    "axis": "simple_fancy",
+    "setting": "special"
+  },
+  {
+    "id": "life-scene-music-karaoke",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "music",
+    "title": "Karaoke",
+    "format": "this_or_that",
+    "text": "Karaoke night with friends. Sit back and cheer, or full performance with dance moves?",
+    "choices": [
+      "Sit back and cheer",
+      "Full performance"
+    ],
+    "axis": "simple_fancy",
+    "setting": "shared"
+  },
+  {
+    "id": "life-scene-home-castle",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "home",
+    "title": "A castle for a week",
+    "format": "this_or_that",
+    "text": "You're handed the keys to a castle for a week. Live in one cosy room, or throw open every door and host a banquet?",
+    "choices": [
+      "One cosy room",
+      "Host a banquet"
+    ],
+    "axis": "simple_fancy",
+    "setting": "special",
+    "imagined": true
+  },
+  {
+    "id": "life-scene-food-picnic",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "food",
+    "title": "A picnic",
+    "format": "this_or_that",
+    "text": "You're making a picnic for a dragon you've just befriended. Sandwiches, or a feast fit for a legend?",
+    "choices": [
+      "Sandwiches",
+      "A feast"
+    ],
+    "axis": "simple_fancy",
+    "setting": "making",
+    "imagined": true
+  },
+  {
+    "id": "life-scene-movement-weekend",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "movement",
+    "title": "Weekend exercise",
+    "format": "this_or_that",
+    "text": "Saturday exercise. A short walk round the block, or a big hike with a packed lunch?",
+    "choices": [
+      "A short walk",
+      "A big hike"
+    ],
+    "axis": "simple_fancy",
+    "setting": "everyday"
+  },
+  {
+    "id": "life-scene-work-life-sabbatical",
+    "type": "quick_question",
+    "track": "self",
+    "approach": "lifestyle",
+    "area": "work_life",
+    "title": "A year off",
+    "format": "this_or_that",
+    "text": "You're given a paid year off work. Rest at home and potter, or chase one huge goal?",
+    "choices": [
+      "Rest and potter",
+      "Chase a big goal"
+    ],
+    "axis": "simple_fancy",
+    "setting": "special",
+    "imagined": true
   },
   {
     "id": "morning-intent-1",
@@ -9181,10 +10216,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "At a gathering where I know only a few people, I…",
+    "text": "You arrive at a party and only know a few people. You…",
     "choices": [
-      "Stay with the few I know",
-      "Meet lots of new people"
+      "Stick with the ones I know",
+      "Go and meet new people"
     ],
     "lenses": [
       {
@@ -9204,7 +10239,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "I think things through best…",
+    "text": "You've got a big decision to make. You think it through best…",
     "choices": [
       "Quietly, in my own head",
       "Out loud, with someone"
@@ -9223,9 +10258,9 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When someone explains a plan, I want…",
+    "text": "A friend's explaining their plan for a road trip. You want…",
     "choices": [
-      "The concrete steps",
+      "The route and the stops",
       "The big idea first"
     ],
     "lenses": [
@@ -9242,10 +10277,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "I tend to notice…",
+    "text": "You walk into a friend's new flat. What jumps out?",
     "choices": [
-      "Details others miss",
-      "Patterns and connections"
+      "The little details",
+      "The overall feel"
     ],
     "lenses": [
       {
@@ -9262,7 +10297,7 @@
     "area": "personality",
     "title": "What you trust more",
     "format": "this_or_that",
-    "text": "Trust what's proven, or what could be?",
+    "text": "A colleague pitches a new way of doing something. What wins you over: that it's been proven, or what it could be?",
     "choices": [
       "What's proven",
       "What could be"
@@ -9292,10 +10327,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "Making a hard decision, I lean on…",
+    "text": "Choosing between two job offers, you lean on…",
     "choices": [
-      "What makes sense",
-      "How people will feel"
+      "What makes sense on paper",
+      "How it'll feel for everyone"
     ],
     "lenses": [
       {
@@ -9311,7 +10346,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When a friend shares a problem, I first…",
+    "text": "A friend rings, upset about their landlord. You first…",
     "choices": [
       "Look for a fix",
       "Make sure they feel heard"
@@ -9335,7 +10370,7 @@
     "area": "personality",
     "title": "Fair or kind, if you had to pick",
     "format": "this_or_that",
-    "text": "If you had to pick: fair or kind?",
+    "text": "You're splitting a bill and one friend is short this month. Do you keep it fair, or keep it kind?",
     "choices": [
       "Fair",
       "Kind"
@@ -9357,7 +10392,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "With a deadline, I usually finish…",
+    "text": "Your tax return is due in three weeks. When does it get done?",
     "choices": [
       "Well before",
       "Right at the end"
@@ -9381,9 +10416,9 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "A day with nothing planned feels…",
+    "text": "You wake up and the whole day is free, nothing planned at all. It feels…",
     "choices": [
-      "Unsettling",
+      "A bit unsettling",
       "Freeing"
     ],
     "lenses": [
@@ -9400,10 +10435,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "New food, music or ideas…",
+    "text": "A friend raves about a band you've never heard of. You…",
     "choices": [
-      "I stick with what I like",
-      "I go looking for them"
+      "Stick with what I like",
+      "Look them up straight away"
     ],
     "lenses": [
       {
@@ -9419,10 +10454,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "I most enjoy thinking about…",
+    "text": "Long drive, good company. You'd rather chat about…",
     "choices": [
-      "Practical, everyday things",
-      "Ideas and what-ifs"
+      "Everyday stuff",
+      "Wild what-ifs"
     ],
     "lenses": [
       {
@@ -9442,10 +10477,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "My space is usually…",
+    "text": "Someone opens your kitchen drawers right now. They find…",
     "choices": [
       "A bit of a mess",
-      "Tidy and in order"
+      "Everything in order"
     ],
     "lenses": [
       {
@@ -9461,10 +10496,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When I say I'll do something…",
+    "text": "You told a friend you'd send them that link. A week later…",
     "choices": [
-      "It sometimes slips",
-      "It gets done"
+      "It's slipped my mind",
+      "It's sent"
     ],
     "lenses": [
       {
@@ -9480,7 +10515,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "In a group conversation, I'm usually…",
+    "text": "Dinner with six people. You're mostly…",
     "choices": [
       "Listening",
       "Talking"
@@ -9503,7 +10538,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When someone's wrong, I…",
+    "text": "A friend confidently gets a fact wrong at dinner. You…",
     "choices": [
       "Tell them straight",
       "Let it go to keep the peace"
@@ -9522,7 +10557,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "Trusting new people comes…",
+    "text": "A new neighbour offers to feed your cat while you're away. Trusting them comes…",
     "choices": [
       "Slowly",
       "Easily"
@@ -9541,10 +10576,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "Small setbacks…",
+    "text": "You miss the bus by seconds. That…",
     "choices": [
-      "Roll off me",
-      "Stay with me for a while"
+      "Rolls off me",
+      "Stays with me a while"
     ],
     "lenses": [
       {
@@ -9560,7 +10595,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "My mood across a week is…",
+    "text": "Look back at your mood over the last week. Was it…",
     "choices": [
       "Pretty even",
       "Up and down"
@@ -9579,10 +10614,10 @@
     "approach": "profile",
     "area": "closeness",
     "format": "spectrum",
-    "text": "With a partner, when a reply is slow, I…",
+    "text": "You message Partner at lunch. Three hours, no reply. You…",
     "choices": [
       "Don't think about it",
-      "Start to worry"
+      "Check my phone a few times"
     ],
     "lenses": [
       {
@@ -9598,7 +10633,7 @@
     "approach": "profile",
     "area": "closeness",
     "format": "spectrum",
-    "text": "Feeling sure a partner cares, even when we're apart, comes…",
+    "text": "Partner's away for a week. Feeling sure they care comes…",
     "choices": [
       "Easily",
       "Not always"
@@ -9617,7 +10652,7 @@
     "approach": "profile",
     "area": "closeness",
     "format": "spectrum",
-    "text": "When a partner wants to be really close, I feel…",
+    "text": "Partner wants a whole weekend of just the two of you, close the whole time. You feel…",
     "choices": [
       "Glad and at ease",
       "A need for some space"
@@ -9636,7 +10671,7 @@
     "approach": "profile",
     "area": "closeness",
     "format": "spectrum",
-    "text": "Sharing my worries with a partner feels…",
+    "text": "Something's been worrying you all week. Telling Partner feels…",
     "choices": [
       "Easy",
       "Hard"
@@ -9660,7 +10695,7 @@
     "approach": "profile",
     "area": "closeness",
     "format": "spectrum",
-    "text": "If I haven't heard from family in a while, I…",
+    "text": "The family group chat has gone quiet for a fortnight. You…",
     "choices": [
       "Don't think about it",
       "Start to worry"
@@ -9679,7 +10714,7 @@
     "approach": "profile",
     "area": "closeness",
     "format": "spectrum",
-    "text": "When family want to get close or involved, I feel…",
+    "text": "Family want to come and stay, and help with everything while they're here. You feel…",
     "choices": [
       "Glad and at ease",
       "A need for some space"
@@ -9698,7 +10733,7 @@
     "approach": "profile",
     "area": "closeness",
     "format": "spectrum",
-    "text": "Leaning on family when I'm struggling feels…",
+    "text": "You're having a rough month. Ringing family to lean on them feels…",
     "choices": [
       "Easy",
       "Hard"
@@ -9717,7 +10752,7 @@
     "approach": "profile",
     "area": "closeness",
     "format": "spectrum",
-    "text": "If a friend goes quiet for a while, I…",
+    "text": "A good friend hasn't replied to you in two weeks. You…",
     "choices": [
       "Don't think about it",
       "Wonder if I've done something"
@@ -9736,7 +10771,7 @@
     "approach": "profile",
     "area": "closeness",
     "format": "spectrum",
-    "text": "When a friendship gets really close, I feel…",
+    "text": "A new friend wants to hang out every week and share everything. You feel…",
     "choices": [
       "Glad and at ease",
       "A need for some space"
@@ -9755,7 +10790,7 @@
     "approach": "profile",
     "area": "closeness",
     "format": "spectrum",
-    "text": "Asking a friend for help feels…",
+    "text": "You need a hand moving a couch. Asking a friend feels…",
     "choices": [
       "Easy",
       "Hard"
@@ -9775,7 +10810,7 @@
     "area": "care",
     "title": "You feel cared for through",
     "format": "this_or_that",
-    "text": "A long hug or a kind note?",
+    "text": "You come home after a hard day. Would a long hug or a kind note on the bench mean more?",
     "choices": [
       "A long hug",
       "A kind note"
@@ -9805,7 +10840,7 @@
     "area": "care",
     "title": "You feel cared for through",
     "format": "this_or_that",
-    "text": "An afternoon together or help with a chore?",
+    "text": "A free Saturday. Would you rather someone spent the afternoon with you, or helped you get a chore done?",
     "choices": [
       "An afternoon together",
       "Help with a chore"
@@ -9835,7 +10870,7 @@
     "area": "care",
     "title": "You feel cared for through",
     "format": "this_or_that",
-    "text": "A small, thoughtful gift or hearing \"I'm proud of you\"?",
+    "text": "Your birthday. A small gift that shows they really get you, or hearing \"I'm proud of you\"?",
     "choices": [
       "A thoughtful gift",
       "\"I'm proud of you\""
@@ -9865,7 +10900,7 @@
     "area": "care",
     "title": "You feel cared for through",
     "format": "this_or_that",
-    "text": "Help with a job or holding hands?",
+    "text": "You're stressed and swamped. Someone helping with a job, or someone holding your hand?",
     "choices": [
       "Help with a job",
       "Holding hands"
@@ -9895,7 +10930,7 @@
     "area": "care",
     "title": "You feel cared for through",
     "format": "this_or_that",
-    "text": "Time together or a surprise treat?",
+    "text": "A normal weeknight. An evening together, or a surprise treat left for you?",
     "choices": [
       "Time together",
       "A surprise treat"
@@ -9925,7 +10960,7 @@
     "area": "care",
     "title": "When someone you love has a hard day, you tend to",
     "format": "pick_one",
-    "text": "When someone you love has a hard day, you most likely…",
+    "text": "Someone you love walks in after an awful day. What do you do?",
     "choices": [
       "Say something kind",
       "Spend time with them",
@@ -9983,10 +11018,10 @@
     "approach": "profile",
     "area": "care",
     "format": "spectrum",
-    "text": "I show care more by…",
+    "text": "It's a friend's tough week. You show you care more by…",
     "choices": [
       "Saying it",
-      "Doing it"
+      "Doing something"
     ],
     "lenses": [
       {
@@ -10006,7 +11041,7 @@
     "approach": "profile",
     "area": "inner",
     "format": "spectrum",
-    "text": "When I'm upset, people around me…",
+    "text": "Something's upset you at work and you come home. People around you…",
     "choices": [
       "Can't tell",
       "Can tell straight away"
@@ -10025,7 +11060,7 @@
     "approach": "profile",
     "area": "inner",
     "format": "spectrum",
-    "text": "Telling someone how I feel is…",
+    "text": "Someone close asks, \"How are you really?\" Telling them is…",
     "choices": [
       "Hard",
       "Natural"
@@ -10044,9 +11079,9 @@
     "approach": "profile",
     "area": "inner",
     "format": "spectrum",
-    "text": "When something goes wrong, I usually…",
+    "text": "You send a message to the wrong person. Afterwards you…",
     "choices": [
-      "Get stuck going over it",
+      "Keep going over it",
       "Find another way to see it"
     ],
     "lenses": [
@@ -10063,7 +11098,7 @@
     "approach": "profile",
     "area": "inner",
     "format": "spectrum",
-    "text": "To calm down, I mostly…",
+    "text": "You're wound up after a tense phone call. To calm down, you…",
     "choices": [
       "Wait for it to pass",
       "Think it through differently"
@@ -10082,10 +11117,10 @@
     "approach": "profile",
     "area": "inner",
     "format": "spectrum",
-    "text": "When I make a mistake, my inner voice is…",
+    "text": "You burn the dinner you'd been looking forward to. Your inner voice says…",
     "choices": [
-      "Harsh",
-      "Kind"
+      "Something harsh",
+      "Something kind"
     ],
     "lenses": [
       {
@@ -10101,7 +11136,7 @@
     "approach": "profile",
     "area": "inner",
     "format": "spectrum",
-    "text": "On a bad day, I treat myself…",
+    "text": "On a bad day, how do you treat yourself?",
     "choices": [
       "Worse than I'd treat a friend",
       "Like I'd treat a friend"
@@ -10120,10 +11155,10 @@
     "approach": "profile",
     "area": "inner",
     "format": "spectrum",
-    "text": "When I'm struggling, I tend to feel…",
+    "text": "You're having a hard stretch. It feels…",
     "choices": [
       "Like it's just me",
-      "That others go through this too"
+      "Like others go through this too"
     ],
     "lenses": [
       {
@@ -10139,7 +11174,7 @@
     "approach": "profile",
     "area": "inner",
     "format": "spectrum",
-    "text": "When a painful feeling shows up, I…",
+    "text": "A wave of sadness turns up out of nowhere on a Sunday. You…",
     "choices": [
       "Get swept up in it",
       "Notice it and let it be"
@@ -10158,7 +11193,7 @@
     "approach": "profile",
     "area": "values",
     "format": "spectrum",
-    "text": "I'd rather have…",
+    "text": "You're offered two lives for the next five years. You'd pick…",
     "choices": [
       "Freedom to go my own way",
       "A safe, steady life"
@@ -10181,7 +11216,7 @@
     "approach": "profile",
     "area": "values",
     "format": "spectrum",
-    "text": "What matters more to me…",
+    "text": "At a new job, what would matter more?",
     "choices": [
       "Doing well and standing out",
       "Fitting in and getting on"
@@ -10204,7 +11239,7 @@
     "approach": "profile",
     "area": "values",
     "format": "spectrum",
-    "text": "I'd rather spend a free day…",
+    "text": "A surprise free day. You'd rather spend it…",
     "choices": [
       "Enjoying myself",
       "Doing something for others"
@@ -10227,7 +11262,7 @@
     "approach": "profile",
     "area": "values",
     "format": "spectrum",
-    "text": "Traditions and customs are…",
+    "text": "Your family's holiday traditions. Are they…",
     "choices": [
       "Not that important to me",
       "Worth keeping"
@@ -10246,7 +11281,7 @@
     "approach": "profile",
     "area": "values",
     "format": "spectrum",
-    "text": "Being in charge or looked up to…",
+    "text": "You're offered the job of running the team. Being in charge…",
     "choices": [
       "Doesn't matter much",
       "Matters to me"
@@ -10265,10 +11300,10 @@
     "approach": "profile",
     "area": "values",
     "format": "spectrum",
-    "text": "Fairness for people I'll never meet…",
+    "text": "You read about unfair treatment of people on the other side of the world. It…",
     "choices": [
-      "Isn't often on my mind",
-      "Matters a lot to me"
+      "Doesn't stay on my mind long",
+      "Really matters to me"
     ],
     "lenses": [
       {
@@ -10284,7 +11319,7 @@
     "approach": "profile",
     "area": "values",
     "format": "spectrum",
-    "text": "Learning something new is…",
+    "text": "Someone offers you a free evening class in anything. Learning something new is…",
     "choices": [
       "Nice now and then",
       "Part of who I am"
@@ -10303,7 +11338,7 @@
     "approach": "profile",
     "area": "sensory",
     "format": "spectrum",
-    "text": "Background noise when I'm trying to think…",
+    "text": "You're trying to write something and the neighbour starts mowing. That…",
     "choices": [
       "Doesn't bother me",
       "Really gets to me"
@@ -10322,7 +11357,7 @@
     "approach": "profile",
     "area": "sensory",
     "format": "spectrum",
-    "text": "After a busy, crowded day I need…",
+    "text": "You've spent the day at a busy festival. Afterwards you need…",
     "choices": [
       "Not much recovery",
       "A lot of quiet"
@@ -10341,7 +11376,7 @@
     "approach": "profile",
     "area": "sensory",
     "format": "spectrum",
-    "text": "Scratchy labels, bright lights or strong smells…",
+    "text": "A scratchy label, a flickering light, a strong perfume nearby. They…",
     "choices": [
       "Barely register",
       "Are hard to ignore"
@@ -10360,10 +11395,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When I need something from someone, I…",
+    "text": "You'd love someone to pick you up from the airport. You…",
     "choices": [
-      "Hint and hope they notice",
-      "Ask for it plainly"
+      "Hint and hope they offer",
+      "Ask plainly"
     ],
     "lenses": [
       {
@@ -10379,7 +11414,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When someone upsets me, I tell them…",
+    "text": "A friend makes a joke that stings. You tell them…",
     "choices": [
       "Gently, or not at all",
       "Plainly"
@@ -10404,7 +11439,7 @@
     "area": "personality",
     "title": "Feedback you prefer",
     "format": "this_or_that",
-    "text": "Feedback: softened and kind, or plain and clear?",
+    "text": "Someone's giving you feedback on something you made. Softened and kind, or plain and clear?",
     "choices": [
       "Softened and kind",
       "Plain and clear"
@@ -10435,7 +11470,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When I tell someone about my day, I give…",
+    "text": "Someone asks, \"How was your day?\" You give…",
     "choices": [
       "The short version",
       "The whole story"
@@ -10454,7 +11489,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When someone explains something to me, I want…",
+    "text": "A plumber explains what's wrong with your hot water. You want…",
     "choices": [
       "Just the main point",
       "All the details"
@@ -10473,10 +11508,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When someone drops a hint, I…",
+    "text": "Someone says \"It's a bit cold in here, isn't it?\" You…",
     "choices": [
-      "Usually pick it up",
-      "Often miss it, and would rather be told"
+      "Get up and shut the window",
+      "Agree, and miss the hint"
     ],
     "lenses": [
       {
@@ -10492,7 +11527,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "I like it when people…",
+    "text": "Someone says \"I'm fine\" in a flat voice. Generally, you like it when people…",
     "choices": [
       "Leave some things unsaid",
       "Say exactly what they mean"
@@ -10511,7 +11546,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When someone asks me something important, I…",
+    "text": "Someone asks you something important out of the blue. You…",
     "choices": [
       "Need time to think first",
       "Work it out as I talk"
@@ -10535,7 +11570,7 @@
     "area": "personality",
     "title": "Before a big talk, you'd rather",
     "format": "this_or_that",
-    "text": "Before a big talk: plan what to say, or just start?",
+    "text": "You need to have a big talk with someone tonight. Do you plan what to say, or just start?",
     "choices": [
       "Plan what to say",
       "Just start"
@@ -10557,9 +11592,9 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When someone tells me about a problem, I first…",
+    "text": "A friend tells you their car's broken down again. You first…",
     "choices": [
-      "Listen and comfort",
+      "Listen and sympathise",
       "Suggest what to do"
     ],
     "lenses": [
@@ -10586,7 +11621,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When I share a problem, I mostly want the other person to…",
+    "text": "You tell someone about a problem at work. You mostly want them to…",
     "choices": [
       "Just listen",
       "Help me fix it"
@@ -10606,7 +11641,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "A hard conversation is easier for me…",
+    "text": "There's something hard you need to raise with someone. It's easier…",
     "choices": [
       "By message, where I can think",
       "Face to face or on a call"
@@ -10626,7 +11661,7 @@
     "area": "personality",
     "title": "Catching up with a friend",
     "format": "this_or_that",
-    "text": "Catching up with a friend: a call, or messages through the day?",
+    "text": "You haven't caught up with a friend in a while. A proper call, or messages back and forth through the day?",
     "choices": [
       "A call",
       "Messages through the day"
@@ -10648,7 +11683,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "With a new gadget, I…",
+    "text": "You unbox a new gadget. You…",
     "choices": [
       "Read the instructions first",
       "Press buttons and see"
@@ -10668,7 +11703,7 @@
     "area": "personality",
     "title": "With a new recipe, you'd rather",
     "format": "this_or_that",
-    "text": "A new recipe: follow it exactly, or wing it?",
+    "text": "You're making a recipe for the first time. Follow it exactly, or wing it?",
     "choices": [
       "Follow it exactly",
       "Wing it"
@@ -10691,9 +11726,9 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "Directions are easiest for me as…",
+    "text": "Someone's telling you how to get to their place. It's easiest as…",
     "choices": [
-      "Written or spoken steps",
+      "Steps, turn by turn",
       "A map or a picture"
     ],
     "lenses": [
@@ -10710,10 +11745,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "Something new clicks for me when I…",
+    "text": "Someone's teaching you a card game. It clicks when they…",
     "choices": [
-      "Read or hear it explained",
-      "See a diagram or an example"
+      "Explain the rules",
+      "Play a hand to show me"
     ],
     "lenses": [
       {
@@ -10729,10 +11764,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When I learn something new, I like to start with…",
+    "text": "You're starting to learn guitar. You'd begin with…",
     "choices": [
-      "The first step, then the next",
-      "The big picture, then the details"
+      "The first chord, then the next",
+      "The whole song, then the details"
     ],
     "lenses": [
       {
@@ -10753,7 +11788,7 @@
     "area": "personality",
     "title": "How you like a course",
     "format": "this_or_that",
-    "text": "A course with a set path, or pick the bits I need?",
+    "text": "You sign up to learn photography. A course with a set path, or pick the bits you need?",
     "choices": [
       "A set path",
       "Pick the bits I need"
@@ -10776,7 +11811,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "I learn best…",
+    "text": "You're learning a new language. You'd do best…",
     "choices": [
       "On my own, at my own pace",
       "With other people around"
@@ -10795,7 +11830,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When I get stuck learning something, I…",
+    "text": "You're stuck on a tricky bit of a new skill. You…",
     "choices": [
       "Keep at it alone",
       "Ask someone"
@@ -10814,9 +11849,9 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "Trying something new in front of other people feels…",
+    "text": "Your first time at a dance class, in front of everyone. It feels…",
     "choices": [
-      "Uncomfortable until I'm good at it",
+      "Uncomfortable until I'm good",
       "Fine, even if I'm bad at it"
     ],
     "lenses": [
@@ -10833,10 +11868,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "I'd rather…",
+    "text": "Learning to juggle. You'd rather…",
     "choices": [
-      "Practise in private until I've got it",
-      "Get it wrong a few times and learn"
+      "Practise in private till I've got it",
+      "Drop the balls in front of people and learn"
     ],
     "lenses": [
       {
@@ -10852,10 +11887,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "In a group trying to decide something, I…",
+    "text": "Six friends can't decide where to eat. You…",
     "choices": [
       "Listen and go along",
-      "Take the lead"
+      "Pick somewhere"
     ],
     "lenses": [
       {
@@ -10871,9 +11906,9 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When a decision needs making, I…",
+    "text": "Choosing a new phone. You…",
     "choices": [
-      "Take my time and weigh it up",
+      "Take my time and compare",
       "Decide fast and adjust"
     ],
     "lenses": [
@@ -10890,7 +11925,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "If I think a plan is wrong, I…",
+    "text": "Your group's plan for the trip has a clear flaw. You…",
     "choices": [
       "Keep it to myself or mention it quietly",
       "Push back straight away"
@@ -10914,7 +11949,7 @@
     "area": "personality",
     "title": "A sudden change of plan feels",
     "format": "this_or_that",
-    "text": "A sudden change of plan: exciting or unsettling?",
+    "text": "Your weekend plans fall through at the last minute and a totally different idea comes up. Exciting, or unsettling?",
     "choices": [
       "Exciting",
       "Unsettling"
@@ -10937,7 +11972,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "At work, on a shared project, I care most about…",
+    "text": "Working on a shared project, you care most about…",
     "choices": [
       "Getting it done well",
       "Everyone getting on"
@@ -10956,7 +11991,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "A good day at work or home is one where…",
+    "text": "You're getting into bed after a good day. What made it good?",
     "choices": [
       "I got things done",
       "I had good time with people"
@@ -10976,7 +12011,7 @@
     "area": "personality",
     "title": "Praise that feels best",
     "format": "this_or_that",
-    "text": "Which feels better: \"You did that really well\" or \"It was great having you there\"?",
+    "text": "Which would make your week: \"You did that really well\" or \"It was great having you there\"?",
     "choices": [
       "You did that really well",
       "It was great having you there"
@@ -10998,9 +12033,9 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "In a new team at work, I first want to know…",
+    "text": "First day in a new team. You want to know…",
     "choices": [
-      "What we are doing and how",
+      "What we're doing and how",
       "Who everyone is"
     ],
     "lenses": [
@@ -11017,7 +12052,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "grid",
-    "text": "In a group, where do you usually sit?",
+    "text": "Your group is planning a big trip. Where do you sit?",
     "choices": [
       "Focus on the task",
       "Focus on the people",
@@ -11043,7 +12078,7 @@
     "area": "personality",
     "title": "What comes first for you",
     "format": "this_or_that",
-    "text": "Get it right, or get it moving?",
+    "text": "You're painting a room. Get every edge perfect, or get it done and moving?",
     "choices": [
       "Get it right",
       "Get it moving"
@@ -11074,7 +12109,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "grid",
-    "text": "With my partner, where do you usually sit?",
+    "text": "You and Partner are planning a weekend away. Where do you sit?",
     "choices": [
       "Focus on getting things done",
       "Focus on the people",
@@ -11099,9 +12134,9 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When plans need making with my partner, I…",
+    "text": "You and Partner are working out dinner plans. You…",
     "choices": [
-      "Go along with the others",
+      "Go along with them",
       "Take the lead"
     ],
     "lenses": [
@@ -11118,7 +12153,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "Time with my partner feels best when we…",
+    "text": "A free Sunday with Partner feels best when you…",
     "choices": [
       "Get things done together",
       "Just enjoy each other"
@@ -11137,7 +12172,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When I need something from my partner, I…",
+    "text": "You'd love Partner to take something off your plate this week. You…",
     "choices": [
       "Hint and hope they notice",
       "Ask for it plainly"
@@ -11157,7 +12192,7 @@
     "area": "personality",
     "title": "If something your partner does bothers you, you'd rather",
     "format": "this_or_that",
-    "text": "Something my partner does bothers me: say so, or let it go?",
+    "text": "Partner keeps leaving something lying around that bugs you. Say so, or let it go?",
     "choices": [
       "Say so",
       "Let it go"
@@ -11179,7 +12214,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When my partner tells me about a problem, I first…",
+    "text": "Partner comes home and says their boss was awful today. You first…",
     "choices": [
       "Listen and comfort",
       "Suggest what to do"
@@ -11198,7 +12233,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "grid",
-    "text": "In a disagreement with my partner, where are you usually?",
+    "text": "You and Partner disagree about how to spend the weekend. Where are you?",
     "choices": [
       "Step back first",
       "Sort it out now",
@@ -11223,7 +12258,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "After a falling-out with my partner, I…",
+    "text": "You and Partner had words this morning. You…",
     "choices": [
       "Need time before I can talk",
       "Want to talk it through straight away"
@@ -11243,7 +12278,7 @@
     "area": "personality",
     "title": "What matters more in an argument with your partner",
     "format": "this_or_that",
-    "text": "In an argument with my partner, what matters more: being heard or fixing it?",
+    "text": "Mid-argument with Partner: being heard, or fixing it?",
     "choices": [
       "Being heard",
       "Fixing it"
@@ -11265,7 +12300,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "grid",
-    "text": "With family, where do you usually sit?",
+    "text": "Your family is planning a big get-together. Where do you sit?",
     "choices": [
       "Focus on getting things done",
       "Focus on the people",
@@ -11290,7 +12325,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When plans need making with family, I…",
+    "text": "Family are working out who's hosting this year. You…",
     "choices": [
       "Go along with the others",
       "Take the lead"
@@ -11309,7 +12344,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "Time with family feels best when we…",
+    "text": "A day with family feels best when you…",
     "choices": [
       "Get things done together",
       "Just enjoy each other"
@@ -11328,7 +12363,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When I need something from a family member, I…",
+    "text": "You need a family member's help with something. You…",
     "choices": [
       "Hint and hope they notice",
       "Ask for it plainly"
@@ -11348,7 +12383,7 @@
     "area": "personality",
     "title": "If something a family member does bothers you, you'd rather",
     "format": "this_or_that",
-    "text": "Something a family member does bothers me: say so, or let it go?",
+    "text": "A family member keeps making the same comment that annoys you. Say so, or let it go?",
     "choices": [
       "Say so",
       "Let it go"
@@ -11370,7 +12405,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When a family member tells me about a problem, I first…",
+    "text": "A family member rings, stressed about money. You first…",
     "choices": [
       "Listen and comfort",
       "Suggest what to do"
@@ -11389,7 +12424,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "grid",
-    "text": "In a disagreement with family, where are you usually?",
+    "text": "Family disagree about plans for the holidays. Where are you?",
     "choices": [
       "Step back first",
       "Sort it out now",
@@ -11414,7 +12449,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "After a falling-out with family, I…",
+    "text": "You fell out with a family member at a dinner. Afterwards you…",
     "choices": [
       "Need time before I can talk",
       "Want to talk it through straight away"
@@ -11434,7 +12469,7 @@
     "area": "personality",
     "title": "What matters more in an argument with family",
     "format": "this_or_that",
-    "text": "In an argument with family, what matters more: being heard or fixing it?",
+    "text": "Mid-argument with family: being heard, or fixing it?",
     "choices": [
       "Being heard",
       "Fixing it"
@@ -11456,7 +12491,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "grid",
-    "text": "With friends, where do you usually sit?",
+    "text": "Friends are planning a weekend away. Where do you sit?",
     "choices": [
       "Focus on getting things done",
       "Focus on the people",
@@ -11481,7 +12516,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When plans need making with friends, I…",
+    "text": "The group chat is trying to pick a date. You…",
     "choices": [
       "Go along with the others",
       "Take the lead"
@@ -11500,9 +12535,9 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "Time with friends feels best when we…",
+    "text": "Time with friends feels best when you…",
     "choices": [
-      "Get things done together",
+      "Get stuck into something together",
       "Just enjoy each other"
     ],
     "lenses": [
@@ -11519,9 +12554,9 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When I need something from a friend, I…",
+    "text": "You need a lift from a friend. You…",
     "choices": [
-      "Hint and hope they notice",
+      "Hint and hope they offer",
       "Ask for it plainly"
     ],
     "lenses": [
@@ -11539,7 +12574,7 @@
     "area": "personality",
     "title": "If something a friend does bothers you, you'd rather",
     "format": "this_or_that",
-    "text": "Something a friend does bothers me: say so, or let it go?",
+    "text": "A friend is always 20 minutes late. Say so, or let it go?",
     "choices": [
       "Say so",
       "Let it go"
@@ -11561,7 +12596,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When a friend tells me about a problem, I first…",
+    "text": "A friend tells you their relationship's wobbling. You first…",
     "choices": [
       "Listen and comfort",
       "Suggest what to do"
@@ -11580,7 +12615,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "grid",
-    "text": "In a disagreement with friends, where are you usually?",
+    "text": "You and a friend disagree about splitting the cost of a trip. Where are you?",
     "choices": [
       "Step back first",
       "Sort it out now",
@@ -11605,7 +12640,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "After a falling-out with friends, I…",
+    "text": "You and a friend had a falling-out. Afterwards you…",
     "choices": [
       "Need time before I can talk",
       "Want to talk it through straight away"
@@ -11625,7 +12660,7 @@
     "area": "personality",
     "title": "What matters more in an argument with friends",
     "format": "this_or_that",
-    "text": "In an argument with friends, what matters more: being heard or fixing it?",
+    "text": "Mid-argument with a friend: being heard, or fixing it?",
     "choices": [
       "Being heard",
       "Fixing it"
@@ -11647,7 +12682,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "grid",
-    "text": "At work, where do you usually sit?",
+    "text": "A big deadline at work and the team's getting going. Where do you sit?",
     "choices": [
       "Focus on getting things done",
       "Focus on the people",
@@ -11672,7 +12707,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When plans need making at work, I…",
+    "text": "A meeting is going round in circles. You…",
     "choices": [
       "Go along with the others",
       "Take the lead"
@@ -11691,7 +12726,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When I need something from a colleague, I…",
+    "text": "You need a colleague to send you something today. You…",
     "choices": [
       "Hint and hope they notice",
       "Ask for it plainly"
@@ -11711,7 +12746,7 @@
     "area": "personality",
     "title": "If something a colleague does bothers you, you'd rather",
     "format": "this_or_that",
-    "text": "Something a colleague does bothers me: say so, or let it go?",
+    "text": "A colleague keeps talking over you in meetings. Say so, or let it go?",
     "choices": [
       "Say so",
       "Let it go"
@@ -11733,9 +12768,9 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "When a colleague tells me about a problem, I first…",
+    "text": "A colleague vents about a client over coffee. You first…",
     "choices": [
-      "Listen and comfort",
+      "Listen and sympathise",
       "Suggest what to do"
     ],
     "lenses": [
@@ -11752,7 +12787,7 @@
     "approach": "profile",
     "area": "personality",
     "format": "grid",
-    "text": "In a disagreement at work, where are you usually?",
+    "text": "You and a colleague disagree about how to do a job. Where are you?",
     "choices": [
       "Step back first",
       "Sort it out now",
@@ -11777,10 +12812,10 @@
     "approach": "profile",
     "area": "personality",
     "format": "spectrum",
-    "text": "After a falling-out at work, I…",
+    "text": "A meeting got tense between you and a colleague. Afterwards you…",
     "choices": [
       "Need time before I can talk",
-      "Want to talk it through straight away"
+      "Want to clear it up straight away"
     ],
     "lenses": [
       {
@@ -11797,7 +12832,7 @@
     "area": "personality",
     "title": "What matters more in an argument at work",
     "format": "this_or_that",
-    "text": "In an argument at work, what matters more: being heard or fixing it?",
+    "text": "Mid-disagreement at work: being heard, or fixing it?",
     "choices": [
       "Being heard",
       "Fixing it"
@@ -11820,7 +12855,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "A slow day",
-    "text": "At the end of a day where I got little done, I feel…",
+    "text": "It's 9pm and you got almost nothing done today. You feel…",
     "choices": [
       "Fine, it happens",
       "Restless and itchy"
@@ -11839,7 +12874,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Juggling",
-    "text": "When lots of people and pieces need sorting at once, I…",
+    "text": "You're sorting a group dinner: eight people, two cars, one with a dog, one vegetarian. You…",
     "choices": [
       "Find it stressful",
       "Enjoy fitting it together"
@@ -11858,7 +12893,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Core values",
-    "text": "How much do a few deep values steer my choices?",
+    "text": "Think of your last few big choices. How much did a few deep values steer them?",
     "choices": [
       "Now and then",
       "Almost always"
@@ -11877,7 +12912,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Same rules",
-    "text": "When someone gets special treatment, I…",
+    "text": "Someone at work gets let off a rule everyone else has to follow. You…",
     "choices": [
       "Don't mind much",
       "Feel it isn't fair"
@@ -11896,10 +12931,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Big decisions",
-    "text": "Before a big decision, I…",
+    "text": "You're thinking of moving house. Before deciding, you…",
     "choices": [
       "Go with my gut",
-      "Weigh every risk first"
+      "Weigh up every risk"
     ],
     "lenses": [
       {
@@ -11915,7 +12950,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Routine",
-    "text": "My days run best…",
+    "text": "Think of your last really good week. Your days ran best…",
     "choices": [
       "Loose and open",
       "With a routine and order"
@@ -11934,7 +12969,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Staying on track",
-    "text": "When a side-track comes up, I…",
+    "text": "You sit down to finish something and an interesting side-track pops up. You…",
     "choices": [
       "Follow it happily",
       "Steer back to the goal"
@@ -11953,9 +12988,9 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Owning it",
-    "text": "If I've promised something and it goes wrong, I…",
+    "text": "You promised to bring the cake and it collapsed. You…",
     "choices": [
-      "Let it go",
+      "Laugh and let it go",
       "Can't rest till I've made it right"
     ],
     "lenses": [
@@ -11972,10 +13007,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Something broken",
-    "text": "When something's broken or not working, I…",
+    "text": "The tap starts dripping on a Sunday. You…",
     "choices": [
-      "Leave it to someone else",
-      "Want to dive in and fix it"
+      "Leave it for someone else",
+      "Grab a wrench and look it up"
     ],
     "lenses": [
       {
@@ -11991,10 +13026,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Getting started",
-    "text": "When a plan is talked about for ages, I…",
+    "text": "Friends have been talking about a trip for months. You…",
     "choices": [
       "Am happy to keep talking",
-      "Want to just start"
+      "Want to just book it"
     ],
     "lenses": [
       {
@@ -12010,10 +13045,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Taking charge",
-    "text": "In a tense moment with no one leading, I…",
+    "text": "Something goes wrong at a gathering and nobody's taking charge. You…",
     "choices": [
       "Hang back",
-      "Take control"
+      "Step in and take control"
     ],
     "lenses": [
       {
@@ -12029,10 +13064,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Explaining",
-    "text": "Putting my thoughts into words is…",
+    "text": "You need to explain something tricky to a friend. Putting it into words is…",
     "choices": [
       "Hard work",
-      "Easy and enjoyable"
+      "Easy, even fun"
     ],
     "lenses": [
       {
@@ -12048,10 +13083,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Keeping score",
-    "text": "Knowing how I compare with others…",
+    "text": "You find out how your score compares with everyone else's. That…",
     "choices": [
       "Doesn't matter to me",
-      "Drives me"
+      "Fires me up"
     ],
     "lenses": [
       {
@@ -12067,10 +13102,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Good to great",
-    "text": "I'd rather spend time…",
+    "text": "A free hour to work on yourself. You'd rather…",
     "choices": [
-      "Fixing what's weak",
-      "Making what's good even better"
+      "Fix something I'm weak at",
+      "Make something I'm good at even better"
     ],
     "lenses": [
       {
@@ -12086,7 +13121,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Trusting myself",
-    "text": "When I make a call, I…",
+    "text": "You've just made a big call. You…",
     "choices": [
       "Second-guess it",
       "Trust it"
@@ -12105,7 +13140,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Making a mark",
-    "text": "Being seen as someone who made a difference…",
+    "text": "Being remembered as someone who made a real difference…",
     "choices": [
       "Isn't important to me",
       "Matters a lot"
@@ -12124,7 +13159,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Strangers",
-    "text": "Meeting new people and winning them over is…",
+    "text": "You get seated next to a stranger at a wedding. Winning them over is…",
     "choices": [
       "Draining",
       "Fun"
@@ -12143,7 +13178,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Plans change",
-    "text": "When plans change at the last minute, I…",
+    "text": "Your plans change an hour beforehand. You…",
     "choices": [
       "Get thrown",
       "Roll with it"
@@ -12162,7 +13197,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Bigger picture",
-    "text": "I feel that people and events are linked…",
+    "text": "A chance meeting turns out to matter a lot. Does it feel like things are linked for a reason?",
     "choices": [
       "Not really",
       "Deeply"
@@ -12181,7 +13216,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Others growing",
-    "text": "Seeing someone improve, even a little, is…",
+    "text": "A friend you've been helping finally nails something. Seeing that is…",
     "choices": [
       "Nice",
       "Really rewarding"
@@ -12200,9 +13235,9 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Feeling it too",
-    "text": "When someone near me is upset, I…",
+    "text": "A friend goes quiet halfway through dinner. You…",
     "choices": [
-      "Notice if they say so",
+      "Notice if they say something",
       "Feel it as if it were mine"
     ],
     "lenses": [
@@ -12219,10 +13254,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Disagreement",
-    "text": "In a group argument, I'd rather…",
+    "text": "A group argument breaks out over dinner. You'd rather…",
     "choices": [
-      "Have it out",
-      "Find what we agree on"
+      "Let them have it out",
+      "Find what we all agree on"
     ],
     "lenses": [
       {
@@ -12238,7 +13273,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "On the edge",
-    "text": "When someone's left out of a group, I…",
+    "text": "Someone's standing on the edge of the group at a barbecue. You…",
     "choices": [
       "Don't always notice",
       "Bring them in"
@@ -12257,10 +13292,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Each person",
-    "text": "I treat people…",
+    "text": "Buying presents for five friends. You…",
     "choices": [
-      "Much the same",
-      "Each in their own way"
+      "Get them all much the same",
+      "Pick something just for each one"
     ],
     "lenses": [
       {
@@ -12276,7 +13311,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "The mood",
-    "text": "In a flat room, I'm the one who…",
+    "text": "The room's gone flat at a party. You're the one who…",
     "choices": [
       "Goes along with it",
       "Lifts it"
@@ -12295,9 +13330,9 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Close friends",
-    "text": "I'd rather have…",
+    "text": "Over the next ten years, you'd rather have…",
     "choices": [
-      "A wide circle",
+      "A wide circle of friends",
       "A few people I know deeply"
     ],
     "lenses": [
@@ -12314,9 +13349,9 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Proof",
-    "text": "When someone makes a claim, I want…",
+    "text": "A friend says a new diet changed their life. You want…",
     "choices": [
-      "To take it on trust",
+      "To take their word for it",
       "To see the evidence"
     ],
     "lenses": [
@@ -12333,9 +13368,9 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Looking back",
-    "text": "To understand a problem, I first look at…",
+    "text": "Something at work keeps going wrong. You first look at…",
     "choices": [
-      "Where it's going",
+      "Where it's heading",
       "How it got here"
     ],
     "lenses": [
@@ -12352,7 +13387,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "What could be",
-    "text": "I get excited about…",
+    "text": "Over a long dinner with friends, you get more excited talking about…",
     "choices": [
       "What's happening now",
       "What the future could hold"
@@ -12371,7 +13406,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "New ideas",
-    "text": "New ideas and odd connections come to me…",
+    "text": "Odd ideas and unexpected connections pop into your head…",
     "choices": [
       "Now and then",
       "All the time"
@@ -12390,10 +13425,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Collecting",
-    "text": "I collect facts, articles or things that might be useful…",
+    "text": "You see an article that might come in handy one day. You…",
     "choices": [
-      "Rarely",
-      "All the time"
+      "Let it go",
+      "Save it"
     ],
     "lenses": [
       {
@@ -12409,7 +13444,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Thinking time",
-    "text": "Time alone just to think is…",
+    "text": "An hour alone with nothing to do but think. That's…",
     "choices": [
       "Not something I seek",
       "Something I need"
@@ -12428,7 +13463,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Learning",
-    "text": "Learning something new is…",
+    "text": "You pick up a new skill. The learning is…",
     "choices": [
       "A means to an end",
       "A joy in itself"
@@ -12447,10 +13482,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Finding a way",
-    "text": "When a path is blocked, I…",
+    "text": "The road home is closed. You…",
     "choices": [
-      "Push on",
-      "Quickly see other routes"
+      "Wait it out or push on",
+      "Already see three other routes"
     ],
     "lenses": [
       {
@@ -12466,7 +13501,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Under pressure",
-    "text": "When the pressure's on, I…",
+    "text": "Big presentation in ten minutes. You…",
     "choices": [
       "Feel tense and on edge",
       "Stay calm"
@@ -12485,10 +13520,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Getting ahead",
-    "text": "Moving up and leading is…",
+    "text": "A chance to step up and lead comes along. That's…",
     "choices": [
       "Not a big goal for me",
-      "Something I push for"
+      "Something I'd go for"
     ],
     "lenses": [
       {
@@ -12504,7 +13539,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Company",
-    "text": "At work or home, I'd rather…",
+    "text": "A free hour at work or at home. You'd rather…",
     "choices": [
       "Have quiet time alone",
       "Be around people talking"
@@ -12523,7 +13558,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Tact",
-    "text": "When I give feedback, I tend to be…",
+    "text": "A friend asks what you really think of their new idea. You're…",
     "choices": [
       "Frank and blunt",
       "Tactful and warm"
@@ -12542,10 +13577,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Rules",
-    "text": "With rules and procedures, I…",
+    "text": "A rule gets in the way of doing something sensible. You…",
     "choices": [
-      "Bend them when they get in the way",
-      "Follow them closely"
+      "Bend it",
+      "Follow it anyway"
     ],
     "lenses": [
       {
@@ -12561,10 +13596,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Curiosity",
-    "text": "I'm more…",
+    "text": "Wandering a museum with an hour to spare, you're…",
     "choices": [
-      "Practical and focused",
-      "Curious and full of ideas"
+      "Seeing the bits I came for",
+      "Curious about everything"
     ],
     "lenses": [
       {
@@ -12580,10 +13615,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Study",
-    "text": "Reading, courses and keeping up to date are…",
+    "text": "Reading up, doing courses, keeping up to date. Is that…",
     "choices": [
       "Not for me",
-      "Things I enjoy"
+      "Something I enjoy"
     ],
     "lenses": [
       {
@@ -12599,7 +13634,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Highs and lows",
-    "text": "When tired or stressed, my mood…",
+    "text": "You're tired and stressed after a long week. Your mood…",
     "choices": [
       "Stays level",
       "Swings up and down"
@@ -12618,7 +13653,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Trust",
-    "text": "Under strain, I suspect others' motives…",
+    "text": "Under strain, when someone's extra nice to you, you wonder why…",
     "choices": [
       "Rarely",
       "Often"
@@ -12637,7 +13672,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Taking a risk",
-    "text": "When stressed, trying something new feels…",
+    "text": "It's a stressful week and someone suggests trying a new way of doing things. That feels…",
     "choices": [
       "Fine",
       "Too risky"
@@ -12656,7 +13691,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Pulling away",
-    "text": "When stressed, I…",
+    "text": "A rough patch hits, at work and at home. You…",
     "choices": [
       "Reach out to people",
       "Go quiet and withdraw"
@@ -12675,7 +13710,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Quiet resistance",
-    "text": "When asked to do something I don't agree with, I…",
+    "text": "You're asked to do something you don't agree with. You…",
     "choices": [
       "Say so openly",
       "Agree, then do it my way"
@@ -12694,7 +13729,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Mistakes",
-    "text": "When I've got something wrong, admitting it is…",
+    "text": "You realise you gave someone wrong directions. Owning up is…",
     "choices": [
       "Easy",
       "Hard"
@@ -12713,7 +13748,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Limits",
-    "text": "Under pressure, I'm tempted to bend rules or take a chance…",
+    "text": "You're under pressure and there's a shortcut that's not quite allowed. You're tempted…",
     "choices": [
       "Rarely",
       "Often"
@@ -12732,7 +13767,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Spotlight",
-    "text": "When stressed, I…",
+    "text": "When things get stressful, you…",
     "choices": [
       "Keep a low profile",
       "Get louder and more dramatic"
@@ -12751,7 +13786,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Unusual ideas",
-    "text": "Under pressure, my ideas get…",
+    "text": "A deadline's looming and you need a solution. Your ideas get…",
     "choices": [
       "More practical",
       "More out there"
@@ -12770,7 +13805,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Perfect",
-    "text": "When the stakes are high, letting go of the details is…",
+    "text": "It's an important job and you're short on time. Letting the small details go is…",
     "choices": [
       "Easy",
       "Very hard"
@@ -12789,7 +13824,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Saying no",
-    "text": "Saying no to someone above me is…",
+    "text": "Your boss asks you to stay late again. Saying no is…",
     "choices": [
       "Easy",
       "Very hard"
@@ -12808,10 +13843,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Being noticed",
-    "text": "Getting credit and being noticed…",
+    "text": "You did the work and someone else gets the thanks. That…",
     "choices": [
-      "Doesn't matter much",
-      "Matters a lot"
+      "Doesn't bother me much",
+      "Really matters to me"
     ],
     "lenses": [
       {
@@ -12827,7 +13862,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Impact",
-    "text": "Making things happen and outdoing the competition…",
+    "text": "Making things happen and beating the competition…",
     "choices": [
       "Isn't me",
       "Drives me"
@@ -12846,7 +13881,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Fun",
-    "text": "A place full of fun and good times is…",
+    "text": "A workplace where there's always something fun on. That's…",
     "choices": [
       "Not my thing",
       "Where I thrive"
@@ -12865,9 +13900,9 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Helping",
-    "text": "Helping people who are struggling is…",
+    "text": "A neighbour is clearly struggling. Helping out is…",
     "choices": [
-      "Not a big driver",
+      "Not a big driver for me",
       "Very important to me"
     ],
     "lenses": [
@@ -12884,10 +13919,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Belonging",
-    "text": "Lots of contact and being part of a group is…",
+    "text": "A club that meets every week and is always in touch. Being part of that is…",
     "choices": [
-      "Not needed",
-      "Important"
+      "Not something I need",
+      "Important to me"
     ],
     "lenses": [
       {
@@ -12903,7 +13938,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "The old ways",
-    "text": "Customs and doing things the proper way are…",
+    "text": "Doing things the proper way, the way they've always been done, is…",
     "choices": [
       "Not important",
       "Very important"
@@ -12922,10 +13957,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Certainty",
-    "text": "A safe, predictable path is…",
+    "text": "Work offers you a steady role you know well, or a new one nobody's done before. How much does the safe option pull you?",
     "choices": [
-      "Not that important",
-      "Very important"
+      "Not much",
+      "A lot"
     ],
     "lenses": [
       {
@@ -12941,7 +13976,7 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Money",
-    "text": "Earning money and seeing profits…",
+    "text": "A side project could earn you good money. That…",
     "choices": [
       "Doesn't drive me",
       "Motivates me a lot"
@@ -12960,10 +13995,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Look and feel",
-    "text": "How things look and feel, and the quality of the finish…",
+    "text": "A new kettle works perfectly but looks ugly on your bench. That…",
     "choices": [
       "Doesn't matter much",
-      "Matters a lot"
+      "Bugs me"
     ],
     "lenses": [
       {
@@ -12979,10 +14014,10 @@
     "area": "personality",
     "format": "spectrum",
     "title": "Evidence",
-    "text": "I'd rather decide by…",
+    "text": "Choosing which car to buy, you'd rather go by…",
     "choices": [
       "Gut feel",
-      "Data and reason"
+      "Data and reviews"
     ],
     "lenses": [
       {
@@ -12998,7 +14033,7 @@
     "area": "personality",
     "title": "People often thank you for",
     "format": "pick_any",
-    "text": "What do people most often thank you for?",
+    "text": "Think of the last few times someone thanked you. What was it for?",
     "choices": [
       "Getting it done",
       "Organising things",
@@ -13066,7 +14101,7 @@
     "area": "personality",
     "title": "Friends come to you for",
     "format": "pick_any",
-    "text": "Friends come to you when they need…",
+    "text": "A friend's going through something and calls you. What are they hoping you'll bring?",
     "choices": [
       "Someone who gets how they feel",
       "Encouragement to grow",
@@ -13134,7 +14169,7 @@
     "area": "personality",
     "title": "Gives you energy",
     "format": "pick_any",
-    "text": "Which of these give you energy rather than drain it?",
+    "text": "Which of these leave you buzzing rather than tired?",
     "choices": [
       "Ticking things off",
       "Fixing what's broken",
@@ -13219,7 +14254,7 @@
     "approach": "profile",
     "area": "personality",
     "title": "In a group, you usually end up",
-    "text": "In a group, you usually end up…",
+    "text": "You're on a group trip and things are getting messy. You end up…",
     "choices": [
       "Keeping it on track",
       "Making sure it's fair",
@@ -13287,7 +14322,7 @@
     "area": "personality",
     "title": "With a free afternoon, you'd rather",
     "format": "pick_any",
-    "text": "With a free afternoon, you'd rather…",
+    "text": "It's a free afternoon and the house is quiet. You'd rather…",
     "choices": [
       "Read up on something",
       "Think something through",
@@ -13355,7 +14390,7 @@
     "area": "personality",
     "title": "You're quietly proud of",
     "format": "pick_any",
-    "text": "What are you quietly proud of?",
+    "text": "Nobody's watching. What are you quietly proud of?",
     "choices": [
       "Trusting my own judgement",
       "Making a difference people notice",
@@ -13423,7 +14458,7 @@
     "area": "personality",
     "title": "What shows when you're worn out",
     "format": "pick_any",
-    "text": "When you're worn out or stressed, what shows?",
+    "text": "You've had a worn-out, stressful month. What shows?",
     "choices": [
       "My mood swings",
       "I trust people less",
@@ -13491,7 +14526,7 @@
     "area": "personality",
     "title": "What shows under strain",
     "format": "pick_any",
-    "text": "And which of these, under strain?",
+    "text": "And when the strain really piles up, which of these creep in?",
     "choices": [
       "I take chances",
       "I play to the crowd",
@@ -13550,7 +14585,7 @@
     "area": "personality",
     "title": "What drives you",
     "format": "pick_any",
-    "text": "Which of these drive you most?",
+    "text": "What gets you out of bed on a Monday? Pick what drives you most.",
     "choices": [
       "Being recognised",
       "Making an impact",
@@ -13654,7 +14689,7 @@
     "area": "personality",
     "title": "You on a normal day",
     "format": "pick_any",
-    "text": "Which describe you on a normal day?",
+    "text": "A friend describes you on a normal Tuesday. Which words would they use?",
     "choices": [
       "Calm",
       "Driven to lead",
