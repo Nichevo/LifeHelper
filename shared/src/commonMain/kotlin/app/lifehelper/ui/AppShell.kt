@@ -27,7 +27,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import app.lifehelper.ai.Assistant
 import app.lifehelper.core.Safety
@@ -41,7 +42,7 @@ enum class Tab(val label: String) { TODAY("Today"), WEEK("Week"), PRACTICES("Pra
 
 /** True when the phone is unfolded (or any window at least 600dp wide). */
 @Composable
-fun isWide(): Boolean = LocalConfiguration.current.screenWidthDp >= 600
+fun isWide(): Boolean = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp
 
 @Composable
 fun AppShell() {

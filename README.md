@@ -43,4 +43,8 @@ This is a reflection tool, not therapy or a crisis service.
 ## Layout
 
 - `core/` plain Kotlin: data model, prompt library format, matching and safety logic, with unit tests.
-- `app/` the Android app: screens, theme, app lock.
+- `shared/` the screens, theme and app data, in Compose Multiplatform, for the phone and the PC.
+  What differs by device (calls, sharing, files, reminders, widgets, the on-device model) comes in
+  through `ui/Platform.kt`. `desktopTest` draws every tab on the JVM; the pictures land in
+  `shared/build/screens`.
+- `app/` the Android app: start-up, app lock, widgets, reminders, Gemini Nano and the phone-only cards.

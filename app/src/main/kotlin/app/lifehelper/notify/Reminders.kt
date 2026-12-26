@@ -69,7 +69,7 @@ object Reminders {
      * person changes a time.
      */
     fun scheduleAll(context: Context, catchUp: Boolean = false) {
-        Repo.init(context)
+        app.lifehelper.initData(context)
         val s = Repo.state.value.settings.reminders
         val now = LocalDateTime.now()
         ReminderKind.entries.forEach { kind ->
@@ -99,7 +99,7 @@ object Reminders {
     }
 
     internal fun fire(context: Context, kind: ReminderKind, rescheduleAfter: Boolean) {
-        Repo.init(context)
+        app.lifehelper.initData(context)
         val now = LocalDateTime.now()
         val s = Repo.state.value.settings.reminders
         val r = s.reminders.firstOrNull { it.kind == kind }
@@ -171,7 +171,7 @@ class ReminderReceiver : BroadcastReceiver() {
             Reminders.ACTION_SNOOZE -> Reminders.fire(context, kind, rescheduleAfter = false)
             Reminders.ACTION_LATER -> {
                 context.getSystemService(NotificationManager::class.java).cancel(intent.getIntExtra("id", 0))
-                Repo.init(context)
+                app.lifehelper.initData(context)
                 Reminders.snooze(context, kind)
             }
         }

@@ -32,14 +32,21 @@ object Assistant {
     private val _working = MutableStateFlow(false)
     val working: StateFlow<Boolean> = _working.asStateFlow()
 
+    /** The device's model, if it has one. Everything works without it. */
+    @Volatile var model: TextModel? = null
+
     fun start() {
         scope.launch {
-            OnDeviceModel.refresh()
+            model?.refresh()
             Repo.update { Patterns.apply(it, Repo.byId, Repo.today()) }
         }
     }
 
-    fun modelOn(): Boolean = Repo.state.value.settings.useOnDeviceModel && OnDeviceModel.state.value == OnDeviceModel.State.READY
+    fun modelOn(): Boolean = Repo.state.value.settings.useOnDeviceModel && model?.ready() == true
+
+    /** Asks the model, when it is on and ready. Null otherwise or on any problem. */
+    suspend fun generate(prompt: String, maxTokens: Int = 200, temperature: Float = 0.2f): String? =
+        if (modelOn()) model?.generate(prompt, maxTokens, temperature) else null
 
     /** [shownLevel] is what the keyword check already showed the person. */
     fun afterSave(entryId: String, shownLevel: Safety.Level) {
@@ -59,18 +66,18 @@ object Assistant {
             try {
                 val text = listOfNotNull(entry.choice, entry.text).joinToString("\n")
                 if (entry.text.isNotBlank()) {
-                    val level = ModelText.combineSafety(shownLevel, ModelText.parseSafety(OnDeviceModel.generate(ModelText.safetyPrompt(text), maxTokens = 5, temperature = 0f)))
+                    val level = ModelText.combineSafety(shownLevel, ModelText.parseSafety(generate(ModelText.safetyPrompt(text), maxTokens = 5, temperature = 0f)))
                     if (level.ordinal > shownLevel.ordinal) _safety.value = level
                 }
                 val modelTags = if (entry.text.isNotBlank() && item != null) {
-                    ModelText.parseTags(OnDeviceModel.generate(ModelText.tagPrompt(asked ?: item.text, entry.choice, entry.text), maxTokens = 120, temperature = 0f))
+                    ModelText.parseTags(generate(ModelText.tagPrompt(asked ?: item.text, entry.choice, entry.text), maxTokens = 120, temperature = 0f))
                 } else null
                 val tags = ModelText.mergeTags(ruleTags, modelTags, item?.themes ?: emptyList())
                 val reflection = if (item != null && entry.followUpOf == null) {
                     val now = Repo.state.value
                     val facts = Memory.relevantFacts(now, item)
                     val memory = Memory.recall(now, Repo.byId, item, entry.day, excludeId = entry.id)
-                    ModelText.checkReflection(OnDeviceModel.generate(ModelText.reflectionPrompt(item.copy(text = asked ?: item.text), entry.choice, entry.text, facts, memory), maxTokens = 160, temperature = 0.4f))
+                    ModelText.checkReflection(generate(ModelText.reflectionPrompt(item.copy(text = asked ?: item.text), entry.choice, entry.text, facts, memory), maxTokens = 160, temperature = 0.4f))
                 } else null
                 Repo.update { s ->
                     val updated = Journal.updateEntry(s, entryId) { e ->

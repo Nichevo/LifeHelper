@@ -1,7 +1,5 @@
 package app.lifehelper.data
 
-import android.content.Context
-import android.util.Log
 import app.lifehelper.core.CardDeck
 import app.lifehelper.core.ConversationCards
 import app.lifehelper.core.Journal
@@ -20,7 +18,6 @@ import kotlinx.coroutines.flow.asStateFlow
  * and are written to the encrypted file on a background thread, in order.
  */
 object Repo {
-    private lateinit var store: SecureStore
     private val writer = Executors.newSingleThreadExecutor()
     private val _state = MutableStateFlow(JournalState())
     val state: StateFlow<JournalState> = _state.asStateFlow()
@@ -36,16 +33,21 @@ object Repo {
     var loadError: String? = null
         private set
 
-    fun init(context: Context) {
+    private lateinit var store: TextStore
+
+    val ready: Boolean get() = ::store.isInitialized
+
+    /** [libraryJson] and [cardsJson] are the bundled prompt library and conversation cards. */
+    fun init(store: TextStore, libraryJson: String, cardsJson: String) {
         if (::store.isInitialized) return
-        store = SecureStore(context.applicationContext, "journal.bin")
-        library = Library.parse(context.assets.open("library/library.json").bufferedReader().use { it.readText() })
+        this.store = store
+        library = Library.parse(libraryJson)
         byId = library.associateBy { it.id }
-        decks = ConversationCards.parse(context.assets.open("library/cards.json").bufferedReader().use { it.readText() })
+        decks = ConversationCards.parse(cardsJson)
         try {
             store.read()?.let { _state.value = open(it) }
         } catch (e: Exception) {
-            Log.e("LifeHelper", "Could not read saved data", e)
+            Logs.e("Could not read saved data", e)
             loadError = "Saved data could not be opened. Nothing will be overwritten."
         }
     }
@@ -85,7 +87,7 @@ object Repo {
             try {
                 store.write(Journal.encode(next))
             } catch (e: Exception) {
-                Log.e("LifeHelper", "Could not save", e)
+                Logs.e("Could not save", e)
             }
         }
     }
