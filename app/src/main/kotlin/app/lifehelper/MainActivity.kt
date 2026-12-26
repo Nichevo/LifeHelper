@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
+import app.lifehelper.data.SyncManager
 import app.lifehelper.security.LockScreen
 import app.lifehelper.security.unlockWithBiometrics
 import app.lifehelper.ui.AppShell
@@ -85,11 +86,14 @@ class MainActivity : FragmentActivity() {
         }
         // Don't put the fingerprint prompt over Panic help; it asks once that is closed.
         if (locked && Navigation.panic.value == null) requestUnlock()
+        // Picks up anything new from the PC. Does nothing unless sync is turned on.
+        SyncManager.syncNow()
     }
 
     override fun onStop() {
         super.onStop()
         backgroundedAt = SystemClock.elapsedRealtime()
+        SyncManager.syncNow()
     }
 
     private fun requestUnlock() {

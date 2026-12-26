@@ -59,6 +59,7 @@ import app.lifehelper.core.ItemType
 import app.lifehelper.core.Variety
 import app.lifehelper.core.Track
 import app.lifehelper.data.Repo
+import app.lifehelper.data.SyncManager
 import app.lifehelper.notify.Reminders
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.ConnectionWebCard
@@ -147,6 +148,7 @@ private fun MeCards() {
         RemindersCard()
         WidgetsCard()
         AiCard()
+        SyncCard()
         DataCard()
     }
 }
@@ -451,9 +453,13 @@ private fun DataCard() {
         SecondaryButton("Export a readable copy (not encrypted)", { readable.launch("lifehelper-${LocalDate.now()}.json") }, Modifier.fillMaxWidth())
         Repo.loadError?.let { Hint(it, Palette.Tense) }
         if (confirmErase) {
-            Hint("This deletes every entry, practice log and profile detail on this phone. It can't be undone.", Palette.Tense)
+            Hint(
+                "This deletes every entry, practice log and profile detail on this phone. It can't be undone. " +
+                    "Sync with your PC is turned off first, so your PC keeps its copy.",
+                Palette.Tense,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SecondaryButton("Erase for good", { Repo.eraseEverything(); Reminders.scheduleAll(context); confirmErase = false }, Modifier.weight(1f))
+                SecondaryButton("Erase for good", { SyncManager.turnOff(); Repo.eraseEverything(); Reminders.scheduleAll(context); confirmErase = false }, Modifier.weight(1f))
                 SecondaryButton("Keep my data", { confirmErase = false }, Modifier.weight(1f))
             }
         } else {

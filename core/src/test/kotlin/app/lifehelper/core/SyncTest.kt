@@ -120,8 +120,34 @@ class SyncTest {
         assertEquals(listOf("a", "c"), onPhone.entries.map { it.id }.sorted())
     }
 
+    @Test fun aDeleteIsNoticedEvenWhenTheFileThatHadTheRecordWasReplaced() {
+        // The PC only ever read the phone's file before "b" reached the phone, but the phone's
+        // newer file says it had taken in the PC's data with "b", so dropping "b" was a delete.
+        val pc = start
+        val phoneNow = Journal.deleteEntry(start, "b")
+        val earlierPhone = JournalState(entries = listOf(entry("a", "first")))
+        val out = Sync.merge(snap("pc", 1, pc), earlierPhone, Sync.Snapshot("phone", 2, phoneNow, seen = pc)).state
+        assertEquals(listOf("a"), out.entries.map { it.id })
+    }
+
+    @Test fun aDeleteOfTheOtherDevicesRecordReachesIt() {
+        val pc = JournalState(entries = listOf(entry("x", "from the pc")))
+        // The phone took in "x", then deleted it, and wrote "a". The PC hasn't merged the phone before.
+        val phone = JournalState(entries = listOf(entry("a", "phone")))
+        val out = Sync.merge(snap("pc", 1, pc), null, Sync.Snapshot("phone", 3, phone, seen = pc)).state
+        assertEquals(listOf("a"), out.entries.map { it.id })
+    }
+
+    @Test fun mergingTheSameFileTwiceChangesNothingMore() {
+        val phone = start.copy(entries = start.entries + entry("c", "phone"))
+        val pc = Sync.Snapshot("pc", 3, start.copy(entries = start.entries + entry("d", "pc")), seen = start)
+        val once = Sync.merge(snap("phone", 2, phone), start, pc).state
+        val twice = Sync.merge(snap("phone", 2, once), pc.state, pc).state
+        assertEquals(once, twice)
+    }
+
     @Test fun snapshotsRoundTripEncrypted() {
-        val s = snap("phone", 42, start)
+        val s = Sync.Snapshot("phone", 42, start, seen = JournalState(entries = listOf(entry("z", "seen"))))
         val bytes = Sync.encode(s, pass)
         assertTrue(!String(bytes, Charsets.ISO_8859_1).contains("first"))
         assertEquals(s, Sync.decode(bytes, pass))

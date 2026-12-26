@@ -27,6 +27,9 @@ every couple of months so the map shows change.
 - Platform: Android (Kotlin, Jetpack Compose), built for a foldable phone.
 - AI: on-device Gemini Nano through Google's ML Kit GenAI APIs, with rule-based fallbacks.
 - Privacy: everything stays on the phone, encrypted. No accounts, no analytics.
+- Sync (optional, off by default): keeps the phone and a PC version in step through the person's
+  own Dropbox app folder. Each device writes one file, locked with a sync passphrase before it
+  leaves the device; `core/Sync.kt` merges them record by record.
 
 This is a reflection tool, not therapy or a crisis service.
 
