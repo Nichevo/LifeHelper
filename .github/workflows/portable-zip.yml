@@ -1,0 +1,84 @@
+# One-off: makes a no-installer zip of an existing build, checks it runs on Windows, and adds it
+# to that build's release. Removed again before the pull request merges.
+name: Portable zip of a build
+
+on:
+  push:
+    branches: [claude/project-thread-0dsfuy]
+    paths: ['.github/workflows/portable-zip.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: build-86
+    steps:
+      - name: Download the installer
+        run: |
+          gh release download $env:TAG -R $env:GITHUB_REPOSITORY -p "LifeHelper-$env:TAG.msi" -D msi
+          (Get-FileHash "msi\LifeHelper-$env:TAG.msi" -Algorithm SHA256).Hash
+
+      - name: Unpack it without installing it
+        run: |
+          $msi = "$PWD\msi\LifeHelper-$env:TAG.msi"
+          $p = Start-Process msiexec.exe -ArgumentList "/a `"$msi`" /qn TARGETDIR=`"$PWD\unpacked`" /l*v `"$PWD\admin.log`"" -Wait -PassThru
+          "msiexec /a exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { Get-Content admin.log -Tail 60; exit 1 }
+          $exe = Get-ChildItem unpacked -Recurse -Filter LifeHelper.exe | Select-Object -First 1
+          "found: $($exe.FullName)"
+          $n = (Get-ChildItem $exe.DirectoryName -Recurse -File).Count
+          "files: $n"
+          if ($n -ne 209) { exit 1 }
+          New-Item -ItemType Directory staging, zip | Out-Null
+          Copy-Item $exe.DirectoryName "staging\LifeHelper" -Recurse
+          Compress-Archive -Path "staging\LifeHelper" -DestinationPath "zip\LifeHelper-$env:TAG-windows.zip"
+          (Get-Item "zip\LifeHelper-$env:TAG-windows.zip").Length
+          (Get-FileHash "zip\LifeHelper-$env:TAG-windows.zip" -Algorithm SHA256).Hash
+
+      - name: Run it from the zip, in a folder with a space, on a second drive if there is one
+        run: |
+          $drive = if (Test-Path "D:\") { "D:" } else { "C:" }
+          $dest = "$drive\Some Folder"
+          Expand-Archive "zip\LifeHelper-$env:TAG-windows.zip" -DestinationPath $dest
+          $exe = "$dest\LifeHelper\LifeHelper.exe"
+          if (!(Test-Path $exe)) { Get-ChildItem $dest -Recurse | Select-Object -First 20; exit 1 }
+          $data = "$env:APPDATA\LifeHelper"
+          "data folder before: $(Test-Path $data)"
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 45
+          Get-Content "$data\lifehelper.log" -ErrorAction SilentlyContinue | Select-Object -Last 30
+          if ($p.HasExited) { "LifeHelper exited early: $($p.ExitCode)"; exit 1 }
+          Get-ChildItem $data | Format-Table Name, Length
+          if (!(Test-Path "$data\journal.bin")) { "no journal.bin"; exit 1 }
+          "still running after 45s, pid $($p.Id), from $exe"
+          Stop-Process -Id $p.Id
+
+      - name: Run it as a standard user, not an administrator
+        continue-on-error: true
+        run: |
+          $pw = ConvertTo-SecureString ("Lh" + [guid]::NewGuid().ToString("N").Substring(0,12) + "!a") -AsPlainText -Force
+          New-LocalUser -Name lhuser -Password $pw -PasswordNeverExpires | Out-Null
+          $cred = New-Object System.Management.Automation.PSCredential("$env:COMPUTERNAME\lhuser", $pw)
+          $dest = "C:\Users\Public\lh-std"
+          Expand-Archive "zip\LifeHelper-$env:TAG-windows.zip" -DestinationPath $dest
+          $p = Start-Process "$dest\LifeHelper\LifeHelper.exe" -Credential $cred -LoadUserProfile -WorkingDirectory $dest -PassThru
+          Start-Sleep 45
+          $data = "C:\Users\lhuser\AppData\Roaming\LifeHelper"
+          Get-ChildItem $data -ErrorAction SilentlyContinue | Format-Table Name, Length
+          if ($p.HasExited) { "exited: $($p.ExitCode)"; exit 1 }
+          if (!(Test-Path "$data\journal.bin")) { "no journal.bin"; exit 1 }
+          "standard user: running, data in its own Roaming folder"
+          Stop-Process -Id $p.Id -ErrorAction SilentlyContinue
+
+      - name: Add the zip to the release
+        run: |
+          gh release upload $env:TAG "zip\LifeHelper-$env:TAG-windows.zip" -R $env:GITHUB_REPOSITORY --clobber
+          gh release view $env:TAG -R $env:GITHUB_REPOSITORY --json assets --jq '.assets[].name'
