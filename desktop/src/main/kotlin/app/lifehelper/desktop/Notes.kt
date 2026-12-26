@@ -31,8 +31,15 @@ object Notes {
         val reading: Boolean = false,
         val notesRead: Int = 0,
         val readAt: Long = 0,
-        /** Ones worth showing: the rules or the model found a theme or a tone. Newest first. */
+        /**
+         * Ones to ask about: the rules or the model found a theme or a tone. Newest first. When
+         * clear links are added for the person, only the unsure ones are here.
+         */
         val suggestions: List<JournalNotes.Suggestion> = emptyList(),
+        /** Whether clear links are added without asking. */
+        val autoAdd: Boolean = true,
+        /** Links added for the person since the app opened, so they can be looked at or undone together. */
+        val justAdded: Set<String> = emptySet(),
         val names: List<Pair<String, Int>> = emptyList(),
         /** Done and total while the model reads the suggestions. */
         val checking: Pair<Int, Int>? = null,
@@ -58,13 +65,31 @@ object Notes {
     fun load() {
         val folder = Prefs.get(FOLDER_KEY)?.let(::File)
         val days = Prefs.get(DAYS_KEY)?.toIntOrNull() ?: JournalNotes.DEFAULT_DAYS
-        _view.update { it.copy(folder = folder, days = days) }
+        _view.update { it.copy(folder = folder, days = days, autoAdd = Prefs.get(AUTO_KEY) != "off") }
     }
+
+    fun setAutoAdd(on: Boolean) {
+        Prefs.set(AUTO_KEY, if (on) "on" else "off")
+        _view.update { it.copy(autoAdd = on) }
+        refresh()
+    }
+
+    /** Takes out the links added for the person since the app opened. */
+    fun undoJustAdded() {
+        val ids = _view.value.justAdded
+        // Taken-out links are kept as skipped, so the next read doesn't add them again.
+        Repo.update { JournalNotes.takeOutAuto(it, ids) }
+        _view.update { it.copy(justAdded = emptySet()) }
+        refresh()
+    }
+
+    /** Forgets the "just added" list once the person has seen it. */
+    fun dismissJustAdded() = _view.update { it.copy(justAdded = emptySet()) }
 
     fun choose(folder: File) {
         Prefs.set(FOLDER_KEY, folder.path)
         refined.clear()
-        _view.update { View(folder = folder, days = it.days) }
+        _view.update { View(folder = folder, days = it.days, autoAdd = it.autoAdd) }
         read()
     }
 
@@ -80,7 +105,7 @@ object Notes {
         modelJob?.cancel()
         notes = emptyList()
         refined.clear()
-        _view.update { View(days = it.days) }
+        _view.update { View(days = it.days, autoAdd = it.autoAdd) }
     }
 
     fun ignoreName(name: String) {
@@ -118,9 +143,20 @@ object Notes {
 
     /** Works the suggestions out again from the notes already read, after something was added or skipped. */
     fun refresh(): Job = scope.launch(work) {
-        val state = Repo.state.value
+        var state = Repo.state.value
         val days = _view.value.days
-        val all = JournalNotes.suggest(notes, state, Repo.today(), days).map { refined[it.link.id]?.takeIf { r -> r.excerpt == it.excerpt } ?: it }
+        var all = JournalNotes.suggest(notes, state, Repo.today(), days).map { refined[it.link.id]?.takeIf { r -> r.excerpt == it.excerpt } ?: it }
+        if (_view.value.autoAdd) {
+            // Clear links go straight in, marked as added by the app; only the unsure ones are asked about.
+            val clear = JournalNotes.clear(all)
+            if (clear.isNotEmpty()) {
+                Repo.update { JournalNotes.autoAdd(it, clear).first }
+                state = Repo.state.value
+                val ids = clear.map { it.link.id }.toSet()
+                all = all.filterNot { it.link.id in ids }
+                _view.update { it.copy(justAdded = it.justAdded + ids) }
+            }
+        }
         _view.update {
             it.copy(
                 suggestions = all.filterNot { s -> s.empty },
@@ -167,4 +203,5 @@ object Notes {
     private const val FOLDER_KEY = "notes.folder"
     private const val DAYS_KEY = "notes.days"
     private const val IGNORE_KEY = "notes.ignoredNames"
+    private const val AUTO_KEY = "notes.autoAdd"
 }

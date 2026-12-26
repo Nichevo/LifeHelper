@@ -143,4 +143,55 @@ class JournalNotesTest {
         assertFalse(merged.journalLinks.single { it.id == out[0].link.id }.approved)
         assertTrue(merged.journalLinks.single { it.id == out[1].link.id }.approved)
     }
+
+    @Test fun clearLinksAreAddedForThePersonAndUnsureOnesAreAsked() {
+        val note = JournalNotes.Note(
+            "2026-12-17.md",
+            "Partner and I laughed at dinner and I felt close.\n\nMy friend called and I felt hurt.\n\nMy boss was harsh and I felt stressed.",
+            0,
+        )
+        val out = JournalNotes.suggest(listOf(note), state, today)
+        // Named as saved: clear. "My boss" goes to the work group: clear about who.
+        assertTrue(out.single { it.link.personName == "Partner" }.sure)
+        assertTrue(out.single { it.link.personRole == PersonRole.WORK }.sure)
+        // "My friend" with one friend saved may be someone else.
+        val friendLink = out.single { it.link.personName == "Friend A" }
+        assertFalse(friendLink.sure)
+        assertTrue(friendLink.unsureWhy!!.contains("only friend"), friendLink.unsureWhy)
+
+        val (added, links) = JournalNotes.autoAdd(state, out)
+        assertEquals(2, links.size)
+        assertTrue(added.journalLinks.all { it.approved && it.auto })
+        assertEquals(listOf("Friend A"), JournalNotes.suggest(listOf(note), added, today).map { it.link.personName })
+
+        // Taking out what was added for them leaves links they added themselves.
+        val mine = JournalNotes.add(added, friendLink.link)
+        val back = JournalNotes.takeOutAuto(mine)
+        assertEquals(listOf(friendLink.link.id), back.journalLinks.filter { it.approved }.map { it.id })
+        assertTrue(JournalNotes.suggest(listOf(note), back, today).isEmpty(), "taken out links aren't offered again")
+        val one = JournalNotes.takeOutAuto(mine, setOf(links[0].id))
+        assertEquals(2, one.journalLinks.count { it.approved })
+    }
+
+    @Test fun namesThatAreEverydayWordsOrNotWrittenAsSavedAreAsked() {
+        val people = JournalState(profile = Profile(people = listOf(Person("1", "Will", PersonRole.FRIEND), Person("2", "Friend C", PersonRole.FRIEND))))
+        val n1 = JournalNotes.Note("2026-12-16.md", "I will try harder and I felt hopeful.", 0)
+        val will = JournalNotes.suggest(listOf(n1), people, today).single()
+        assertFalse(will.sure)
+        assertTrue(will.unsureWhy!!.contains("everyday word"))
+        val n2 = JournalNotes.Note("2026-12-15.md", "friend c was kind and I felt grateful.", 0)
+        val lower = JournalNotes.suggest(listOf(n2), people, today).single()
+        assertFalse(lower.sure)
+        val n3 = JournalNotes.Note("2026-12-14.md", "Friend C was kind and I felt grateful.", 0)
+        assertTrue(JournalNotes.suggest(listOf(n3), people, today).single().sure)
+    }
+
+    @Test fun manyLinksCanBeAddedOrSkippedAtOnce() {
+        val out = JournalNotes.suggest(listOf(daily), state, today)
+        val all = JournalNotes.addAll(state, out.map { it.link })
+        assertEquals(2, all.journalLinks.count { it.approved && !it.auto })
+        val none = JournalNotes.skipAll(all, out.map { it.link })
+        assertTrue(none.journalLinks.none { it.approved })
+        assertTrue(none.journalLinks.all { it.personName == null })
+    }
 }
