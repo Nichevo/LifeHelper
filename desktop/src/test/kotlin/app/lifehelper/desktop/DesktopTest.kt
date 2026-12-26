@@ -220,8 +220,8 @@ class DesktopTest {
         val vault = tempDir()
         val today = java.time.LocalDate.now()
         File(vault, "Daily").mkdirs()
-        File(vault, "Daily/${today.minusDays(1)}.md").writeText("# Evening\nHad an argument with [[Partner]] about plans. I felt hurt and ignored.\nLater [[Friend B]] called.")
-        File(vault, "Daily/${today.minusDays(2)}.md").writeText("My boss moved the deadline again. So frustrated.\n\n[[Friend B]] and I laughed a lot, felt calm.")
+        File(vault, "Daily/${today.minusDays(1)}.md").writeText("# Evening\nHad an argument with [[Partner]] about plans. I felt hurt and ignored.\nLater [[Friend B]] called.\n\nA friend texted and I felt left out.")
+        File(vault, "Daily/${today.minusDays(2)}.md").writeText("My boss moved the deadline again. So frustrated.\n\n[[Friend B]] and I laughed a lot, felt calm.\n\nMy friend came round and I felt cared for.")
         File(vault, "Daily/${today.minusDays(400)}.md").apply { writeText("My boss was furious.") }
             .setLastModified(System.currentTimeMillis() - 400L * 86_400_000)
         File(vault, "Templates").mkdirs()
@@ -231,18 +231,28 @@ class DesktopTest {
         assertEquals(2, Notes.readFolder(vault, Repo.today() - 60).size)
 
         Repo.update { app.lifehelper.core.ProfileLogic.addPerson(it, app.lifehelper.core.Person("p1", "Partner", app.lifehelper.core.PersonRole.PARTNER)) }
+        Repo.update { app.lifehelper.core.ProfileLogic.addPerson(it, app.lifehelper.core.Person("p2", "Friend A", app.lifehelper.core.PersonRole.FRIEND)) }
         Notes.choose(vault)
         runBlocking { kotlinx.coroutines.withTimeout(10_000) { Notes.view.first { !it.reading && it.notesRead > 0 } } }
         val v = Notes.view.value
-        assertEquals(listOf("Partner", null), v.suggestions.map { it.link.personName })
+        // Partner by name and "my boss" are clear, so they go straight in; "a friend" with one friend saved is asked about.
+        assertEquals(listOf("Friend A", "Friend A"), v.suggestions.map { it.link.personName })
+        assertTrue(v.suggestions.none { it.sure })
+        assertEquals(2, Repo.state.value.journalLinks.count { it.approved && it.auto })
+        assertEquals(2, v.justAdded.size)
         assertEquals(listOf("Friend B" to 2), v.names)
         draw("pc-notes", 600, 1700) {
             Column(Modifier.background(Palette.Ground).padding(16.dp)) { platform.NotesCard() }
         }
-        Repo.update { st -> app.lifehelper.core.JournalNotes.add(st, v.suggestions[0].link) }
+        Notes.undoJustAdded()
         runBlocking { Notes.refresh().join() }
-        assertEquals(1, Notes.view.value.suggestions.size)
-        assertEquals(1, Repo.state.value.journalLinks.count { it.approved })
+        assertEquals(0, Repo.state.value.journalLinks.count { it.approved })
+        assertEquals(2, Notes.view.value.suggestions.size, "undone links aren't added or asked about again")
+        // One tap settles the whole group.
+        Repo.update { st -> app.lifehelper.core.JournalNotes.addAll(st, Notes.view.value.suggestions.map { it.link }) }
+        runBlocking { Notes.refresh().join() }
+        assertTrue(Notes.view.value.suggestions.isEmpty())
+        assertEquals(2, Repo.state.value.journalLinks.count { it.approved && !it.auto })
         draw("pc-me", 640, 3000) { MeScreen(PaddingValues()) {} }
         PcReminders.setOn(true)
         draw("pc-cards", 560, 3400) {

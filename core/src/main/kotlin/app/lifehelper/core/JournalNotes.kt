@@ -21,6 +21,8 @@ data class JournalLink(
     val approved: Boolean = true,
     val noteTitle: String? = null,
     val byModel: Boolean = false,
+    /** Added by the app because the link was clear, not by the person. Easy to find and take out. */
+    val auto: Boolean = false,
 )
 
 /**
@@ -34,8 +36,12 @@ object JournalNotes {
         val title: String get() = path.substringAfterLast('/').removeSuffix(".md")
     }
 
-    /** A link the person can add or skip. [excerpt] is what the note says about them, shown on the PC only. */
-    data class Suggestion(val link: JournalLink, val excerpt: String) {
+    /**
+     * A link the person can add or skip. [excerpt] is what the note says about them, shown on the
+     * PC only. [sure] is true when it is clear who the note means, so the link can be added
+     * without asking; otherwise [unsureWhy] says what isn't clear.
+     */
+    data class Suggestion(val link: JournalLink, val excerpt: String, val sure: Boolean = false, val unsureWhy: String? = null) {
         /** True when the rules found neither a theme nor a tone. */
         val empty: Boolean get() = link.themes.isEmpty() && link.tone == null
     }
@@ -99,22 +105,79 @@ object JournalNotes {
             para.split(Regex("(?<=[.!?])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }.map { p to it }
         }
 
-    /** Who a note is about, as (key, name, role), and the sentences about each. */
-    private fun mentions(body: String, people: List<Person>): Map<Triple<String, String?, PersonRole?>, List<Int>> {
+    /**
+     * First names that are also everyday words. A note can say "I will" or "in May" without
+     * meaning anyone, so links found by these names are asked about, not added.
+     */
+    private val everydayNames = setOf(
+        "will", "may", "june", "april", "august", "grace", "joy", "hope", "faith", "mark", "bill", "rose",
+        "summer", "autumn", "winter", "dawn", "art", "frank", "jack", "ray", "max", "pat", "sue", "rob",
+        "sky", "amber", "ruby", "iris", "holly", "ivy", "lily", "daisy", "violet", "river", "storm", "sunny",
+        "honey", "angel", "buddy", "chip", "chase", "drew", "gene", "guy", "miles", "norm", "penny", "wade",
+        "cliff", "dean", "grant", "hunter", "lance", "nick", "page", "pierce", "rich", "rocky", "rusty",
+        "sandy", "chance", "cash", "carol", "kit", "peg", "crystal", "eve", "fern", "glen", "heath", "melody",
+        "misty", "olive", "patience", "pearl", "sage", "scout", "star", "bob", "sam", "jean", "rae", "bo",
+    )
+
+    /** Who a note is about, and how it was found. */
+    private class Found {
+        val at = sortedSetOf<Int>()
+        var sure = false
+        var why: String? = null
+        fun mark(sure: Boolean, why: String?) {
+            if (sure) this.sure = true else if (this.why == null) this.why = why
+        }
+    }
+
+    /** Who a note is about, as (key, name, role), with the sentences about each and whether it is clear. */
+    private fun mentions(body: String, people: List<Person>): Map<Triple<String, String?, PersonRole?>, Found> {
         val lines = sentences(body)
-        val out = linkedMapOf<Triple<String, String?, PersonRole?>, MutableList<Int>>()
+        val out = linkedMapOf<Triple<String, String?, PersonRole?>, Found>()
         val named = people.filter { it.role != PersonRole.SELF && it.name.isNotBlank() }
+        val sameName = named.groupingBy { it.name.trim().lowercase() }.eachCount().filterValues { it > 1 }.keys
         named.forEach { p ->
-            val cue = words(p.name.trim())
-            lines.forEachIndexed { i, (_, s) -> if (cue.containsMatchIn(s)) out.getOrPut(Triple("p:${p.name.lowercase()}", p.name, p.role)) { mutableListOf() } += i }
+            val name = p.name.trim()
+            val cue = words(name)
+            val asWritten = Regex("(?<![\\p{L}'])" + Regex.escape(name) + "(?![\\p{L}'])")
+            lines.forEachIndexed { i, (_, s) ->
+                if (!cue.containsMatchIn(s)) return@forEachIndexed
+                val f = out.getOrPut(Triple("p:${name.lowercase()}", p.name, p.role)) { Found() }
+                f.at += i
+                val first = name.substringBefore(' ').lowercase()
+                f.mark(
+                    sure = asWritten.containsMatchIn(s) && name.length >= 3 && first !in everydayNames && name.lowercase() !in sameName,
+                    why = when {
+                        name.lowercase() in sameName -> "More than one person is saved as $name."
+                        first in everydayNames || name.length < 3 -> "\u201C$name\u201D is also an everyday word."
+                        else -> "Only written as \u201C${cue.find(s)?.value}\u201D, which may not mean them."
+                    },
+                )
+            }
         }
         roleWords.forEach { (role, cues) ->
             val only = named.filter { it.role == role }.singleOrNull()
             val key = if (only != null) Triple("p:${only.name.lowercase()}", only.name, role) else Triple("r:${role.name.lowercase()}", null, role)
             val regexes = cues.map(::words)
-            lines.forEachIndexed { i, (_, s) -> if (regexes.any { it.containsMatchIn(s) }) out.getOrPut(key) { mutableListOf() } += i }
+            lines.forEachIndexed { i, (_, s) ->
+                if (regexes.none { it.containsMatchIn(s) }) return@forEachIndexed
+                val f = out.getOrPut(key) { Found() }
+                f.at += i
+                // "My wife" can only mean the one partner saved. "My sister" with one family
+                // member saved may still be someone else. A link to the whole group is never wrong about who.
+                f.mark(
+                    sure = only == null || role == PersonRole.PARTNER,
+                    why = "Not named. ${only?.name} is the only ${roleNoun(role)} saved, but the note may mean someone else.",
+                )
+            }
         }
-        return out.mapValues { (_, v) -> v.distinct().sorted() }
+        return out
+    }
+
+    private fun roleNoun(role: PersonRole) = when (role) {
+        PersonRole.FAMILY -> "family member"
+        PersonRole.FRIEND -> "friend"
+        PersonRole.WORK -> "work person"
+        else -> "person"
     }
 
     /** The same note and person always give the same id, so a link is suggested once. */
@@ -136,7 +199,8 @@ object JournalNotes {
             .flatMap { (day, note) ->
                 val body = body(note.text)
                 val lines = sentences(body)
-                mentions(body, state.profile.people).mapNotNull { (who, at) ->
+                mentions(body, state.profile.people).mapNotNull { (who, found) ->
+                    val at = found.at.toList()
                     val id = linkId(note.path, who.first)
                     if (id in decided) return@mapNotNull null
                     // The sentence that names them and the one after it in the same paragraph, which often says how it went.
@@ -145,7 +209,12 @@ object JournalNotes {
                         if (it.length <= EXCERPT_MAX) it else it.take(EXCERPT_MAX) + "…"
                     }
                     val (themes, tone) = Tagger.read(excerpt)
-                    Suggestion(JournalLink(id, day, who.second, who.third, themes, tone, approved = true, noteTitle = note.title), excerpt)
+                    Suggestion(
+                        JournalLink(id, day, who.second, who.third, themes, tone, approved = true, noteTitle = note.title),
+                        excerpt,
+                        sure = found.sure,
+                        unsureWhy = if (found.sure) null else found.why,
+                    )
                 }
             }
     }
@@ -176,13 +245,35 @@ object JournalNotes {
         return s.copy(link = s.link.copy(themes = tags.themes.ifEmpty { s.link.themes }, tone = tags.tone ?: s.link.tone, byModel = true))
     }
 
-    fun add(state: JournalState, link: JournalLink): JournalState =
-        state.copy(journalLinks = state.journalLinks.filterNot { it.id == link.id } + link.copy(approved = true))
+    fun add(state: JournalState, link: JournalLink): JournalState = addAll(state, listOf(link))
+
+    /** Adds many links at once, such as every one about the same person. */
+    fun addAll(state: JournalState, links: List<JournalLink>): JournalState {
+        val ids = links.map { it.id }.toSet()
+        return state.copy(journalLinks = state.journalLinks.filterNot { it.id in ids } + links.map { it.copy(approved = true) })
+    }
+
+    /** The clear suggestions worth adding: who they are about is clear, and something was read from them. */
+    fun clear(suggestions: List<Suggestion>): List<Suggestion> = suggestions.filter { it.sure && !it.empty }
+
+    /** Adds the clear suggestions, marked as added by the app. Returns the new state and what was added. */
+    fun autoAdd(state: JournalState, suggestions: List<Suggestion>): Pair<JournalState, List<JournalLink>> {
+        val links = clear(suggestions).map { it.link.copy(auto = true) }
+        return (if (links.isEmpty()) state else addAll(state, links)) to links
+    }
+
+    /** Takes out links the app added: those in [ids], or every one when [ids] is null. */
+    fun takeOutAuto(state: JournalState, ids: Set<String>? = null): JournalState =
+        skipAll(state, state.journalLinks.filter { it.approved && it.auto && (ids == null || it.id in ids) })
 
     /**
      * Skipped, or taken back out of the web: only the id and day are kept, so the same link
      * isn't offered again.
      */
-    fun skip(state: JournalState, link: JournalLink): JournalState =
-        state.copy(journalLinks = state.journalLinks.filterNot { it.id == link.id } + JournalLink(link.id, link.day, approved = false))
+    fun skip(state: JournalState, link: JournalLink): JournalState = skipAll(state, listOf(link))
+
+    fun skipAll(state: JournalState, links: List<JournalLink>): JournalState {
+        val ids = links.map { it.id }.toSet()
+        return state.copy(journalLinks = state.journalLinks.filterNot { it.id in ids } + links.map { JournalLink(it.id, it.day, approved = false) })
+    }
 }
