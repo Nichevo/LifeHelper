@@ -253,7 +253,7 @@ class DesktopTest {
         runBlocking { Notes.refresh().join() }
         assertTrue(Notes.view.value.suggestions.isEmpty())
         assertEquals(2, Repo.state.value.journalLinks.count { it.approved && !it.auto })
-        draw("pc-me", 640, 3000) { MeScreen(PaddingValues()) {} }
+        draw("pc-me", 640, 3000) { MeScreen(PaddingValues(), {}) }
         PcReminders.setOn(true)
         draw("pc-cards", 560, 3400) {
             Column(Modifier.background(Palette.Ground).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

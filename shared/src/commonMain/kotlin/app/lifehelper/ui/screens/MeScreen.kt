@@ -63,6 +63,10 @@ import app.lifehelper.ui.ProfilesOverview
 import app.lifehelper.ui.LensPage
 import app.lifehelper.ui.TogetherCards
 import app.lifehelper.ui.MePage
+import app.lifehelper.ui.Tab
+import app.lifehelper.ui.PatternsTab
+import app.lifehelper.ui.FeelingsWeekTab
+import app.lifehelper.core.Journal
 import app.lifehelper.ui.PlatformBackHandler
 import app.lifehelper.ui.ScrollPane
 import app.lifehelper.ui.ReadableWidth
@@ -105,27 +109,43 @@ private val roleLabels = listOf(
     PersonRole.WORK to "Work",
 )
 
+/**
+ * The Insights tab (what the app has noticed: the week, patterns, reading, profiles, the web) and
+ * the Me tab (what you tell it, and the settings). Both are a short list of pages; unfolded or on
+ * a PC the list stays on the left with the open page beside it.
+ */
 @Composable
-fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
+fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit, section: Tab = Tab.ME) {
     val state by Repo.state.collectAsState()
-    val page by Navigation.mePage.collectAsState()
+    val insights = section == Tab.INSIGHTS
+    val page by (if (insights) Navigation.insightsPage else Navigation.mePage).collectAsState()
     val lens by Navigation.meLens.collectAsState()
+    val home = if (insights) MePage.INSIGHTS else MePage.HOME
     val wide = isWide()
     // Unfolded or on a PC the list stays on the left, so there is always a page open beside it.
-    val shown = if (wide && (page == MePage.HOME || page == MePage.SETTINGS)) MePage.READING else page
+    val shown = when {
+        !wide -> page
+        page == home -> if (insights) MePage.WEEK else MePage.FOCUS
+        page == MePage.SETTINGS -> MePage.REMINDERS
+        else -> page
+    }
+    val lensHere = if (insights) lens else null
     // Movable, so text being typed survives folding and unfolding.
-    val body = rememberMovable { MePageBody(shown, lens, onOpenPractice) }
-    val scroll = key(shown, lens) { rememberScrollState() }
+    val body = rememberMovable { MePageBody(shown, lensHere, onOpenPractice) }
+    val scroll = key(shown, lensHere) { rememberScrollState() }
+    val list: @Composable (MePage?, Boolean) -> Unit = { selected, isWide ->
+        if (insights) InsightsList(state, selected, isWide) else MeList(state, selected, isWide)
+    }
     if (wide) {
-        PlatformBackHandler(enabled = lens != null || shown == MePage.TOGETHER) { goBack(shown, lens) }
+        PlatformBackHandler(enabled = lensHere != null || shown == MePage.TOGETHER) { goBack(shown, lensHere) }
         Row(Modifier.fillMaxSize().padding(padding)) {
             ScrollPane(
                 Modifier.width(if (isVeryWide()) 320.dp else 280.dp).fillMaxHeight().background(Palette.Card.copy(alpha = 0.45f)),
                 padding = PaddingValues(20.dp),
                 spacing = 8.dp,
             ) {
-                ScreenTitle("Me", "Stays on ${thisDevice()}")
-                MeList(state, selected = if (shown == MePage.TOGETHER) MePage.PROFILES else shown, wide = true)
+                if (insights) ScreenTitle("Insights", "What the app has noticed") else ScreenTitle("Me", "Stays on ${thisDevice()}")
+                list(if (shown == MePage.TOGETHER) MePage.PROFILES else shown, true)
             }
             ScrollPane(
                 Modifier.weight(1f).fillMaxHeight(),
@@ -136,15 +156,19 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
         }
         return
     }
-    PlatformBackHandler(enabled = page != MePage.HOME || lens != null) { goBack(page, lens) }
+    PlatformBackHandler(enabled = page != home || lensHere != null) { goBack(page, lensHere) }
     ScrollPane(Modifier.fillMaxSize().padding(padding), state = scroll, padding = PaddingValues(20.dp), center = true) {
-        if (page == MePage.HOME) {
-            ScreenTitle("Me", "Everything here stays on ${thisDevice()}. You can change any of it.")
-            ReadingSummary(state)
-            MeList(state, selected = null, wide = false)
+        if (page == home) {
+            if (insights) {
+                ScreenTitle("Insights", "What the app has noticed from your entries")
+                ReadingSummary(state)
+            } else {
+                ScreenTitle("Me", "Everything here stays on ${thisDevice()}. You can change any of it.")
+            }
+            list(null, false)
         } else {
-            val up = if (lens != null) MePage.PROFILES else page.parent
-            BackLink(up.title) { goBack(page, lens) }
+            val up = if (lensHere != null) MePage.PROFILES else page.parent
+            BackLink(up.title) { goBack(page, lensHere) }
             body()
         }
     }
@@ -160,9 +184,22 @@ private fun MePageBody(page: MePage, lens: Lens?, onOpenPractice: (String) -> Un
     val state by Repo.state.collectAsState()
     val platform = LocalPlatform.current
     when (page) {
-        MePage.HOME, MePage.READING -> {
+        MePage.READING -> {
             ScreenTitle("Reading", "WHAT YOUR ENTRIES SAY")
             ReadingCards(state)
+        }
+        MePage.HOME, MePage.INSIGHTS, MePage.WEEK -> {
+            ScreenTitle("This week", "LAST 7 DAYS")
+            WeekReview(state, Repo.today(), onOpenPractice)
+        }
+        MePage.ENTRIES -> EntriesList(state)
+        MePage.PATTERNS -> {
+            ScreenTitle("Patterns", "WHAT GOES WITH BETTER AND WORSE DAYS")
+            PatternsTab(state)
+        }
+        MePage.FEELINGS -> {
+            ScreenTitle("Feelings this week")
+            FeelingsWeekTab(state)
         }
         MePage.PROFILES -> if (lens == null) ProfilesOverview(state) else LensPage(lens, state)
         MePage.TOGETHER -> {
@@ -206,11 +243,18 @@ private fun ReadingSummary(state: JournalState) {
     }
 }
 
-/** The list of Me pages, each with a line saying what's inside. */
+/** The list of Insights pages, each with a line saying what's inside. */
 @Composable
-private fun MeList(state: JournalState, selected: MePage?, wide: Boolean) {
-    val platform = LocalPlatform.current
+private fun InsightsList(state: JournalState, selected: MePage?, wide: Boolean) {
     val open = { p: MePage -> Navigation.openMe(p) }
+    val today = Repo.today()
+    GroupHeading("This week")
+    RowGroup {
+        PageRow("This week", "${Journal.daysCheckedInThisWeek(state, today)} of 7 days checked in · weekly review", selected == MePage.WEEK, first = true) { open(MePage.WEEK) }
+        PageRow("Your entries", "${state.entries.size} saved", selected == MePage.ENTRIES) { open(MePage.ENTRIES) }
+        PageRow("Patterns", "What goes with better and worse days", selected == MePage.PATTERNS) { open(MePage.PATTERNS) }
+        PageRow("Feelings this week", "Your check-ins by time of day", selected == MePage.FEELINGS) { open(MePage.FEELINGS) }
+    }
     GroupHeading("Understanding")
     RowGroup {
         if (wide) PageRow("Reading", "What your entries say", selected == MePage.READING, first = true) { open(MePage.READING) }
@@ -218,6 +262,13 @@ private fun MeList(state: JournalState, selected: MePage?, wide: Boolean) {
         PageRow("Connection web", "People, needs and topics, and how they link", selected == MePage.WEB) { open(MePage.WEB) }
         PageRow("How you've changed", "The long view since your first day", selected == MePage.CHANGES) { open(MePage.CHANGES) }
     }
+}
+
+/** The list of Me pages, each with a line saying what's inside. */
+@Composable
+private fun MeList(state: JournalState, selected: MePage?, wide: Boolean) {
+    val platform = LocalPlatform.current
+    val open = { p: MePage -> Navigation.openMe(p) }
     GroupHeading("About me")
     RowGroup {
         val focus = state.profile.focus

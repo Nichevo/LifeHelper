@@ -160,8 +160,8 @@ object AppKeys {
         if (plainCtrl) {
             val tab = when (event.key) {
                 Key.One -> Tab.TODAY
-                Key.Two -> Tab.WEEK
-                Key.Three -> Tab.PRACTICES
+                Key.Two -> Tab.TOOLS
+                Key.Three -> Tab.INSIGHTS
                 Key.Four -> Tab.ME
                 else -> null
             }

@@ -7,14 +7,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 object Navigation {
     sealed interface Target
     data object CheckIn : Target
+    /** Insights > This week. */
     data object Week : Target
+    /** A tool, skill or learn card, opened on the Tools tab. */
     data class Practice(val id: String) : Target
     data object Panic : Target
-    /** Me > Profiles. */
+    /** Insights > Profiles. */
     data object Lean : Target
+    /** The Tools tab with nothing open, showing [toolsNeed] if one is set. */
+    data object ToolsHome : Target
     /** One of the four tabs. */
     data class GoTab(val tab: Tab) : Target
-    /** A page on the Me tab. */
+    /** A page on the Insights or Me tab. */
     data class Me(val page: MePage) : Target
 
     val request = MutableStateFlow<Target?>(null)
@@ -28,21 +32,40 @@ object Navigation {
     /** Which page of the Me tab is showing. */
     val mePage = MutableStateFlow(MePage.HOME)
 
-    /** The one profile open on Me > Profiles, or null for the overview of them all. */
+    /** Which page of the Insights tab is showing. */
+    val insightsPage = MutableStateFlow(MePage.INSIGHTS)
+
+    /** The one profile open on Insights > Profiles, or null for the overview of them all. */
     val meLens = MutableStateFlow<Lens?>(null)
+
+    /** One need on the Tools tab shown in full, or null for all of them. */
+    val toolsNeed = MutableStateFlow<Need?>(null)
 
     /** Whether the "Go to" box (Ctrl+K on a PC) is open. */
     val jumpOpen = MutableStateFlow(false)
 
+    /** Opens a page on whichever of Insights or Me holds it. Doesn't switch tabs; see [Me] for that. */
     fun openMe(page: MePage, lens: Lens? = null) {
-        mePage.value = page
-        meLens.value = lens
+        if (page.tab == Tab.INSIGHTS) {
+            insightsPage.value = page
+            meLens.value = lens
+        } else {
+            mePage.value = page
+        }
     }
 }
 
-/** The pages of the Me tab. Each one opens on its own, so no page has to hold everything. */
+/**
+ * The pages of the Insights and Me tabs. Each one opens on its own, so no page has to hold
+ * everything. Insights is what the app has noticed; Me is what you tell it, and the settings.
+ */
 enum class MePage(val title: String, val group: Group) {
     HOME("Me", Group.NONE),
+    INSIGHTS("Insights", Group.NONE),
+    WEEK("This week", Group.WEEK),
+    ENTRIES("Your entries", Group.WEEK),
+    PATTERNS("Patterns", Group.WEEK),
+    FEELINGS("Feelings this week", Group.WEEK),
     READING("Reading", Group.UNDERSTANDING),
     PROFILES("Profiles", Group.UNDERSTANDING),
     TOGETHER("You, taken together", Group.UNDERSTANDING),
@@ -62,14 +85,19 @@ enum class MePage(val title: String, val group: Group) {
     UPDATES("Updates", Group.SETTINGS),
     ;
 
-    enum class Group { NONE, UNDERSTANDING, ABOUT, SETTINGS }
+    enum class Group { NONE, WEEK, UNDERSTANDING, ABOUT, SETTINGS }
+
+    /** The tab this page lives on. */
+    val tab: Tab
+        get() = if (this == INSIGHTS || group == Group.WEEK || group == Group.UNDERSTANDING) Tab.INSIGHTS else Tab.ME
 
     /** Where Back goes from here. */
     val parent: MePage
         get() = when {
-            this == HOME -> HOME
+            this == HOME || this == INSIGHTS -> this
             this == TOGETHER -> PROFILES
             group == Group.SETTINGS -> SETTINGS
+            tab == Tab.INSIGHTS -> INSIGHTS
             else -> HOME
         }
 }

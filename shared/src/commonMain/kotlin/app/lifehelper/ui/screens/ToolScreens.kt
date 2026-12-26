@@ -98,7 +98,6 @@ fun ThoughtRecordScreen(onBack: () -> Unit) {
     var saved by rememberSaveable { mutableStateOf<String?>(null) }
     var safety by remember { mutableStateOf(Safety.Level.NONE) }
 
-    SecondaryButton("Back to practices", onBack)
     ScreenTitle("Thought record", if (saved == null) "Thought record · ${step + 1} of 6" else "Saved")
     if (saved != null) {
         LhCard(dark = true) {
@@ -236,7 +235,6 @@ fun UnpackScreen(checkId: String?, onBack: () -> Unit) {
     var safety by remember { mutableStateOf(Safety.Level.NONE) }
     val f = Feelings.find(feeling)
 
-    SecondaryButton("Back to practices", onBack)
     ScreenTitle("Unpack a feeling", listOfNotNull(feeling, check?.intensity?.let { "$it of 10" }).joinToString(" · ").ifEmpty { "A DBT skill: check the facts" })
     if (saved) {
         LhCard(dark = true) {
@@ -373,7 +371,6 @@ fun ConversationCardsScreen(onBack: () -> Unit) {
     }
     // Movable, so folding the phone stays on the same card.
     val cardView = rememberMovable { if (deck != null) CardView(deck, state.savedCards) }
-    SecondaryButton("Back to practices", onBack)
     ScreenTitle("Conversation cards", "For talking together. Nothing is saved unless you star a card.")
     if (isWide()) {
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -444,7 +441,6 @@ fun PartnerQuestionsScreen(onBack: () -> Unit) {
     fun shareText(): String = app.lifehelper.core.PartnerQuestions.message(queued.map { it.second }, name)
     fun markSent() = Repo.update { app.lifehelper.core.PartnerQuestions.markSent(it, queued.map { q -> q.first.questionId }, today) }
 
-    SecondaryButton("Back to practices", onBack)
     ScreenTitle("Questions for ${name ?: "your partner"}", "Send a few this-or-that questions, then add the answers here to compare.")
     LhCard {
         CardTitle("Ready to send")

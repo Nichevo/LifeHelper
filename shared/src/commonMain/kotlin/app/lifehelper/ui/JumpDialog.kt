@@ -30,9 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import app.lifehelper.ui.screens.TOOL_CARDS
-import app.lifehelper.ui.screens.TOOL_THOUGHT
-import app.lifehelper.ui.screens.TOOL_UNPACK
 import app.lifehelper.ui.theme.Palette
 
 /** One place "Go to" can take you. */
@@ -44,7 +41,7 @@ private fun places(): List<Place> {
     val pc = platform.deviceName == "PC"
     val tabs = Tab.entries.map { Place(it.label, "Tab", Navigation.GoTab(it)) }
     val me = MePage.entries.filter { page ->
-        page != MePage.HOME &&
+        page != MePage.HOME && page != MePage.INSIGHTS &&
             (page != MePage.WIDGETS || platform.hasWidgets) &&
             (page != MePage.NOTES || platform.hasNotes) &&
             (page != MePage.UPDATES || platform.hasUpdates)
@@ -54,15 +51,11 @@ private fun places(): List<Place> {
             MePage.AI -> if (pc) "AI on this PC" else "On-device AI"
             else -> page.title
         }
-        Place(title, if (page.group == MePage.Group.SETTINGS) "Me › Settings" else "Me", Navigation.Me(page))
+        Place(title, if (page.group == MePage.Group.SETTINGS) "Me › Settings" else page.tab.label, Navigation.Me(page))
     }
-    val tools = listOf(
-        Place("Thought record", "Practices", Navigation.Practice(TOOL_THOUGHT)),
-        Place("Unpack a feeling", "Practices", Navigation.Practice(TOOL_UNPACK)),
-        Place("Conversation cards", "Practices", Navigation.Practice(TOOL_CARDS)),
-        Place("Worry map", "Practices", Navigation.Practice(TOOL_WORRY_MAP)),
-        Place("Panic help", "Practices", Navigation.Panic),
-    )
+    val tools = Toolbox.all().filter { it.opensHere || it.goes == Navigation.Panic }.map { item ->
+        Place(item.title, "Tools › ${item.need.title}", item.goes ?: Navigation.Practice(item.id))
+    }
     return tabs + me + tools
 }
 
