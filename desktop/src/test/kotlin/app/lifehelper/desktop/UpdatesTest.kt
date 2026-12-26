@@ -147,8 +147,8 @@ class UpdatesTest {
         val exeBytes = File(System.getenv("SystemRoot") ?: "C:\\Windows", "System32\\whoami.exe").readBytes()
         val base = File("build/update-test").absoluteFile.apply { deleteRecursively(); mkdirs() }
 
-        fun oldCopy(): File = File(base, "Some Folder/LifeHelper").apply {
-            deleteRecursively()
+        // Each case gets its own folder: the copy the script just opened may still be in use.
+        fun oldCopy(folder: String): File = File(base, "$folder/LifeHelper").apply {
             File(this, "app").mkdirs(); File(this, "app/old.jar").writeText("old")
             File(this, "runtime").mkdirs(); File(this, "runtime/old.dll").writeText("old")
             File(this, "LifeHelper.exe").writeBytes(exeBytes)
@@ -175,7 +175,7 @@ class UpdatesTest {
             return log.readText()
         }
 
-        val home = oldCopy()
+        val home = oldCopy("Some Folder")
         val log = update(home)
         assertTrue(log.contains("Updated to build 90"), log)
         assertTrue(File(home, "app/new.jar").isFile)
@@ -186,7 +186,7 @@ class UpdatesTest {
         assertEquals(listOf("LifeHelper.exe", "app", "my notes.txt", "runtime"), home.list()!!.sorted())
 
         // Something still holding a file of the old build: nothing changes, and it still opens.
-        val again = oldCopy()
+        val again = oldCopy("Other Folder")
         val failed = update(again, holdOpen = File(again, "runtime/old.dll"))
         assertTrue(failed.contains("failed"), failed)
         assertTrue(File(again, "app/old.jar").isFile, "the old build is back")
