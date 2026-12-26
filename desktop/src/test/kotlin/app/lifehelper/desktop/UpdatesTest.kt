@@ -262,19 +262,24 @@ class UpdatesTest {
             val log = File(base, "update.log").apply { delete() }
             val app = ProcessBuilder("ping", "-n", "${closeSeconds + 1}", "127.0.0.1").redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
             val script = File(base, "update.ps1").apply { writeText(Updates.swapScript(app.pid(), home, staged, names, "LifeHelper.exe", 90, log)) }
+            var exitedAt: java.time.LocalDateTime? = null
+            app.onExit().thenRun { exitedAt = java.time.LocalDateTime.now().withNano(0) }
             val held = holdOpen?.let { java.io.RandomAccessFile(it, "r") }
             try {
                 Updates.runScript(script)
-                Thread.sleep(2_000)
-                assertTrue(app.isAlive && File(home, "app/old.jar").exists(), "nothing moves while the app is still closing")
+                if (app.isAlive) assertTrue(File(home, "app/old.jar").exists(), "nothing moves while the app is still closing")
                 val until = System.currentTimeMillis() + 90_000
                 while (System.currentTimeMillis() < until && !(log.exists() && log.readText().contains("Done"))) Thread.sleep(250)
             } finally {
                 held?.close()
             }
-            assertTrue(log.exists() && log.readText().contains("Done"), "the swap finished: " + (if (log.exists()) log.readText() else "no log"))
+            val text = if (log.exists()) log.readText() else "no log"
+            assertTrue(text.contains("Done"), "the swap finished: $text")
             assertFalse(app.isAlive)
-            return log.readText()
+            // The swap is noted after the app had gone (the log's times are to the second).
+            val swappedAt = java.time.LocalDateTime.parse(text.lines().first { "build 90" in it }.substringBefore(' '))
+            assertFalse(swappedAt.isBefore(exitedAt!!.minusSeconds(1)), "swapped at $swappedAt, app closed at $exitedAt")
+            return text
         }
 
         val home = oldCopy("Some Folder")
