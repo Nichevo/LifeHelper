@@ -222,6 +222,7 @@ object Hogan {
                     source = ClueSource.ASSESSMENT,
                     text = "Hogan ${scale.inventory.short}$taken: ${scale.name} ${band.label.lowercase()}.",
                     weight = link.weight,
+                    borrowedFrom = scale.inventory.lens.takeIf { link.dim != dimId(key) },
                 )
             }
         }

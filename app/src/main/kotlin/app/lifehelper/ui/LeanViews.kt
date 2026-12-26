@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.core.Clue
+import app.lifehelper.core.Connections
 import app.lifehelper.core.Dim
 import app.lifehelper.core.Estimate
 import app.lifehelper.core.Hogan
@@ -62,16 +63,19 @@ fun LeanCards(state: JournalState) {
     val today = Repo.today()
     val clues = remember(state) { Lenses.clues(state, Repo.byId) }
     val est = remember(state) { Lenses.estimates(state, Repo.byId, today) }
-    val answered = clues.map { it.day }.toSet().size
+    val own = remember(clues) { clues.filterNot { it.travelled } }
+    val answered = own.map { it.day }.toSet().size
     val off = state.profile.lensesOff
     val shown = Lens.entries.filter { it !in off }
     val requesters = remember { Lens.entries.associateWith { BringIntoViewRequester() } }
     val scope = rememberCoroutineScope()
     var explain by rememberSaveable { mutableStateOf<Lens?>(null) }
     var entering by rememberSaveable { mutableStateOf<String?>(null) }
+    TogetherCards(state)
+    ScreenTitle("Each profile")
     Hint(
         if (clues.isEmpty()) "These fill in slowly from your daily quick questions, answers and check-ins. Answer today's quick question to start."
-        else "Built from ${clues.size} clues over $answered days. The dot is where you usually sit. The band is how much it depends. Tap any line to see why, or to correct it.",
+        else "Built from ${own.size} clues over $answered days. The dot is where you usually sit. The band is how much it depends. Tap any line to see why, or to correct it.",
     )
     JumpChips(shown) { lens -> scope.launch { requesters.getValue(lens).bringIntoView() } }
     shown.forEach { lens ->
@@ -108,7 +112,7 @@ private fun StillFillingIn(state: JournalState, est: Map<String, Estimate>) {
 }
 
 private fun sureText(e: Estimate): String =
-    "${e.sure.label} · " + if (e.sure == Sureness.EARLY) "${e.clues} clue${if (e.clues == 1) "" else "s"}" else "${e.agreeing} of ${e.recent.size} recent clues agree"
+    "${e.sure.label} · " + if (e.clues == 0 && e.borrowed > 0) "only from related profiles so far" else if (e.sure == Sureness.EARLY) "${e.clues} clue${if (e.clues == 1) "" else "s"}" else "${e.agreeing} of ${e.recent.size} recent clues agree"
 
 @Composable
 private fun LensCard(
@@ -125,7 +129,7 @@ private fun LensCard(
     val known = dims.mapNotNull { est[it.id] }
     val muted = Palette.Muted
     val accent = lensAccent(lens)
-    val count = clues.count { c -> dims.any { it.id == c.dim } }
+    val count = clues.count { c -> !c.travelled && dims.any { it.id == c.dim } }
     val hogan = Hogan.inventoryOf(lens)
     SectionCard(lens, "$count clue${if (count == 1) "" else "s"}", onExplain, modifier) {
         if (lens == Lens.STRENGTHS) {
@@ -411,7 +415,8 @@ private fun DimDetail(dim: Dim, e: Estimate?, clues: List<Clue>, state: JournalS
                 val toward = if (c.value < 42) dim.left else if (c.value > 58) dim.right else "In between"
                 Column(Modifier.weight(1f)) {
                     Text(c.text, fontSize = 13.sp, color = ink, lineHeight = 18.sp)
-                    Text("${c.source.label} · ${LocalDate.ofEpochDay(c.day).format(shortDate)} · points to ${Wording.midSentence(toward)}", fontSize = 11.5.sp, color = muted)
+                    val source = c.borrowedFrom?.takeIf { c.travelled }?.let { "From ${Connections.family(it)}, counts lightly" } ?: c.source.label
+                    Text("$source · ${LocalDate.ofEpochDay(c.day).format(shortDate)} · points to ${Wording.midSentence(toward)}", fontSize = 11.5.sp, color = muted)
                 }
                 TextButton(onClick = { Repo.update { Lenses.rejectClue(it, c.id) } }) {
                     Text("Not this", fontSize = 12.sp, color = if (dark) Palette.Mint else Palette.TealDeep)
@@ -467,7 +472,14 @@ private fun MonthDots(hist: List<Pair<Long, Int?>>, dark: Boolean) {
 
 private fun monthName(day: Long) = LocalDate.ofEpochDay(day).month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
 
-/** Today: what the quick questions answered today added to the lenses. */
+/** The other profiles today's quick answers nudged, by name. */
+@Composable
+fun nudgedToday(state: JournalState, today: Long): List<String> = remember(state.profile.answers, state.settings.answersTravel, today) {
+    val direct = state.profile.answers.filter { it.day == today }.flatMap { Lenses.cluesFromAnswer(state, Repo.byId, it.questionId, today) }.map { it.dim }.toSet()
+    state.profile.answers.filter { it.day == today }.flatMap { Lenses.passedOnFromAnswer(state, Repo.byId, it.questionId, today) }
+        .filter { it.dim !in direct }.map { Connections.label(Lenses.byId.getValue(it.dim)) }.distinct()
+}
+
 /** Profile clues that today's quick answers added. */
 @Composable
 fun todaysClues(state: JournalState, today: Long) = remember(state.profile.answers, today) {

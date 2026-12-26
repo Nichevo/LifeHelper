@@ -14,6 +14,11 @@ Each spectrum shows how sure the app is, what it is based on, and how it has cha
 DISC, communication and conflict can also read differently with a partner, family, friends or at
 work: each group gets its own dot once it has a couple of answers of its own.
 
+The profiles also work together (`core/Connections.kt`): topics that several of them look at are
+compared, disagreements can be settled with a tap, and an answer leaves a light, labelled clue in
+related profiles (this can be switched off). The connection web is built from journal answers,
+check-ins, quick questions and worry ratings, and marks what changed in the last month.
+
 The worry map (Practices) rates how much each risk worries you apart from how likely and how bad
 it would be, then shows where worry runs ahead of the risk and where a big risk gets little thought.
 One rating, or a question about a gap, comes each day in Today's questions, and old ratings come back

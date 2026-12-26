@@ -123,7 +123,14 @@ data class Clue(
     val source: ClueSource,
     val text: String,
     val weight: Double = 1.0,
-)
+    /** What it came from (one answer, one month of check-ins), shared by every clue that came from the same thing. */
+    val origin: String = id,
+    /** Set when the clue was passed on from a related profile, not given to this one directly. */
+    val borrowedFrom: Lens? = null,
+) {
+    /** Passed on by [Connections]. The links a report brings with it are part of that report's result, so they don't count here. */
+    val travelled: Boolean get() = borrowedFrom != null && source != ClueSource.ASSESSMENT && source != ClueSource.STRENGTHS_REPORT
+}
 
 /** A link from a library question to a spectrum, saved in the library JSON. */
 @Serializable
@@ -152,11 +159,13 @@ data class Estimate(
     val usual: Int,
     val low: Int,
     val high: Int,
+    /** Clues of its own. Ones passed on from related profiles are in [borrowed]. */
     val clues: Int,
     val sure: Sureness,
     /** The last few clues, oldest first: true if each agrees with the dot. */
     val recent: List<Boolean>,
     val setByYou: Boolean,
+    val borrowed: Int = 0,
 ) {
     val agreeing: Int get() = recent.count { it }
 
@@ -275,11 +284,23 @@ object Lenses {
 
     // ---- Clues ----------------------------------------------------------------------------
 
-    /** Every clue the app has, from answers, prompts, check-ins and tools. Rejected clues are left out. */
+    /**
+     * Every clue the app has, from answers, prompts, check-ins and tools, plus the lighter ones that
+     * answers pass on to related profiles. Rejected clues are left out.
+     */
     fun clues(state: JournalState, library: Map<String, LibraryItem>): List<Clue> {
+        val own = ownClues(state, library)
+        if (!state.settings.answersTravel) return own
+        return own + Connections.travelling(own, state).filter { it.id !in state.profile.rejectedClues }
+    }
+
+    /** The clues each profile got directly, without the ones passed on from related profiles. */
+    fun ownClues(state: JournalState, library: Map<String, LibraryItem>): List<Clue> {
         val rejected = state.profile.rejectedClues
-        return (questionClues(state, library) + promptClues(state, library) + behaviourClues(state) + Hogan.clues(state) + StrengthsFinder.clues(state))
-            .filter { it.id !in rejected && it.dim in byId }
+        return (
+            questionClues(state, library) + promptClues(state, library) + behaviourClues(state) + Hogan.clues(state) +
+                StrengthsFinder.clues(state) + Connections.settledClues(state)
+            ).filter { it.id !in rejected && it.dim in byId }
     }
 
     private fun questionClues(state: JournalState, library: Map<String, LibraryItem>): List<Clue> =
@@ -296,6 +317,7 @@ object Lenses {
                         source = ClueSource.QUESTION,
                         text = describe(item, label, a, picked),
                         weight = w,
+                        origin = "q:${item.id}:${a.day}",
                     )
                 } }
             }
@@ -329,7 +351,7 @@ object Lenses {
             val item = library[e.promptId] ?: return@flatMap emptyList()
             item.lenses.flatMap { link ->
                 answerValues(item, link, listOf(e.choice!!), null, null).flatMap { (v, w, _) -> targets(link.dim).map { dim ->
-                    Clue("p:${e.id}:$dim", dim, v, e.day, ClueSource.PROMPT, "${item.text} You picked \"${e.choice}\".", w)
+                    Clue("p:${e.id}:$dim", dim, v, e.day, ClueSource.PROMPT, "${item.text} You picked \"${e.choice}\".", w, origin = "p:${e.id}")
                 } }
             }
         }
@@ -350,8 +372,8 @@ object Lenses {
                 if (abs(diff) >= 25) {
                     val v = if (diff > 0) 68 else 30
                     val text = if (diff > 0) "In $month, check-ins after social time felt better than after time alone." else "In $month, check-ins after time alone felt better than after social time."
-                    out += Clue("b:social:$m:type.ie", "type.ie", v, lastDay, ClueSource.CHECK_IN, text, 0.7)
-                    out += Clue("b:social:$m:b5.extra", "b5.extra", v, lastDay, ClueSource.CHECK_IN, text, 0.7)
+                    out += Clue("b:social:$m:type.ie", "type.ie", v, lastDay, ClueSource.CHECK_IN, text, 0.7, origin = "b:social:$m")
+                    out += Clue("b:social:$m:b5.extra", "b5.extra", v, lastDay, ClueSource.CHECK_IN, text, 0.7, origin = "b:social:$m")
                 }
             }
             val noisy = checks.filter { "Noise or crowds" in it.tags }
@@ -410,29 +432,34 @@ object Lenses {
         val weights = points.map { (_, w, day) -> w * 0.5.pow((asOf - day) / HALF_LIFE_DAYS) }
         val total = weights.sum()
         val mean = points.indices.sumOf { points[it].first * weights[it] } / total
+        // Clues passed on from related profiles nudge the dot, but only a profile's own clues say how sure it is.
+        val own = mine.filterNot { it.travelled }
+        val borrowed = mine.size - own.size
         val sd = sqrt(points.indices.sumOf { (points[it].first - mean).pow(2) * weights[it] } / total)
         val usual = mean.roundToInt().coerceIn(0, 100)
-        val recent = mine.takeLast(RECENT).map { abs(it.value - usual) <= AGREE_WITHIN }
+        val recent = own.takeLast(RECENT).map { abs(it.value - usual) <= AGREE_WITHIN }
         val confirmed = myEdits.filter { it.confirmed || it.usual != null }.maxByOrNull { it.day }
         // A confirmation holds until most of the clues since then pull the other way.
-        val since = confirmed?.let { c -> mine.filter { it.day > c.day } }.orEmpty()
+        val since = confirmed?.let { c -> own.filter { it.day > c.day } }.orEmpty()
         val confirmHolds = confirmed != null && !(since.size >= 3 && since.count { abs(it.value - usual) > AGREE_WITHIN } * 4 >= since.size * 3)
         // A report you entered counts as a solid start.
-        val fromReport = mine.any { it.source == ClueSource.ASSESSMENT || it.source == ClueSource.STRENGTHS_REPORT }
+        val fromReport = own.any { it.source == ClueSource.ASSESSMENT || it.source == ClueSource.STRENGTHS_REPORT }
+        // Three borrowed clues back a reading up as much as one of its own.
+        val backing = own.size + borrowed / 3
         val sure = when {
             confirmHolds -> Sureness.FIRM
-            fromReport && mine.size < 4 -> Sureness.SHAPING
-            mine.size < 4 -> Sureness.EARLY
-            mine.size >= 6 && recent.count { it } * 10 >= recent.size * 8 -> Sureness.FIRM
+            fromReport && own.size < 4 -> Sureness.SHAPING
+            own.isEmpty() || backing < 4 -> Sureness.EARLY
+            own.size >= 4 && backing >= 6 && recent.count { it } * 10 >= recent.size * 8 -> Sureness.FIRM
             else -> Sureness.SHAPING
         }
         val spread = sd.roundToInt().coerceAtMost(35)
-        return Estimate(dim, usual, (usual - spread).coerceAtLeast(0), (usual + spread).coerceAtMost(100), mine.size, sure, recent, set != null)
+        return Estimate(dim, usual, (usual - spread).coerceAtLeast(0), (usual + spread).coerceAtMost(100), own.size, sure, recent, set != null, borrowed)
     }
 
     fun estimates(state: JournalState, library: Map<String, LibraryItem>, asOf: Long): Map<String, Estimate> {
-        val clues = clues(state, library)
-        return dims.mapNotNull { d -> estimate(d, clues, state.profile.lensEdits, asOf)?.let { d.id to it } }.toMap()
+        val byDim = clues(state, library).groupBy { it.dim }
+        return dims.mapNotNull { d -> estimate(d, byDim[d.id].orEmpty(), state.profile.lensEdits, asOf)?.let { d.id to it } }.toMap()
     }
 
     /** Myers-Briggs style letters: a letter where the lean is clear enough, "?" where it isn't. */
@@ -511,9 +538,13 @@ object Lenses {
         return mine.filterNot { it.dim in groupBases }
     }
 
+    /** The lighter clues one question answer passed on to related profiles. */
+    fun passedOnFromAnswer(state: JournalState, library: Map<String, LibraryItem>, questionId: String, day: Long): List<Clue> =
+        clues(state, library).filter { it.travelled && it.origin == "q:$questionId:$day" }
+
     /** Spectrums with the fewest clues first, for choosing the next quick question. */
     fun needScores(state: JournalState, library: Map<String, LibraryItem>): Map<String, Int> {
-        val counts = clues(state, library).groupingBy { it.dim }.eachCount()
+        val counts = ownClues(state, library).groupingBy { it.dim }.eachCount()
         val hidden = state.profile.lensesOff
         // Group readings are optional extras; questions about them still count towards the overall spectrum.
         return dims.filter { it.lens !in hidden && it.base == null }.associate { it.id to (counts[it.id] ?: 0) }

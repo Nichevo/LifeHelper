@@ -2,7 +2,11 @@ package app.lifehelper.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import app.lifehelper.ui.clueLine
+import app.lifehelper.ui.nudgedToday
+import app.lifehelper.ui.QuickQuestionBody
 import app.lifehelper.ui.todaysClues
+import app.lifehelper.core.Connections
+import app.lifehelper.core.Wording
 import app.lifehelper.core.QuickStack
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -448,6 +452,8 @@ private fun TodaysQuestionsCard(
     val slot = quick.current ?: quick.more?.takeIf { chaining }
     if (slot == null && quick.total == 0 && quick.more == null) return
     val clues = todaysClues(state, today)
+    val nudged = nudgedToday(state, today)
+    val gap = remember(state, today) { Connections.nextGap(state, Repo.byId, today) }
 
     LhCard(Modifier.border(2.dp, Palette.Teal, RoundedCornerShape(18.dp))) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -468,6 +474,9 @@ private fun TodaysQuestionsCard(
                     clues.take(2).joinToString("; ") { clueLine(it) } +
                     if (clues.size > 2) ", and ${clues.size - 2} more." else ".")
             }
+            if (nudged.isNotEmpty()) {
+                Hint("Also nudged, lightly: " + if (nudged.size > 4) nudged.take(3).joinToString(", ") + " and ${nudged.size - 3} more." else Wording.join(nudged) + ".")
+            }
             if (quick.more != null) PrimaryButton("Keep going", { onChain(true) })
             if (clues.isNotEmpty()) SecondaryButton("See how you lean", { Navigation.request.value = Navigation.Lean }, Modifier.fillMaxWidth())
             return@LhCard
@@ -475,6 +484,7 @@ private fun TodaysQuestionsCard(
 
         Hint(slot.kindLabel + (slot.item.lenses.mapNotNull { Lenses.byId[it.dim]?.lens?.title }.distinct().takeIf { it.isNotEmpty() }
             ?.let { " · fills in " + it.joinToString(", ") } ?: ""), Palette.TealDeep)
+        if (slot is QuickStack.Slot.AboutYou) Connections.reasonFor(slot.item, gap)?.let { Hint(it) }
         when (slot) {
             is QuickStack.Slot.FollowUp -> FollowUpBody(slot.original, slot.item, today, mood, stress, moodKnown, stressKnown, followUpDraft, onFollowUpDraft, onSafety)
             is QuickStack.Slot.AboutYou -> QuickQuestionBody(slot.item, today)
@@ -505,36 +515,6 @@ private fun ProgressDots(position: Int, total: Int) {
                 Modifier.size(width = if (i == position) 18.dp else 6.dp, height = 6.dp)
                     .background(if (i <= position) Palette.Teal else Palette.Line, RoundedCornerShape(3.dp)),
             )
-        }
-    }
-}
-
-/** A question about you: tap to answer where one tap is enough. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun QuickQuestionBody(item: LibraryItem, today: Long) {
-    val picked = remember(item.id) { mutableStateListOf<String>() }
-    Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink, lineHeight = 25.sp)
-    when (item.format) {
-        Format.SPECTRUM, Format.GRID -> ScaledQuestionBody(item, today)
-        Format.THIS_OR_THAT, Format.PICK_ONE -> {
-            Hint("Tap the closest.")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                item.choices.forEach { c ->
-                    SelectChip(c, false, { Repo.update { ProfileLogic.answerQuickQuestion(it, item, listOf(c), today) } }, pill = false)
-                }
-            }
-        }
-        else -> {
-            Hint("Pick any that fit.")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                item.choices.forEach { c ->
-                    SelectChip(c, c in picked, { if (c in picked) picked.remove(c) else picked.add(c) }, pill = false)
-                }
-            }
-            PrimaryButton("Save", {
-                Repo.update { ProfileLogic.answerQuickQuestion(it, item, picked.toList(), today) }
-            }, enabled = picked.isNotEmpty())
         }
     }
 }

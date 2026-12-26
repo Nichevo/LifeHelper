@@ -101,6 +101,8 @@ data class Profile(
     val themeRanks: List<String> = emptyList(),
     /** The day the StrengthsFinder ranking was entered. */
     val themesDay: Long? = null,
+    /** Topics where profiles pulled apart and you said which fits, one per topic. */
+    val settledTopics: List<SettledTopic> = emptyList(),
 ) {
     fun focusThemes(): Set<String> = focus.flatMap { it.themes }.toSet()
     fun activeFacts(): List<ProfileFact> = facts.filter { it.status != FactStatus.REMOVED }
@@ -210,8 +212,13 @@ object ProfileLogic {
         val need = if (lifestyle) emptyMap() else Lenses.needScores(state, library.associateBy { it.id })
         fun lensNeed(item: LibraryItem): Int =
             item.lenses.flatMap { Lenses.targets(it.dim) }.mapNotNull { need[it] }.minOrNull()?.coerceAtMost(LENS_NEED_CAP) ?: LENS_NEED_CAP
+        // The biggest disagreement between profiles comes first, but not twice in a row.
+        val gap = if (lifestyle) null else Connections.nextGap(state, library.associateBy { it.id }, today)
+        val justAsked = gap != null && state.profile.answers.lastOrNull { !it.area.lifestyle }
+            ?.let { a -> library.firstOrNull { it.id == a.questionId } }?.let { Connections.helps(it, gap) } == true
         return pool.minWithOrNull(
-            compareBy<LibraryItem> { if (lastFormat != null && it.format == lastFormat) 1 else 0 }
+            compareBy<LibraryItem> { if (gap != null && !justAsked && Connections.helps(it, gap)) 0 else 1 }
+                .thenBy { if (lastFormat != null && it.format == lastFormat) 1 else 0 }
                 .thenBy { lensNeed(it) }
                 .thenBy { countByArea[it.area] ?: 0 }
                 .thenBy { state.shown[it.id] ?: Long.MIN_VALUE }

@@ -9,6 +9,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -210,5 +214,35 @@ fun ScaledQuestionBody(item: LibraryItem, today: Long) {
             val gy = y ?: return@PrimaryButton
             Repo.update { ProfileLogic.answerGrid(it, item, gx, gy, today) }
         }, enabled = x != null && y != null)
+    }
+}
+
+/** A question about you: tap to answer where one tap is enough. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun QuickQuestionBody(item: LibraryItem, today: Long) {
+    val picked = remember(item.id) { mutableStateListOf<String>() }
+    Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink, lineHeight = 25.sp)
+    when (item.format) {
+        Format.SPECTRUM, Format.GRID -> ScaledQuestionBody(item, today)
+        Format.THIS_OR_THAT, Format.PICK_ONE -> {
+            Hint("Tap the closest.")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                item.choices.forEach { c ->
+                    SelectChip(c, false, { Repo.update { ProfileLogic.answerQuickQuestion(it, item, listOf(c), today) } }, pill = false)
+                }
+            }
+        }
+        else -> {
+            Hint("Pick any that fit.")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                item.choices.forEach { c ->
+                    SelectChip(c, c in picked, { if (c in picked) picked.remove(c) else picked.add(c) }, pill = false)
+                }
+            }
+            PrimaryButton("Save", {
+                Repo.update { ProfileLogic.answerQuickQuestion(it, item, picked.toList(), today) }
+            }, enabled = picked.isNotEmpty())
+        }
     }
 }
