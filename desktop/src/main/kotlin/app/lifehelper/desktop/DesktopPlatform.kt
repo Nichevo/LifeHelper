@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The PC's side of [Platform]. A PC can't call or text, so crisis numbers are shown instead. */
-class DesktopPlatform(private val ollama: Ollama) : Platform {
+class DesktopPlatform(val ollama: Ollama) : Platform {
     override val deviceName = "PC"
 
     /** The app's window, as the parent for file dialogs. */
@@ -88,6 +88,8 @@ class DesktopPlatform(private val ollama: Ollama) : Platform {
     @Composable override fun AiCard() = OllamaCard(ollama)
 
     @Composable override fun DataCard() = PcDataCard(this)
+
+    @Composable override fun NotesCard() = JournalNotesCard(this)
 }
 
 @OptIn(ExperimentalLayoutApi::class)

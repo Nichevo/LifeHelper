@@ -178,6 +178,21 @@ object Tagger {
         )
     }
 
+    /** Themes and tone of a piece of writing on its own, such as part of a journal note. */
+    fun read(text: String): Pair<List<String>, Tone?> {
+        val t = normalise(text)
+        val found = match(t, emotions, "emotion", emptySet(), negatable = true)
+        val w = found.count { it in warm }
+        val n = found.count { it in tense }
+        val tone = when {
+            w > 0 && n > 0 -> Tone.MIXED
+            w > 0 -> Tone.WARM
+            n > 0 -> Tone.TENSE
+            else -> null
+        }
+        return match(t, themes, "theme", emptySet()) to tone
+    }
+
     /** Warm, tense or mixed from the emotions found, with mood and stress as a tiebreak. */
     fun toneOf(emotions: List<String>, entry: Entry): Tone? {
         val w = emotions.count { it in warm }

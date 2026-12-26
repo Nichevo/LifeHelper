@@ -62,6 +62,7 @@ fun startData(protector: Protector = defaultProtector()): Ollama {
     val ollama = Ollama()
     Assistant.model = ollama
     Assistant.start()
+    Notes.load()
     return ollama
 }
 

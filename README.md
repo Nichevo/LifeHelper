@@ -20,6 +20,11 @@ compared, disagreements can be settled with a tap, and an answer leaves a light,
 related profiles (this can be switched off). The connection web is built from journal answers,
 check-ins, quick questions and worry ratings, and marks what changed in the last month.
 
+On the PC, LifeHelper can also read the person's own journal notes (a folder of Markdown notes, as
+Obsidian keeps them) and suggest links for the web: who a note is about, the themes and the tone
+(`core/JournalNotes.kt`, with Ollama refining the rules when it's on). Nothing is added until the
+person says so, notes are never changed, and only the added links are saved, never the note text.
+
 The worry map (Practices) rates how much each risk worries you apart from how likely and how bad
 it would be, then shows where worry runs ahead of the risk and where a big risk gets little thought.
 One rating, or a question about a gap, comes each day in Today's questions, and old ratings come back

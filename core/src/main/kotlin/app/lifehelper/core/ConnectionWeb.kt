@@ -129,6 +129,7 @@ object ConnectionWeb {
         CHECK_IN("check-in", "check-ins"),
         QUESTION("quick question", "quick questions", moment = false),
         WORRY("worry rating", "worry ratings", moment = false),
+        NOTE("Obsidian note", "Obsidian notes"),
     }
 
     /** One thing that says something about a person or a topic. [id] is shared when one check-in is about several people. */
@@ -193,7 +194,11 @@ object ConnectionWeb {
             val role = WorryMap.riskById(state, w.riskId)?.let { roleOf(it) } ?: return@mapNotNull null
             Signal("w:${w.riskId}:${w.day}", w.day, Source.WORRY, whoFor(role, people), emptyList(), null)
         }
-        return journal + checks + questions + worries
+        // Links the person added from their own journal notes on the PC.
+        val notes = state.journalLinks.filter { it.approved }.map { l ->
+            Signal("n:${l.id}", l.day, Source.NOTE, whoFor(l.personName, l.personRole, people), l.themes.distinct(), l.tone)
+        }
+        return journal + checks + questions + worries + notes
     }
 
     /** Most common tone, or MIXED when warm and tense both show up a fair amount. */
