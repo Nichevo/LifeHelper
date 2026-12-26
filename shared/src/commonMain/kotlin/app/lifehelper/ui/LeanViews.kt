@@ -1,7 +1,16 @@
 package app.lifehelper.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.LaunchedEffect
+import kotlin.math.abs
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,8 +21,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,12 +60,10 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
-import kotlinx.coroutines.launch
 
-/** Me > Profiles: one bold section per lens, each with a link to an explainer of its types. */
-@OptIn(ExperimentalFoundationApi::class)
+/** Me > Profiles: a short tile per lens, each opening on its own page. */
 @Composable
-fun LeanCards(state: JournalState) {
+fun ProfilesOverview(state: JournalState) {
     val today = Repo.today()
     val clues = remember(state) { Lenses.clues(state, Repo.byId) }
     val est = remember(state) { Lenses.estimates(state, Repo.byId, today) }
@@ -67,32 +71,87 @@ fun LeanCards(state: JournalState) {
     val answered = own.map { it.day }.toSet().size
     val off = state.profile.lensesOff
     val shown = Lens.entries.filter { it !in off }
-    val requesters = remember { Lens.entries.associateWith { BringIntoViewRequester() } }
-    val scope = rememberCoroutineScope()
-    var explain by rememberSaveable { mutableStateOf<Lens?>(null) }
-    var entering by rememberSaveable { mutableStateOf<String?>(null) }
-    TogetherCards(state)
-    ScreenTitle("Each profile")
+    ScreenTitle("Profiles")
     Hint(
         if (clues.isEmpty()) "These fill in slowly from your daily quick questions, answers and check-ins. Answer today's quick question to start."
-        else "Built from ${own.size} clues over $answered days. The dot is where you usually sit. The band is how much it depends. Tap any line to see why, or to correct it.",
+        else "Built from ${own.size} clues over $answered days. Tap one to see it in full, see why, or correct it.",
     )
-    JumpChips(shown) { lens -> scope.launch { requesters.getValue(lens).bringIntoView() } }
-    shown.forEach { lens ->
-        LensCard(
-            lens, est, clues, state, today,
-            onExplain = { explain = lens },
-            onEnter = { entering = it },
-            modifier = Modifier.bringIntoViewRequester(requesters.getValue(lens)),
-        )
+    LhCard(Modifier.tappable { Navigation.openMe(MePage.TOGETHER) }, dark = true) {
+        Hint("You, taken together", Palette.NightMuted)
+        CardTitle("Where your profiles agree, where they differ, and what they say together.", Palette.NightText)
+        Hint("Open ›", Palette.Mint)
+    }
+    val columns = if (windowWidth() >= 900.dp) 3 else 2
+    shown.chunked(columns).forEach { row ->
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            row.forEach { lens -> LensTile(lens, est, clues, Modifier.weight(1f).fillMaxHeight()) }
+            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+        }
     }
     StillFillingIn(state, est)
     if (off.isNotEmpty()) {
         TextButton(onClick = { Repo.update { s -> off.fold(s) { acc, l -> Lenses.setLensOff(acc, l, false) } } }) {
-            Text("Show ${off.size} hidden section${if (off.size == 1) "" else "s"}", color = Palette.TealDeep)
+            Text("Show ${off.size} hidden profile${if (off.size == 1) "" else "s"}", color = Palette.TealDeep)
         }
     }
     Hint("These are ways of looking at yourself, not scores or diagnoses. Everything here stays on ${thisDevice()}.")
+}
+
+/** One profile's tile: its name, where you sit in a few words, and how sure that is. */
+@Composable
+private fun LensTile(lens: Lens, est: Map<String, Estimate>, clues: List<Clue>, modifier: Modifier) {
+    val dims = Lenses.dimsOf(lens).filter { it.base == null }
+    val known = dims.mapNotNull { est[it.id] }
+    val count = clues.count { c -> !c.travelled && dims.any { it.id == c.dim } }
+    val best = known.maxByOrNull { it.sure.ordinal }?.sure
+    Row(modifier.background(Palette.Card, RoundedCornerShape(14.dp)).tappable { Navigation.openMe(MePage.PROFILES, lens) }) {
+        Box(Modifier.width(5.dp).fillMaxHeight().background(lensAccent(lens), RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)))
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(lens.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink, lineHeight = 18.sp)
+            Text(lensSummary(lens, known, est) ?: "Nothing yet", fontSize = 13.sp, color = if (known.isEmpty()) Palette.Muted else Palette.Ink, lineHeight = 17.sp)
+            if (count > 0 || best != null) Hint(listOfNotNull(best?.label, if (count > 0) "$count clue${if (count == 1) "" else "s"}" else null).joinToString(" · "))
+        }
+    }
+}
+
+/** Where you sit on a lens, in a few words, for its tile. */
+private fun lensSummary(lens: Lens, known: List<Estimate>, est: Map<String, Estimate>): String? {
+    if (known.isEmpty()) return null
+    if (lens == Lens.TYPE) return "Closest: " + Lenses.typeLetters(est)
+    val named = known.filter { it.dim.name != null }
+    if (named.size == known.size) {
+        return "Most: " + named.sortedByDescending { it.usual }.take(2).joinToString(", ") { it.dim.name!! }
+    }
+    val strongest = known.maxBy { abs(it.usual - 50) }
+    if (abs(strongest.usual - 50) < 8) return "Somewhere in the middle"
+    return "Leans " + Wording.midSentence(if (strongest.usual < 50) strongest.dim.left else strongest.dim.right)
+}
+
+/** Me > Profiles > one profile, with the one before and after a tap away. */
+@Composable
+fun LensPage(lens: Lens, state: JournalState) {
+    val today = Repo.today()
+    val clues = remember(state) { Lenses.clues(state, Repo.byId) }
+    val est = remember(state) { Lenses.estimates(state, Repo.byId, today) }
+    val shown = Lens.entries.filter { it !in state.profile.lensesOff }
+    var explain by rememberSaveable { mutableStateOf<Lens?>(null) }
+    var entering by rememberSaveable { mutableStateOf<String?>(null) }
+    val at = shown.indexOf(lens)
+    if (at < 0) {
+        // Just hidden from its own page: back to the overview.
+        LaunchedEffect(lens) { Navigation.openMe(MePage.PROFILES) }
+        return
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = { Navigation.openMe(MePage.PROFILES, shown[(at - 1 + shown.size) % shown.size]) }) {
+            Text("‹ Previous", color = Palette.TealDeep, fontWeight = FontWeight.Bold)
+        }
+        Hint("${at + 1} of ${shown.size}", modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
+        TextButton(onClick = { Navigation.openMe(MePage.PROFILES, shown[(at + 1) % shown.size]) }) {
+            Text("Next ›", color = Palette.TealDeep, fontWeight = FontWeight.Bold)
+        }
+    }
+    LensCard(lens, est, clues, state, today, onExplain = { explain = lens }, onEnter = { entering = it })
     explain?.let { ExplainerDialog(it, est) { explain = null } }
     when (entering) {
         "strengths" -> StrengthsEntryDialog(state) { entering = null }

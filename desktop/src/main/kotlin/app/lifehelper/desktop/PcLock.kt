@@ -65,6 +65,9 @@ object PcLock {
         }
     }
 
+    /** Ctrl+L: locks now, if a PIN is set. */
+    fun lockNow() { if (isSet) _locked.value = true }
+
     fun wentAway(now: Long = System.currentTimeMillis()) { if (awaySince == 0L) awaySince = now }
 
     /** Back in front: locks again if it was away for longer than the set minutes. */

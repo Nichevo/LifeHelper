@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Notification
@@ -34,7 +33,15 @@ import app.lifehelper.ai.Assistant
 import app.lifehelper.data.Logs
 import app.lifehelper.data.Repo
 import app.lifehelper.data.SyncManager
+import app.lifehelper.ui.AppKeys
 import app.lifehelper.ui.AppShell
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import kotlinx.coroutines.flow.collectLatest
 import app.lifehelper.ui.LocalPlatform
 import app.lifehelper.ui.theme.LifeHelperTheme
 import app.lifehelper.ui.theme.Palette
@@ -94,7 +101,8 @@ fun main(args: Array<String>) {
     // Started by Windows at sign-in: stay in the tray until the person opens the window.
     val background = WindowsStartup.BACKGROUND in args
     application {
-        val windowState = rememberWindowState(size = DpSize(1240.dp, 880.dp))
+        val place = remember { WindowPlace.load() }
+        val windowState = rememberWindowState(placement = place.placement, position = place.position, size = place.size)
         var visible by remember { mutableStateOf(!background || !isTraySupported) }
         val tray = rememberTrayState()
         val locked by PcLock.locked.collectAsState()
@@ -155,6 +163,14 @@ fun main(args: Array<String>) {
             state = windowState,
             visible = visible,
             icon = rememberVectorPainter(AppIcon),
+            onPreviewKeyEvent = { e ->
+                when {
+                    // The lock screen takes the keys while it shows.
+                    locked -> false
+                    e.type == KeyEventType.KeyDown && e.isCtrlPressed && e.key == Key.L && PcLock.isSet -> { PcLock.lockNow(); true }
+                    else -> AppKeys.handle(e)
+                }
+            },
             onCloseRequest = {
                 if (remindersOn && isTraySupported) {
                     // Keeps running so reminders can come. Said once, the first time.
@@ -170,6 +186,13 @@ fun main(args: Array<String>) {
             },
         ) {
             platform.frame = window
+            LaunchedEffect(window) { window.minimumSize = java.awt.Dimension(420, 560) }
+            LaunchedEffect(windowState) {
+                snapshotFlow { Triple(windowState.size, windowState.position, windowState.placement) }.collectLatest { (size, position, placement) ->
+                    delay(800)
+                    WindowPlace.save(size, position, placement)
+                }
+            }
             DisposableEffect(window) {
                 var last = 0L
                 val focus = object : WindowAdapter() {

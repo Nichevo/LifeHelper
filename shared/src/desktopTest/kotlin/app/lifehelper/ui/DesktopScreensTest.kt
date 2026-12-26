@@ -79,6 +79,38 @@ class DesktopScreensTest {
         draw("me", 600, 3200) { MeScreen(none) {} }
     }
 
+    @Test fun eachMePageDrawsOnItsOwn() {
+        MePage.entries.forEach { page ->
+            Navigation.openMe(page)
+            draw("me-${page.name.lowercase()}", 420, 1400) { MeScreen(none) {} }
+        }
+        app.lifehelper.core.Lens.entries.take(3).forEach { lens ->
+            Navigation.openMe(MePage.PROFILES, lens)
+            draw("me-lens-${lens.name.lowercase()}", 420, 1600) { MeScreen(none) {} }
+        }
+        Navigation.openMe(MePage.HOME)
+    }
+
+    @Test fun listAndPageSitSideBySideWhenWide() {
+        Navigation.openMe(MePage.PROFILES)
+        Navigation.request.value = Navigation.GoTab(Tab.ME)
+        draw("unfolded-me", 840, 900) { AppShell() }
+        Navigation.openMe(MePage.SYNC)
+        Navigation.request.value = Navigation.GoTab(Tab.ME)
+        draw("pc-big-me", 1400, 900) { AppShell() }
+        Navigation.request.value = Navigation.GoTab(Tab.TODAY)
+        draw("pc-big-today", 1400, 900) { AppShell() }
+        Navigation.request.value = Navigation.GoTab(Tab.PRACTICES)
+        draw("pc-big-practices", 1400, 900) { AppShell() }
+        Navigation.request.value = Navigation.GoTab(Tab.WEEK)
+        draw("pc-big-week", 1400, 900) { AppShell() }
+        Navigation.openMe(MePage.HOME)
+    }
+
+    @Test fun goToFindsSettings() {
+        draw("jump", 700, 700) { JumpDialog {} }
+    }
+
     @Test fun panicHelpAndTheSafetyCardDrawWithoutCalling() {
         draw("panic", 600, 1400) { PanicHelpScreen("test") {} }
         draw("safety", 600, 1000) { SafetyDialog(app.lifehelper.core.Safety.Level.URGENT) {} }

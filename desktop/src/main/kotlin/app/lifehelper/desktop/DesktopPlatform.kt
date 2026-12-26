@@ -89,6 +89,8 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
 
     /** Home-screen widgets are a phone thing; the PC has its tray icon instead. */
     @Composable override fun WidgetsCard() = Unit
+    override val hasWidgets = false
+    override val hasNotes = true
 
     @Composable override fun AiCard() = OllamaCard(ollama)
 

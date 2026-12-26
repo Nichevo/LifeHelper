@@ -75,7 +75,7 @@ fun SyncCard() {
                 }
             }
             else -> {
-                Hint(s.lastSyncAt?.let { "Last synced ${whenText(it)}." } ?: "Not synced yet.")
+                Hint(s.lastSyncAt?.let { "Last synced ${syncWhenText(it)}." } ?: "Not synced yet.")
                 s.lastMessage?.let { Hint(it, Palette.TealDeep) }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PrimaryButton("Sync now", { SyncManager.syncNow() }, Modifier.weight(1f), enabled = !busy)
@@ -105,7 +105,7 @@ private fun PassField(value: String, onChange: (String) -> Unit, label: String) 
     }
 }
 
-private fun whenText(ms: Long): String {
+internal fun syncWhenText(ms: Long): String {
     val t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
     val time = t.format(DateTimeFormatter.ofPattern("HH:mm"))
     return if (t.toLocalDate() == LocalDate.now()) "today at $time" else t.format(DateTimeFormatter.ofPattern("d MMM")) + " at $time"

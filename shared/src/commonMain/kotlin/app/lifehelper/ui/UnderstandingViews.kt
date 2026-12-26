@@ -75,7 +75,7 @@ fun LivingPatterns(state: JournalState) {
 
 private val monthYear = DateTimeFormatter.ofPattern("MMM yyyy")
 
-/** Me > Profiles: the long view, since the first day. */
+/** Me > How you've changed: the long view, since the first day. */
 @Composable
 fun ChangesCards(state: JournalState) {
     val today = Repo.today()
@@ -83,8 +83,11 @@ fun ChangesCards(state: JournalState) {
     val shares = remember(state) { Changes.quadrantShareByMonth(state, today = today) }
     val words = remember(state) { Changes.feelingWords(state, today) }
     val shifts = remember(state) { Changes.lensShifts(state, Repo.byId, today) }
-    if (moved.isEmpty() && shares.size < 2 && words == null && shifts.isEmpty()) return
     ScreenTitle("How you've changed", "THE LONG VIEW")
+    if (moved.isEmpty() && shares.size < 2 && words == null && shifts.isEmpty()) {
+        LhCard { Hint("This fills in over the months: profiles that move, answers you'd give differently now, and how your check-ins shift.") }
+        return
+    }
     if (shifts.isNotEmpty()) {
         LhCard {
             CardTitle("Profiles that moved")

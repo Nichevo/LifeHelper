@@ -65,7 +65,9 @@ fun AppShell() {
             Navigation.CheckIn -> tab = Tab.TODAY
             Navigation.Week -> tab = Tab.WEEK
             is Navigation.Practice -> goToPractice(n.id)
-            Navigation.Lean -> { Navigation.meTab.value = 1; tab = Tab.ME }
+            Navigation.Lean -> { Navigation.openMe(MePage.PROFILES); tab = Tab.ME }
+            is Navigation.GoTab -> tab = n.tab
+            is Navigation.Me -> { Navigation.openMe(n.page); tab = Tab.ME }
             Navigation.Panic -> if (Navigation.panic.value == null) Navigation.panic.value = "widget"
             null -> {}
         }
@@ -78,6 +80,8 @@ fun AppShell() {
         PanicHelpScreen(panicSource) { Navigation.panic.value = null }
         return
     }
+    val jumping by Navigation.jumpOpen.collectAsState()
+    if (jumping) JumpDialog { Navigation.jumpOpen.value = false }
     val modelSafety by Assistant.safety.collectAsState()
     if (modelSafety != Safety.Level.NONE) SafetyDialog(modelSafety) { Assistant.dismissSafety() }
     val content: @Composable (PaddingValues) -> Unit = { padding ->

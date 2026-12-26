@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -60,7 +59,27 @@ import app.lifehelper.data.SyncManager
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.ConnectionWebCard
 import app.lifehelper.ui.ReadingCards
-import app.lifehelper.ui.LeanCards
+import app.lifehelper.ui.ProfilesOverview
+import app.lifehelper.ui.LensPage
+import app.lifehelper.ui.TogetherCards
+import app.lifehelper.ui.MePage
+import app.lifehelper.ui.PlatformBackHandler
+import app.lifehelper.ui.ScrollPane
+import app.lifehelper.ui.ReadableWidth
+import app.lifehelper.ui.isVeryWide
+import app.lifehelper.ui.thisDevice
+import app.lifehelper.ui.tappable
+import app.lifehelper.ui.RowGroup
+import app.lifehelper.ui.PageRow
+import app.lifehelper.ui.GroupHeading
+import app.lifehelper.ui.BackLink
+import app.lifehelper.core.JournalState
+import app.lifehelper.core.Lens
+import app.lifehelper.core.Reading
+import app.lifehelper.core.Wording
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import app.lifehelper.ui.ChangesCards
 import app.lifehelper.ui.Navigation
 import app.lifehelper.ui.isWide
@@ -89,67 +108,187 @@ private val roleLabels = listOf(
 @Composable
 fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
     val state by Repo.state.collectAsState()
-    val tab by Navigation.meTab.collectAsState()
-    val toggle: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SelectChip("Reading", tab == 0, { Navigation.meTab.value = 0 }, Modifier.weight(1f), sidePadding = 4.dp)
-            SelectChip("Profiles", tab == 1, { Navigation.meTab.value = 1 }, Modifier.weight(1f), sidePadding = 4.dp)
-            SelectChip("Details", tab == 2, { Navigation.meTab.value = 2 }, Modifier.weight(1f), sidePadding = 4.dp)
-        }
-    }
+    val page by Navigation.mePage.collectAsState()
+    val lens by Navigation.meLens.collectAsState()
+    val wide = isWide()
+    // Unfolded or on a PC the list stays on the left, so there is always a page open beside it.
+    val shown = if (wide && (page == MePage.HOME || page == MePage.SETTINGS)) MePage.READING else page
     // Movable, so text being typed survives folding and unfolding.
-    val body = rememberMovable {
-        when (tab) {
-            0 -> ReadingCards(state)
-            1 -> {
-                LeanCards(state)
-                ChangesCards(state)
+    val body = rememberMovable { MePageBody(shown, lens, onOpenPractice) }
+    val scroll = key(shown, lens) { rememberScrollState() }
+    if (wide) {
+        PlatformBackHandler(enabled = lens != null || shown == MePage.TOGETHER) { goBack(shown, lens) }
+        Row(Modifier.fillMaxSize().padding(padding)) {
+            ScrollPane(
+                Modifier.width(if (isVeryWide()) 320.dp else 280.dp).fillMaxHeight().background(Palette.Card.copy(alpha = 0.45f)),
+                padding = PaddingValues(20.dp),
+                spacing = 8.dp,
+            ) {
+                ScreenTitle("Me", "Stays on ${thisDevice()}")
+                MeList(state, selected = if (shown == MePage.TOGETHER) MePage.PROFILES else shown, wide = true)
             }
-            else -> MeCards()
-        }
-    }
-    val web = rememberMovable { ConnectionWebCard(onOpenPractice, tall = isWide()) }
-    if (isWide()) {
-        Row(Modifier.fillMaxSize().padding(padding).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                ScreenTitle("Me", "Everything here stays on ${app.lifehelper.ui.thisDevice()}. You can change any of it.")
-                web()
-            }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                toggle()
-                body()
-            }
+            ScrollPane(
+                Modifier.weight(1f).fillMaxHeight(),
+                state = scroll,
+                padding = PaddingValues(24.dp),
+                maxWidth = if (shown == MePage.WEB) 1000.dp else ReadableWidth,
+            ) { body() }
         }
         return
     }
-    Column(
-        Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        ScreenTitle("Me", "Everything here stays on ${app.lifehelper.ui.thisDevice()}. You can change any of it.")
-        toggle()
-        body()
-        if (tab == 0) web()
+    PlatformBackHandler(enabled = page != MePage.HOME || lens != null) { goBack(page, lens) }
+    ScrollPane(Modifier.fillMaxSize().padding(padding), state = scroll, padding = PaddingValues(20.dp), center = true) {
+        if (page == MePage.HOME) {
+            ScreenTitle("Me", "Everything here stays on ${thisDevice()}. You can change any of it.")
+            ReadingSummary(state)
+            MeList(state, selected = null, wide = false)
+        } else {
+            val up = if (lens != null) MePage.PROFILES else page.parent
+            BackLink(up.title) { goBack(page, lens) }
+            body()
+        }
+    }
+}
+
+private fun goBack(page: MePage, lens: Lens?) {
+    if (lens != null) Navigation.openMe(MePage.PROFILES) else Navigation.openMe(page.parent)
+}
+
+/** What one Me page holds. Each is short on its own; together they used to be one long scroll. */
+@Composable
+private fun MePageBody(page: MePage, lens: Lens?, onOpenPractice: (String) -> Unit) {
+    val state by Repo.state.collectAsState()
+    val platform = LocalPlatform.current
+    when (page) {
+        MePage.HOME, MePage.READING -> {
+            ScreenTitle("Reading", "WHAT YOUR ENTRIES SAY")
+            ReadingCards(state)
+        }
+        MePage.PROFILES -> if (lens == null) ProfilesOverview(state) else LensPage(lens, state)
+        MePage.TOGETHER -> {
+            ScreenTitle("You, taken together", "ALL YOUR PROFILES")
+            TogetherCards(state)
+        }
+        MePage.WEB -> ConnectionWebCard(onOpenPractice, tall = isWide())
+        MePage.CHANGES -> ChangesCards(state)
+        MePage.FOCUS -> {
+            ScreenTitle("Focus and progress")
+            FocusCard()
+            ProgressCard()
+        }
+        MePage.KNOW -> {
+            ScreenTitle("What I know about me")
+            FactsCard()
+            LifestyleCard()
+        }
+        MePage.PEOPLE -> PeopleCard()
+        MePage.NOTES -> platform.NotesCard()
+        MePage.SETTINGS -> SettingsList(state, selected = null)
+        MePage.REMINDERS -> platform.RemindersCard()
+        MePage.WIDGETS -> platform.WidgetsCard()
+        MePage.AI -> platform.AiCard()
+        MePage.SYNC -> SyncCard()
+        MePage.DATA -> platform.DataCard()
+        MePage.TOPICS -> AreasCard()
+    }
+}
+
+/** The top of Me on the folded phone: the first line of your reading, which opens the rest. */
+@Composable
+private fun ReadingSummary(state: JournalState) {
+    val today = Repo.today()
+    val first = remember(state, today) { Reading.build(state, Repo.byId, today).firstOrNull() }
+    LhCard(Modifier.tappable { Navigation.openMe(MePage.READING) }, dark = true) {
+        Hint(first?.title ?: "Your reading", Palette.NightMuted)
+        CardTitle(first?.text ?: "Fills in after a few days of check-ins.", Palette.NightText)
+        Hint("Open your reading ›", Palette.Mint)
+    }
+}
+
+/** The list of Me pages, each with a line saying what's inside. */
+@Composable
+private fun MeList(state: JournalState, selected: MePage?, wide: Boolean) {
+    val platform = LocalPlatform.current
+    val open = { p: MePage -> Navigation.openMe(p) }
+    GroupHeading("Understanding")
+    RowGroup {
+        if (wide) PageRow("Reading", "What your entries say", selected == MePage.READING, first = true) { open(MePage.READING) }
+        PageRow("Profiles", profilesHint(state), selected == MePage.PROFILES, first = !wide) { open(MePage.PROFILES) }
+        PageRow("Connection web", "People, needs and topics, and how they link", selected == MePage.WEB) { open(MePage.WEB) }
+        PageRow("How you've changed", "The long view since your first day", selected == MePage.CHANGES) { open(MePage.CHANGES) }
+    }
+    GroupHeading("About me")
+    RowGroup {
+        val focus = state.profile.focus
+        PageRow(
+            "Focus and progress",
+            if (focus.isEmpty()) "Pick what you're working on" else "Working on: " + focus.joinToString(", ") { Wording.midSentence(it.label) },
+            selected == MePage.FOCUS, first = true,
+        ) { open(MePage.FOCUS) }
+        val facts = state.profile.activeFacts()
+        val fresh = facts.count { it.status == FactStatus.NEW }
+        PageRow(
+            "What I know about me",
+            "${facts.size} thing${if (facts.size == 1) "" else "s"}" + (if (fresh > 0) " · $fresh new to check" else "") + " · lifestyle",
+            selected == MePage.KNOW,
+        ) { open(MePage.KNOW) }
+        val people = state.profile.people.size
+        PageRow("People in my life", if (people == 0) "Add the people you talk about" else "$people saved", selected == MePage.PEOPLE) { open(MePage.PEOPLE) }
+        if (platform.hasNotes) PageRow("Journal notes", "Links from your own notes on ${thisDevice()}", selected == MePage.NOTES) { open(MePage.NOTES) }
+    }
+    if (wide) {
+        GroupHeading("Settings")
+        SettingsRows(state, selected)
+    } else {
+        Spacer(Modifier.height(6.dp))
+        RowGroup {
+            PageRow("Settings", "Reminders, sync, AI and your data · ${syncStatus()}", first = true) { open(MePage.SETTINGS) }
+        }
+    }
+}
+
+/** Me > Settings on the folded phone. */
+@Composable
+private fun SettingsList(state: JournalState, selected: MePage?) {
+    ScreenTitle("Settings")
+    SettingsRows(state, selected)
+}
+
+@Composable
+private fun SettingsRows(state: JournalState, selected: MePage?) {
+    val platform = LocalPlatform.current
+    val pc = platform.deviceName == "PC"
+    val open = { p: MePage -> Navigation.openMe(p) }
+    RowGroup {
+        PageRow("Check-in reminders", if (pc) "Notifications from the tray" else "When to nudge you to check in", selected == MePage.REMINDERS, first = true) { open(MePage.REMINDERS) }
+        if (platform.hasWidgets) PageRow("Home-screen widgets", "What the widgets show, and privacy", selected == MePage.WIDGETS) { open(MePage.WIDGETS) }
+        PageRow(if (pc) "AI on this PC" else "On-device AI", if (pc) "Ollama, or the built-in rules" else "Gemini Nano, or the built-in rules", selected == MePage.AI) { open(MePage.AI) }
+        PageRow("Sync with my ${if (pc) "phone" else "PC"}", syncStatus(), selected == MePage.SYNC) { open(MePage.SYNC) }
+        PageRow("My data", if (pc) "PIN lock, backup and restore" else "Backup, restore and delete", selected == MePage.DATA) { open(MePage.DATA) }
+    }
+    GroupHeading("Questions")
+    RowGroup {
+        val off = state.profile.areasOff.size
+        val total = ProfileArea.entries.size
+        PageRow("Quick question topics", "${total - off} of $total on", selected == MePage.TOPICS, first = true) { open(MePage.TOPICS) }
     }
 }
 
 @Composable
-private fun MeCards() {
-    val platform = LocalPlatform.current
-    run {
-        FocusCard()
-        ProgressCard()
-        FactsCard()
-        PeopleCard()
-        platform.NotesCard()
-        LifestyleCard()
-        AreasCard()
-        platform.RemindersCard()
-        platform.WidgetsCard()
-        platform.AiCard()
-        SyncCard()
-        platform.DataCard()
+private fun syncStatus(): String {
+    val setup by SyncManager.setup.collectAsState()
+    val s = setup
+    return when {
+        s == null -> "Sync off"
+        !s.connected -> "Sync waiting for the Dropbox code"
+        else -> s.lastSyncAt?.let { "Synced ${syncWhenText(it)}" } ?: "Not synced yet"
     }
+}
+
+@Composable
+private fun profilesHint(state: JournalState): String {
+    val shown = Lens.entries.count { it !in state.profile.lensesOff }
+    return "$shown ways of looking at yourself"
 }
 
 @OptIn(ExperimentalLayoutApi::class)
