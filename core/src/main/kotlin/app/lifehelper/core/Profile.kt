@@ -50,7 +50,11 @@ data class ProfileAnswer(
 )
 
 @Serializable
-enum class FactSource { QUICK_QUESTION, PATTERN, YOU }
+enum class FactSource {
+    QUICK_QUESTION, PATTERN, YOU,
+    /** Pasted in from another app. */
+    IMPORTED,
+}
 
 @Serializable
 enum class FactStatus { NEW, CONFIRMED, REMOVED }

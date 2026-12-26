@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -251,6 +252,36 @@ private fun FactsCard() {
         } else {
             SecondaryButton("Add my own", { adding = true })
         }
+        ImportAnswers()
+    }
+}
+
+/** Paste answers and conclusions from another app. Only what's pasted is read, and it stays on the phone. */
+@Composable
+private fun ImportAnswers() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var pasted by rememberSaveable { mutableStateOf("") }
+    var result by rememberSaveable { mutableStateOf<String?>(null) }
+    if (!open) {
+        TextButton(onClick = { open = true; result = null }) { Text("Bring in answers from another app", color = Palette.TealDeep) }
+        result?.let { Hint(it, Palette.TealDeep) }
+        return
+    }
+    Hint("Paste one per line: \"answer | date | area | question | your answer\" or \"learned | area | what it concluded\". Conclusions come in as things to check.")
+    OutlinedTextField(pasted, { pasted = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp), label = { Text("Paste here") })
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        PrimaryButton("Bring in", {
+            var r: app.lifehelper.core.AnswerImport.Result? = null
+            Repo.update { s -> app.lifehelper.core.AnswerImport.apply(s, pasted, Repo.today()).also { r = it.second }.first }
+            result = r?.let {
+                "Added ${it.answers} answer${if (it.answers == 1) "" else "s"} and ${it.learned} thing${if (it.learned == 1) "" else "s"} to check" +
+                    (if (it.alreadyThere > 0) ", ${it.alreadyThere} already here" else "") +
+                    (if (it.skipped > 0) ", ${it.skipped} line${if (it.skipped == 1) "" else "s"} not understood" else "") + "."
+            }
+            pasted = ""
+            open = false
+        }, Modifier.weight(1f), enabled = pasted.isNotBlank())
+        SecondaryButton("Cancel", { open = false; pasted = "" }, Modifier.weight(1f))
     }
 }
 
@@ -277,6 +308,7 @@ private fun FactRow(f: ProfileFact) {
                 FactSource.QUICK_QUESTION -> "from a quick question"
                 FactSource.PATTERN -> if (f.id.startsWith("pattern:setting:")) "noticed from your quick answers in different settings" else "noticed from your entries"
                 FactSource.YOU -> "added by you"
+                FactSource.IMPORTED -> if (f.status == FactStatus.NEW) "what another app concluded" else "your answer in another app"
             }
             Hint(if (f.status == FactStatus.NEW) "New · $source. Does this fit?" else source)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
