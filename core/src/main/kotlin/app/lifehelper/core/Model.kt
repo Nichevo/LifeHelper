@@ -73,6 +73,31 @@ enum class ProfileArea(val lifestyle: Boolean = false) {
     @SerialName("weekends") WEEKENDS(true),
     @SerialName("learning") LEARNING(true),
     @SerialName("communication") COMMUNICATION(true),
+    @SerialName("travel") TRAVEL(true),
+    @SerialName("music") MUSIC(true),
+    @SerialName("work_life") WORK_LIFE(true),
+}
+
+/**
+ * What a scene question is really asking, from its first choice (left) to its second (right).
+ * The same axis asked in different settings shows whether an answer depends on the moment.
+ */
+@Serializable
+enum class Axis(val left: String, val right: String) {
+    @SerialName("familiar_new") FAMILIAR_NEW("the familiar", "something new"),
+    @SerialName("planned_spontaneous") PLANNED_SPONTANEOUS("having it planned", "deciding on the spot"),
+    @SerialName("quiet_lively") QUIET_LIVELY("quiet", "lively"),
+    @SerialName("simple_fancy") SIMPLE_FANCY("keeping it simple", "going all out"),
+}
+
+/** The kind of moment a scene question puts you in. */
+@Serializable
+enum class Setting(val phrase: String) {
+    @SerialName("arranging") ARRANGING("when you're the one arranging it"),
+    @SerialName("shared") SHARED("when you're sharing it with others"),
+    @SerialName("making") MAKING("when you're making something"),
+    @SerialName("everyday") EVERYDAY("on an ordinary day"),
+    @SerialName("special") SPECIAL("on a special occasion"),
 }
 
 /** How a prompt or question is answered. Null means free writing (prompts) or pick one (questions). */
@@ -134,6 +159,12 @@ data class LibraryItem(
     val time: PromptTime = PromptTime.ANYTIME,
     /** Spectrums in the "How you lean" lenses that an answer to this gives a clue for. */
     val lenses: List<LensLink> = emptyList(),
+    /** Scene questions: what the two choices stand for, first choice on the left. */
+    val axis: Axis? = null,
+    /** Scene questions: the kind of moment it puts you in. */
+    val setting: Setting? = null,
+    /** A playful, made-up scene rather than an everyday one. Only now and then. */
+    val imagined: Boolean = false,
 )
 
 /** The quick daily check-in. Mood and stress are 1 to 5. */

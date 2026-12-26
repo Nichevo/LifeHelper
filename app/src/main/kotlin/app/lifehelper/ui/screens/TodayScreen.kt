@@ -8,6 +8,7 @@ import app.lifehelper.ui.todaysClues
 import app.lifehelper.core.Connections
 import app.lifehelper.core.Wording
 import app.lifehelper.core.QuickStack
+import app.lifehelper.core.Scenes
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
@@ -465,6 +466,9 @@ private fun TodaysQuestionsCard(
             Text(label, color = Palette.Teal, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.weight(1f))
             if (quick.current != null && quick.total > 1) ProgressDots(quick.position, quick.total)
         }
+        // What the app had guessed for the answer just given, and whether it was right.
+        val reveal = remember(state, today) { Scenes.latestToday(state, Repo.byId, today)?.let { (i, g) -> Scenes.reveal(i, g) } }
+        reveal?.let { Hint(it, Palette.TealDeep) }
 
         if (slot == null) {
             // The day's set is done: what it added, and the way to keep going.
@@ -572,7 +576,7 @@ private fun FollowUpBody(
 @Composable
 private fun LifestyleBody(item: LibraryItem, today: Long) {
     val picked = remember(item.id) { mutableStateListOf<String>() }
-    fun answer(choices: List<String>) = Repo.update { ProfileLogic.answerQuickQuestion(it, item, choices, today) }
+    fun answer(choices: List<String>) = Repo.update { Scenes.afterAnswer(ProfileLogic.answerQuickQuestion(it, item, choices, today), Repo.byId, today) }
     Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink, lineHeight = 25.sp)
     when (item.format) {
         Format.THIS_OR_THAT -> {

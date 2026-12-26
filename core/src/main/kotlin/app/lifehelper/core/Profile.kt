@@ -133,6 +133,9 @@ object ProfileLogic {
         ProfileArea.WEEKENDS -> "Weekends"
         ProfileArea.LEARNING -> "Learning"
         ProfileArea.COMMUNICATION -> "Talking and messaging"
+        ProfileArea.TRAVEL -> "Travel"
+        ProfileArea.MUSIC -> "Music"
+        ProfileArea.WORK_LIFE -> "Work and life"
     }
 
     /** Answers that say nothing about the person, so they add nothing to what the app knows. */
@@ -208,16 +211,28 @@ object ProfileLogic {
         // Rotate formats so two days in a row don't feel the same: this-or-that, spectrum, grid, pick.
         val lastFormat = state.profile.answers.filter { it.area.lifestyle == lifestyle }
             .lastOrNull()?.let { a -> library.firstOrNull { it.id == a.questionId }?.format }
+        val byId = library.associateBy { it.id }
         // Questions that fill in the least-known lens spectrums come first, so profiles fill in evenly.
-        val need = if (lifestyle) emptyMap() else Lenses.needScores(state, library.associateBy { it.id })
+        val need = if (lifestyle) emptyMap() else Lenses.needScores(state, byId)
         fun lensNeed(item: LibraryItem): Int =
             item.lenses.flatMap { Lenses.targets(it.dim) }.mapNotNull { need[it] }.minOrNull()?.coerceAtMost(LENS_NEED_CAP) ?: LENS_NEED_CAP
         // The biggest disagreement between profiles comes first, but not twice in a row.
-        val gap = if (lifestyle) null else Connections.nextGap(state, library.associateBy { it.id }, today)
+        val gap = if (lifestyle) null else Connections.nextGap(state, byId, today)
         val justAsked = gap != null && state.profile.answers.lastOrNull { !it.area.lifestyle }
-            ?.let { a -> library.firstOrNull { it.id == a.questionId } }?.let { Connections.helps(it, gap) } == true
+            ?.let { a -> byId[a.questionId] }?.let { Connections.helps(it, gap) } == true
+        // A wrong guess means the app knows less than it thought, so the same thing gets asked again soon.
+        val misses = Scenes.openMisses(state, byId, today)
+        val recent = state.profile.answers.filter { it.area.lifestyle == lifestyle }.takeLast(WIDEN_AFTER)
+        // Three in a row from one area: move on, so the questions keep widening instead of narrowing.
+        val stuckIn = recent.map { it.area }.distinct().singleOrNull()?.takeIf { recent.size == WIDEN_AFTER }
+        // Imagined scenes are a treat now and then, not every day.
+        val imaginedLately = state.profile.answers.filter { it.area.lifestyle == lifestyle }.takeLast(Scenes.IMAGINED_EVERY)
+            .any { a -> byId[a.questionId]?.imagined == true }
         return pool.minWithOrNull(
             compareBy<LibraryItem> { if (gap != null && !justAsked && Connections.helps(it, gap)) 0 else 1 }
+                .thenBy { if (misses.isNotEmpty() && Scenes.targets(it).any { t -> t in misses }) 0 else 1 }
+                .thenBy { if (it.area == stuckIn) 1 else 0 }
+                .thenBy { if (it.imagined && imaginedLately) 1 else 0 }
                 .thenBy { if (lastFormat != null && it.format == lastFormat) 1 else 0 }
                 .thenBy { lensNeed(it) }
                 .thenBy { countByArea[it.area] ?: 0 }
@@ -397,4 +412,6 @@ object ProfileLogic {
 
     /** Spectrums with this many clues or more no longer pull questions forward. */
     private const val LENS_NEED_CAP = 6
+    /** After this many answers in a row from one area, the next question comes from somewhere else. */
+    private const val WIDEN_AFTER = 3
 }

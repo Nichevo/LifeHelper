@@ -33,6 +33,7 @@ object Patterns {
         out += body(checks)
         out += practices(state, library, today)
         out += approaches(state, library, today)
+        out += Scenes.found(state, library)
         return out
     }
 
@@ -58,6 +59,8 @@ object Patterns {
         id.startsWith("pattern:tone:") -> id.substringBeforeLast(":")
         id.startsWith("pattern:theme-stress-") -> "pattern:theme-stress:" + id.substringAfterLast(":")
         id.startsWith("pattern:practice-") -> "pattern:practice:" + id.substringAfterLast(":")
+        // One "depends on the setting" line per axis: a newer split takes the place of an older one.
+        id.startsWith("pattern:setting:") -> id.split(":").take(3).joinToString(":")
         else -> id
     }
 

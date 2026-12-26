@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.ai.Assistant
 import app.lifehelper.ai.OnDeviceModel
+import app.lifehelper.core.Scenes
 import app.lifehelper.core.Backup
 import app.lifehelper.core.FactSource
 import app.lifehelper.core.FactStatus
@@ -215,6 +216,15 @@ private fun FactsCard() {
         CardTitle("What I know about me")
         Hint("From your answers and your own notes. Confirm, edit or remove anything.")
         if (facts.isEmpty()) Hint("Nothing yet. Answer a quick question on Today to start.")
+        // How often the app's quiet guess before each two-way question was right. The misses teach it the most.
+        val tally = remember(state) { Scenes.tally(Scenes.guesses(state, Repo.byId)) }
+        if (tally.total > 0) {
+            Hint(
+                "Before you answer a two-way question, I quietly guess what you'll pick. So far: ${tally.right} right, ${tally.close} half right, " +
+                    "${tally.wrong} wrong. The wrong ones teach me the most.",
+                Palette.TealDeep,
+            )
+        }
         // Every quick answer adds a line, so older ones open on request.
         var all by rememberSaveable { mutableStateOf(false) }
         (if (all) facts else facts.take(FACTS_SHOWN)).forEach { key(it.id) { FactRow(it) } }
@@ -265,7 +275,7 @@ private fun FactRow(f: ProfileFact) {
             Text(f.text, color = Palette.Ink, fontSize = 14.sp)
             val source = when (f.source) {
                 FactSource.QUICK_QUESTION -> "from a quick question"
-                FactSource.PATTERN -> "noticed from your entries"
+                FactSource.PATTERN -> if (f.id.startsWith("pattern:setting:")) "noticed from your quick answers in different settings" else "noticed from your entries"
                 FactSource.YOU -> "added by you"
             }
             Hint(if (f.status == FactStatus.NEW) "New · $source. Does this fit?" else source)
