@@ -17,9 +17,30 @@ kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
+// MSI versions are major.minor.build, each part a small number; CI passes the run number.
+val desktopVersion = System.getenv("LH_DESKTOP_VERSION") ?: "1.0.0"
+
+// The build number and the repository its releases come from, so the app can offer updates.
+// A copy built by hand has neither, and doesn't offer them.
+val buildInfo = tasks.register("buildInfo") {
+    val out = layout.buildDirectory.dir("generated/buildInfo")
+    val version = desktopVersion
+    val repo = System.getenv("GITHUB_REPOSITORY").orEmpty()
+    inputs.property("version", version)
+    inputs.property("repo", repo)
+    outputs.dir(out)
+    doLast {
+        out.get().file("lifehelper-build.properties").asFile.apply {
+            parentFile.mkdirs()
+            writeText("version=$version\nrepo=$repo\n")
+        }
+    }
+}
+
 // The prompt library and conversation cards are the phone app's own files, bundled as they are.
 sourceSets.main {
     resources.srcDir("../app/src/main/assets")
+    resources.srcDir(buildInfo)
 }
 
 dependencies {
@@ -51,8 +72,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
             packageName = "LifeHelper"
-            // MSI versions are major.minor.build, each part a small number; CI passes the run number.
-            packageVersion = System.getenv("LH_DESKTOP_VERSION") ?: "1.0.0"
+            packageVersion = desktopVersion
             description = "Daily reflection and relationship skills"
             vendor = "LifeHelper"
             modules("java.instrument", "jdk.crypto.ec", "jdk.unsupported")

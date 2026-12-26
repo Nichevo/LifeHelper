@@ -43,6 +43,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import kotlinx.coroutines.flow.collectLatest
 import app.lifehelper.ui.LocalPlatform
+import app.lifehelper.ui.MePage
+import app.lifehelper.ui.Navigation
+import androidx.compose.ui.input.pointer.pointerInput
 import app.lifehelper.ui.theme.LifeHelperTheme
 import app.lifehelper.ui.theme.Palette
 import java.awt.event.WindowAdapter
@@ -77,6 +80,8 @@ fun startData(protector: Protector = defaultProtector()): Ollama {
     Assistant.model = ollama
     Assistant.start()
     Notes.load()
+    // Windows signing out or shutting down: let the last change finish writing.
+    Runtime.getRuntime().addShutdownHook(Thread { Repo.close(timeoutMs = 3_000) })
     return ollama
 }
 
@@ -107,21 +112,32 @@ fun main(args: Array<String>) {
         val tray = rememberTrayState()
         val locked by PcLock.locked.collectAsState()
         val remindersOn by PcReminders.on.collectAsState()
+        val updates by Updates.view.collectAsState()
 
         fun show() {
             visible = true
             platform.frame?.let { it.isVisible = true; it.toFront(); it.requestFocus() }
         }
 
+        var closing by remember { mutableStateOf(false) }
+
+        /**
+         * Finishes saving and one last sync, then ends the process. The window stays up meanwhile
+         * with a note, so nothing looks closed while LifeHelper is still running: an installer
+         * started right after would otherwise find its files in use and ask for a restart.
+         */
         fun quit() {
-            // Finish saving and one last sync before the app goes.
-            platform.frame?.isVisible = false
-            SyncManager.finish(timeoutMs = 20_000)
-            Repo.close(timeoutMs = 10_000)
-            lock.release()
-            exitApplication()
-            exitProcess(0)
+            if (closing) return
+            closing = true
+            show() // also from the tray, so a LifeHelper that is still running never looks closed
+            Thread({
+                SyncManager.finish(timeoutMs = 15_000)
+                Repo.close(timeoutMs = 10_000)
+                lock.release()
+                exitProcess(0)
+            }, "quit").start()
         }
+        platform.quit = ::quit
 
         if (isTraySupported) {
             platform.notifier = { title, text -> tray.sendNotification(Notification(title, text, Notification.Type.None)) }
@@ -133,6 +149,9 @@ fun main(args: Array<String>) {
                 onAction = ::show,
                 menu = {
                     Item("Open LifeHelper", onClick = ::show)
+                    updates.available?.let { r ->
+                        Item("Update to build ${r.number}", onClick = { show(); Navigation.request.value = Navigation.Me(MePage.UPDATES) })
+                    }
                     Item("Sync now", onClick = { SyncManager.syncNow() })
                     Separator()
                     Item("Quit LifeHelper", onClick = ::quit)
@@ -155,6 +174,22 @@ fun main(args: Array<String>) {
             while (true) {
                 PcReminders.tick(Repo.state.value, LocalDateTime.now(), Repo.today(), platform::remind)
                 delay(30_000)
+            }
+        }
+        // Looks for a new build soon after opening and then once a day, and says so once per build.
+        LaunchedEffect(Unit) {
+            delay(30_000)
+            while (true) {
+                if (Updates.due()) {
+                    val r = Updates.check()
+                    Updates.noteChecked()
+                    if (r != null && Prefs.get(TOLD_BUILD_KEY) != r.number.toString()) {
+                        Prefs.set(TOLD_BUILD_KEY, r.number.toString())
+                        platform.notifier?.invoke("LifeHelper build ${r.number} is ready", "Open Me > Settings > Updates to install it. No restart needed.")
+                            ?: platform.toast("LifeHelper build ${r.number} is ready. See Me > Settings > Updates.")
+                    }
+                }
+                delay(60 * 60_000L)
             }
         }
 
@@ -216,6 +251,7 @@ fun main(args: Array<String>) {
                         AppShell()
                         Note(platform)
                         if (locked) PcLockScreen()
+                        if (closing) Closing()
                     }
                 }
             }
@@ -224,6 +260,19 @@ fun main(args: Array<String>) {
 }
 
 private const val TRAY_TOLD_KEY = "tray.told"
+private const val TOLD_BUILD_KEY = "updates.toldBuild"
+
+/** Shown over everything while LifeHelper saves and syncs before it closes. */
+@Composable
+private fun Closing() {
+    Box(
+        Modifier.fillMaxSize().background(Palette.Ground)
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("Saving and syncing before LifeHelper closes…", color = Palette.Ink, fontSize = 16.sp)
+    }
+}
 private const val FOCUS_SYNC_GAP_MS = 60_000L
 private const val SYNC_EVERY_MIN = 10
 

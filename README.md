@@ -56,6 +56,13 @@ the same release. For the PC version locally: `./gradlew :desktop:run`, or
 icon, check-in reminders from the tray (off until turned on, since the phone has its own), an
 option to start with Windows, and an optional PIN lock.
 
+The PC version updates itself from Me > Settings > Updates. It asks GitHub for the newest release
+(once a day if allowed; nothing about the user is sent), downloads the `.msi`, checks its size and
+SHA-256 against the release, saves and syncs, closes, and runs the installer only after the app has
+fully exited, so Windows never finds files in use and never asks for a restart. Then it reopens.
+The installer is per-user, in `%LOCALAPPDATA%\LifeHelper`; data in `%APPDATA%\LifeHelper` is
+never touched by installing, updating or uninstalling.
+
 ## Layout
 
 - `core/` plain Kotlin: data model, prompt library format, matching and safety logic, with unit tests.

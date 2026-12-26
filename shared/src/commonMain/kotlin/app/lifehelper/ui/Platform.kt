@@ -40,6 +40,13 @@ interface Platform {
 
     /** Whether [NotesCard] shows anything here, so Me lists it only where it does. */
     val hasNotes: Boolean get() = false
+
+    /** Installing new builds from inside the app. The PC has it; the phone updates from its APK. */
+    @Composable fun UpdatesCard() {}
+    val hasUpdates: Boolean get() = false
+
+    /** One line for the Updates row in Settings, such as "Build 87 is ready". */
+    @Composable fun updatesSummary(): String = ""
 }
 
 val LocalPlatform = staticCompositionLocalOf<Platform> { error("No Platform provided") }

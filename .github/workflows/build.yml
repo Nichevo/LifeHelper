@@ -68,7 +68,7 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "LifeHelper-${tag}.apk"
           gh release create "$tag" "LifeHelper-${tag}.apk" \
             --title "LifeHelper ${tag}" \
-            --notes "Built from ${GITHUB_SHA::7}. Phone: open this page on the phone and tap the APK to install or update. PC: download the .msi (added a few minutes after the APK) and run it." \
+            --notes "Built from ${GITHUB_SHA::7}. Phone: open this page on the phone and tap the APK to install or update. PC, first time: download the .msi (added a few minutes after the APK) and run it. After that, LifeHelper offers new builds under Me > Settings > Updates and installs them without a restart." \
             --latest
 
   # LifeHelper for Windows, from the same code. Runs after the phone build so the release exists.

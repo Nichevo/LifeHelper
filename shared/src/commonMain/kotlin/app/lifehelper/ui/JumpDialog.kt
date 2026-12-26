@@ -46,7 +46,8 @@ private fun places(): List<Place> {
     val me = MePage.entries.filter { page ->
         page != MePage.HOME &&
             (page != MePage.WIDGETS || platform.hasWidgets) &&
-            (page != MePage.NOTES || platform.hasNotes)
+            (page != MePage.NOTES || platform.hasNotes) &&
+            (page != MePage.UPDATES || platform.hasUpdates)
     }.map { page ->
         val title = when (page) {
             MePage.SYNC -> "Sync with my ${if (pc) "phone" else "PC"}"
