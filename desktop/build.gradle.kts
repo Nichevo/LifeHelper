@@ -1,7 +1,7 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 // LifeHelper for Windows: the shared screens in a desktop window, with the PC's own storage,
-// model (Ollama) and file dialogs. GitHub Actions builds the installer (.msi).
+// model (Ollama) and file dialogs. GitHub Actions zips the app folder for each release.
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.compose.multiplatform)
@@ -17,7 +17,7 @@ kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
-// MSI versions are major.minor.build, each part a small number; CI passes the run number.
+// Versions are major.minor.build, each part a small number; CI passes the run number.
 val desktopVersion = System.getenv("LH_DESKTOP_VERSION") ?: "1.0.0"
 
 // The build number and the repository its releases come from, so the app can offer updates.

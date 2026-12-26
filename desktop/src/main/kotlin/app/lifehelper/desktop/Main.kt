@@ -123,8 +123,8 @@ fun main(args: Array<String>) {
 
         /**
          * Finishes saving and one last sync, then ends the process. The window stays up meanwhile
-         * with a note, so nothing looks closed while LifeHelper is still running: an installer
-         * started right after would otherwise find its files in use and ask for a restart.
+         * with a note, so nothing looks closed while LifeHelper is still running and its files
+         * are still in use.
          */
         fun quit() {
             if (closing) return

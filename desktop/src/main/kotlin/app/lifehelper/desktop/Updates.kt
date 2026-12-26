@@ -5,7 +5,9 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URI
 import java.security.MessageDigest
+import java.util.Base64
 import java.util.Properties
+import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,10 +22,12 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
 /**
- * New builds of LifeHelper for this PC, installed from inside the app. Updating this way closes
- * LifeHelper first (after saving and a last sync), so Windows never finds its files in use and
- * never asks for a restart. The only thing sent is a request to GitHub for the newest release:
- * nothing about the person or their entries.
+ * New builds of LifeHelper for this PC, installed from inside the app. The PC version is a plain
+ * folder (unpacked from the release's zip), so an update needs no installer: LifeHelper unpacks the
+ * new build beside itself, closes (after saving and a last sync), and a small script swaps the
+ * folders over once it has gone, then opens it again. That works wherever the folder is, on any
+ * drive, without admin rights or a restart. The only thing sent is a request to GitHub for the
+ * newest release: nothing about the person or their entries.
  */
 object Updates {
     /** What this copy is: its build number and where its releases come from. Both are set by the GitHub build. */
@@ -32,12 +36,12 @@ object Updates {
         val canUpdate: Boolean get() = number > 0 && repo.isNotBlank()
     }
 
-    data class Release(val number: Int, val tag: String, val page: String, val msiName: String, val msiUrl: String, val size: Long, val sha256: String?)
+    data class Release(val number: Int, val tag: String, val page: String, val zipName: String, val zipUrl: String, val size: Long, val sha256: String?)
 
     data class View(
         val checking: Boolean = false,
         val lastChecked: Long = 0,
-        /** A newer build with its installer ready, or null. */
+        /** A newer build with its PC zip ready, or null. */
         val available: Release? = null,
         /** Percent downloaded while an update downloads. */
         val downloading: Int? = null,
@@ -65,24 +69,24 @@ object Updates {
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * The newest release, from GitHub's answer for the latest release. Null when it has no
-     * installer yet: GitHub adds the .msi a few minutes after the phone's APK.
+     * The newest release, from GitHub's answer for the latest release. Null when it has no PC
+     * zip yet: GitHub adds it a few minutes after the phone's APK.
      */
     fun parseLatest(body: String): Release? {
         val o = json.parseToJsonElement(body).jsonObject
         val tag = o["tag_name"]?.jsonPrimitive?.contentOrNull ?: return null
         val number = tag.removePrefix("build-").toIntOrNull() ?: return null
-        val msi = o["assets"]?.jsonArray?.map { it.jsonObject }?.firstOrNull { a ->
-            a["name"]?.jsonPrimitive?.contentOrNull?.endsWith(".msi", ignoreCase = true) == true
+        val zip = o["assets"]?.jsonArray?.map { it.jsonObject }?.firstOrNull { a ->
+            a["name"]?.jsonPrimitive?.contentOrNull?.endsWith(ZIP_SUFFIX, ignoreCase = true) == true
         } ?: return null
         return Release(
             number = number,
             tag = tag,
             page = o["html_url"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-            msiName = msi["name"]!!.jsonPrimitive.content,
-            msiUrl = msi["browser_download_url"]?.jsonPrimitive?.contentOrNull ?: return null,
-            size = msi["size"]?.jsonPrimitive?.longOrNull ?: 0,
-            sha256 = msi["digest"]?.jsonPrimitive?.contentOrNull?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:"),
+            zipName = zip["name"]!!.jsonPrimitive.content,
+            zipUrl = zip["browser_download_url"]?.jsonPrimitive?.contentOrNull ?: return null,
+            size = zip["size"]?.jsonPrimitive?.longOrNull ?: 0,
+            sha256 = zip["digest"]?.jsonPrimitive?.contentOrNull?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:"),
         )
     }
 
@@ -111,7 +115,7 @@ object Updates {
         }
     }
 
-    /** True if the file is the release's installer: the right size and, where GitHub gives one, the right SHA-256. */
+    /** True if the file is the release's zip: the right size and, where GitHub gives one, the right SHA-256. */
     fun verify(file: File, r: Release): Boolean {
         if (r.size > 0 && file.length() != r.size) return false
         val want = r.sha256 ?: return true
@@ -127,14 +131,14 @@ object Updates {
         return digest.digest().joinToString("") { "%02x".format(it) }.equals(want, ignoreCase = true)
     }
 
-    /** Downloads the installer into [dir], checking it once it's there. Null if it failed. */
+    /** Downloads the release's zip into [dir], checking it once it's there. Null if it failed. */
     suspend fun download(r: Release, dir: File): File? = withContext(Dispatchers.IO) {
         _view.update { it.copy(downloading = 0, message = null) }
         try {
             dir.mkdirs()
-            val file = File(dir, r.msiName.replace(Regex("[^A-Za-z0-9._-]"), "_"))
+            val file = File(dir, r.zipName.replace(Regex("[^A-Za-z0-9._-]"), "_"))
             val part = File(dir, file.name + ".part")
-            val c = open(r.msiUrl)
+            val c = open(r.zipUrl)
             c.readTimeout = 60_000
             if (c.responseCode != 200) error("HTTP ${c.responseCode}")
             val total = c.contentLengthLong.takeIf { it > 0 } ?: r.size
@@ -157,7 +161,7 @@ object Updates {
                 error("the download didn't match the release")
             }
             file.delete()
-            if (!part.renameTo(file)) error("couldn't save the installer")
+            if (!part.renameTo(file)) error("couldn't save the download")
             _view.update { it.copy(downloading = null) }
             file
         } catch (e: Exception) {
@@ -178,39 +182,143 @@ object Updates {
     private fun ps(s: String) = "'" + s.replace("'", "''") + "'"
 
     /**
-     * What runs once LifeHelper has closed: wait for it to be gone, install quietly with a
-     * progress bar and no restart, then open LifeHelper again (the old one, if installing failed).
+     * Unpacks a release zip into [into], dropping the zip's own top folder ("LifeHelper/").
+     * Returns the names it put at the top, such as app, runtime and LifeHelper.exe. Throws if
+     * an entry would land outside [into] or the zip doesn't hold a LifeHelper.
      */
-    fun installScript(pid: Long, msi: File, log: File, exe: String): String = """
-        |${'$'}ErrorActionPreference = 'SilentlyContinue'
-        |Wait-Process -Id $pid -Timeout 120
-        |${'$'}msiArgs = '/i "' + ${ps(msi.path)} + '" /passive /norestart /l*v "' + ${ps(log.path)} + '"'
-        |Start-Process -FilePath 'msiexec.exe' -ArgumentList ${'$'}msiArgs -Wait
-        |Start-Process -FilePath ${ps(exe)}
-        |Remove-Item -LiteralPath ${ps(msi.path)}
-        |""".trimMargin()
-
-    /** The installed launcher. Missing when run from a build. */
-    val exe: String? get() = System.getProperty("jpackage.app-path")
+    fun unpack(zip: File, into: File, exeName: String = "LifeHelper.exe"): List<String> {
+        into.deleteRecursively()
+        into.mkdirs()
+        val root = into.canonicalFile
+        val entries = ZipFile(zip).use { z -> z.entries().toList().map { it.name.replace('\\', '/') } }
+        val top = entries.map { it.substringBefore('/') }.distinct().singleOrNull()
+            ?.takeIf { t -> entries.all { it.startsWith("$t/") || it == t } }
+        ZipFile(zip).use { z ->
+            for (e in z.entries()) {
+                val name = e.name.replace('\\', '/').let { n -> if (top != null) n.removePrefix("$top/") else n }
+                if (name.isEmpty()) continue
+                val out = File(root, name).canonicalFile
+                if (!out.path.startsWith(root.path + File.separator)) error("a file in the zip points outside its folder")
+                if (e.isDirectory) out.mkdirs() else {
+                    out.parentFile.mkdirs()
+                    z.getInputStream(e).use { input -> out.outputStream().use { input.copyTo(it) } }
+                }
+            }
+        }
+        val names = root.list()?.sorted().orEmpty()
+        if (exeName !in names || "app" !in names) error("the zip doesn't hold a LifeHelper")
+        return names
+    }
 
     /**
-     * Downloads [r], then [close]s LifeHelper (saving and syncing first) and hands over to the
-     * installer. [close] doesn't return.
+     * What runs once LifeHelper has closed. It waits for the app to be gone, then for each of
+     * [names] it moves the old one aside and the new one in. If anything can't be moved it puts
+     * everything back as it was. Either way it opens LifeHelper again and clears up. Only the
+     * names the new build has are touched, so anything else in the folder stays as it is.
      */
-    suspend fun install(r: Release, close: () -> Unit) {
-        val launcher = exe
-        if (!DataDir.isWindows || launcher == null) {
-            _view.update { it.copy(message = "This copy can't update itself. Download the new installer from GitHub instead.") }
-            return
-        }
-        val dir = File(System.getProperty("java.io.tmpdir"), "LifeHelper-update")
-        val msi = download(r, dir) ?: return
-        _view.update { it.copy(installing = true) }
-        val script = File(dir, "install.ps1").apply { writeText(installScript(ProcessHandle.current().pid(), msi, File(dir, "install.log"), launcher)) }
-        ProcessBuilder("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", script.path)
+    fun swapScript(pid: Long, home: File, staged: File, names: List<String>, exeName: String, build: Int, log: File): String = """
+        |${'$'}ErrorActionPreference = 'Stop'
+        |${'$'}log = ${ps(log.path)}
+        |function Note(${'$'}t) { Add-Content -LiteralPath ${'$'}log -Value ((Get-Date -Format s) + ' ' + ${'$'}t) }
+        |function Retry([scriptblock] ${'$'}b) { for (${'$'}i = 0; ${'$'}i -lt 20; ${'$'}i++) { try { & ${'$'}b; return } catch { Start-Sleep -Milliseconds 500 } }; & ${'$'}b }
+        |try { Wait-Process -Id $pid -Timeout 120 } catch { }
+        |${'$'}dir = ${ps(home.path)}
+        |${'$'}new = ${ps(staged.path)}
+        |${'$'}names = @(${names.joinToString(", ") { ps(it) }})
+        |foreach (${'$'}n in ${'$'}names) { Remove-Item -LiteralPath (Join-Path ${'$'}dir "${'$'}n.old") -Recurse -Force -ErrorAction SilentlyContinue }
+        |${'$'}moved = @()
+        |try {
+        |  foreach (${'$'}n in ${'$'}names) {
+        |    ${'$'}cur = Join-Path ${'$'}dir ${'$'}n
+        |    if (Test-Path -LiteralPath ${'$'}cur) { Retry { Rename-Item -LiteralPath ${'$'}cur -NewName "${'$'}n.old" } }
+        |    ${'$'}moved += ${'$'}n
+        |    Retry { Move-Item -LiteralPath (Join-Path ${'$'}new ${'$'}n) -Destination ${'$'}cur }
+        |  }
+        |  Note 'Updated to build $build'
+        |} catch {
+        |  Note ('Update to build $build failed, putting the old build back: ' + ${'$'}_)
+        |  foreach (${'$'}n in ${'$'}moved) {
+        |    ${'$'}cur = Join-Path ${'$'}dir ${'$'}n
+        |    ${'$'}old = Join-Path ${'$'}dir "${'$'}n.old"
+        |    if (Test-Path -LiteralPath ${'$'}old) {
+        |      if (Test-Path -LiteralPath ${'$'}cur) { Retry { Remove-Item -LiteralPath ${'$'}cur -Recurse -Force } }
+        |      Retry { Rename-Item -LiteralPath ${'$'}old -NewName ${'$'}n }
+        |    }
+        |  }
+        |}
+        |Start-Process -FilePath (Join-Path ${'$'}dir ${ps(exeName)}) -WorkingDirectory ${'$'}dir
+        |foreach (${'$'}n in ${'$'}names) { Remove-Item -LiteralPath (Join-Path ${'$'}dir "${'$'}n.old") -Recurse -Force -ErrorAction SilentlyContinue }
+        |Remove-Item -LiteralPath ${'$'}new -Recurse -Force -ErrorAction SilentlyContinue
+        |Note 'Done'
+        |""".trimMargin()
+
+    /** The running launcher, LifeHelper.exe. Missing when run from a build. */
+    val exe: String? get() = System.getProperty("jpackage.app-path")
+
+    /** The folder this copy runs from, which an update replaces in place. */
+    val home: File? get() = exe?.let { File(it).absoluteFile.parentFile }
+
+    /**
+     * Starts [script] with PowerShell, hidden, so that it carries on after LifeHelper has closed.
+     * It is started through Windows' own process service rather than as LifeHelper's child, so
+     * nothing that ends with LifeHelper can take it down too (some Java launchers end their
+     * children on exit). Returns once it has started.
+     */
+    fun runScript(script: File) {
+        val inner = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"${script.path}\""
+        val start = """
+            |${'$'}c = ${ps(inner)}
+            |try {
+            |  ${'$'}r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = ${'$'}c }
+            |  if (${'$'}r.ReturnValue -ne 0) { throw 'not started' }
+            |} catch {
+            |  Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + ${ps(script.path)} + '"')
+            |}
+            |""".trimMargin()
+        val encoded = Base64.getEncoder().encodeToString(start.toByteArray(Charsets.UTF_16LE))
+        ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", encoded)
             .redirectOutput(ProcessBuilder.Redirect.DISCARD)
             .redirectError(ProcessBuilder.Redirect.DISCARD)
             .start()
+            .waitFor(30, java.util.concurrent.TimeUnit.SECONDS)
+    }
+
+    /**
+     * Downloads [r] and unpacks it beside this copy, then [close]s LifeHelper (saving and syncing
+     * first) and hands over to the swap script. [close] doesn't return.
+     */
+    suspend fun install(r: Release, close: () -> Unit) {
+        val launcher = exe?.let(::File)
+        val folder = home
+        if (!DataDir.isWindows || launcher == null || folder == null) {
+            _view.update { it.copy(message = "This copy can't update itself. Download the new zip from GitHub instead.") }
+            return
+        }
+        val temp = File(System.getProperty("java.io.tmpdir"), "LifeHelper-update")
+        val zip = download(r, temp) ?: return
+        _view.update { it.copy(installing = true) }
+        val staged = File(folder, STAGING)
+        val names = withContext(Dispatchers.IO) {
+            try {
+                unpack(zip, staged, launcher.name)
+            } catch (e: Exception) {
+                Logs.w("Update unpack failed", e)
+                staged.deleteRecursively()
+                null
+            } finally {
+                zip.delete()
+            }
+        }
+        if (names == null) {
+            _view.update {
+                it.copy(installing = false, message = "LifeHelper couldn't unpack the new build into ${folder.path}. Download the zip from GitHub and unpack it over this folder instead.")
+            }
+            return
+        }
+        val script = File(temp, "update.ps1").apply {
+            writeText(swapScript(ProcessHandle.current().pid(), folder, staged, names, launcher.name, r.number, File(temp, "update.log")))
+        }
+        withContext(Dispatchers.IO) { runScript(script) }
         close()
     }
 
@@ -220,6 +328,10 @@ object Updates {
 
     fun noteChecked(now: Long = System.currentTimeMillis()) = Prefs.set(CHECKED_KEY, now.toString())
 
+    /** The end of the PC download's name on a release, as in LifeHelper-build-90-windows.zip. */
+    const val ZIP_SUFFIX = "-windows.zip"
+    /** Where the new build is unpacked, inside this copy's folder so the swap is a rename. */
+    const val STAGING = ".update"
     private const val AUTO_KEY = "updates.auto"
     private const val CHECKED_KEY = "updates.checkedAt"
     private const val DAY_MS = 24 * 60 * 60_000L

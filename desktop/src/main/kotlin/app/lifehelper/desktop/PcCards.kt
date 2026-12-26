@@ -242,20 +242,21 @@ fun PcUpdatesCard(platform: DesktopPlatform) {
     LhCard {
         CardTitle("Updates")
         if (!build.canUpdate) {
-            Hint("This copy was built by hand, so it doesn't update itself. Install the newest .msi from the GitHub release instead.")
+            Hint("This copy was built by hand, so it doesn't update itself. Unpack the newest zip from the GitHub release instead.")
             return@LhCard
         }
         Text("This PC has build ${build.number}.", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
+        Updates.home?.let { Hint("It runs from ${it.path}. Updates replace it in the same folder.") }
         val r = view.available
         when {
-            view.installing -> Hint("Closing LifeHelper to install build ${r?.number}. It opens again by itself in a minute.", Palette.TealDeep)
+            view.installing -> Hint("Unpacking build ${r?.number}. LifeHelper then closes and opens again by itself.", Palette.TealDeep)
             view.downloading != null -> Hint("Downloading build ${r?.number}: ${view.downloading}%", Palette.TealDeep)
             r != null -> {
                 Hint("Build ${r.number} is ready (${r.size / 1_000_000} MB).", Palette.TealDeep)
                 PrimaryButton("Update now", { scope.launch { Updates.install(r, platform.quit) } }, Modifier.fillMaxWidth())
                 Hint(
-                    "LifeHelper saves your changes, syncs once more and closes. Then the installer runs with a progress bar " +
-                        "and LifeHelper opens again. No restart needed.",
+                    "LifeHelper saves your changes, syncs once more and closes. The new build takes the old one's place " +
+                        "in the same folder and LifeHelper opens again, usually within a few seconds. No installer and no restart.",
                 )
                 if (r.page.startsWith("https://")) {
                     TextButton(onClick = { uri.openUri(r.page) }) { Text("What's in it", color = Palette.TealDeep) }
