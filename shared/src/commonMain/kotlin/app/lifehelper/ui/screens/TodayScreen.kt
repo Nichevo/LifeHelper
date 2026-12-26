@@ -368,7 +368,7 @@ private fun WriteAboutItBox(
             PrimaryButton("Save", onSave, Modifier.weight(1f), enabled = choice != null || answer.isNotBlank())
             SecondaryButton("Different question", onAnother, Modifier.weight(1f), onDark = true)
         }
-        Hint("Saved only on this phone, encrypted.", Palette.NightMuted)
+        Hint("Saved only on ${app.lifehelper.ui.thisDevice()}, encrypted.", Palette.NightMuted)
     }
 }
 
@@ -380,7 +380,7 @@ private fun ReflectionCard(entry: Entry, onOpenPractice: (String) -> Unit) {
         CardTitle("Reflection")
         Text(entry.reflection ?: "", fontSize = 14.sp, color = Palette.Ink, lineHeight = 21.sp)
         val working by Assistant.working.collectAsState()
-        if (working) Hint("Thinking it over on your phone…", Palette.TealDeep)
+        if (working) Hint("Thinking it over on your ${app.lifehelper.ui.LocalPlatform.current.deviceName}…", Palette.TealDeep)
         TagsView(entry)
         Text("Did this prompt land?", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

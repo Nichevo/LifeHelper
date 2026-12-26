@@ -24,6 +24,7 @@ import app.lifehelper.data.SyncManager
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.Hint
 import app.lifehelper.ui.LhCard
+import app.lifehelper.ui.LocalPlatform
 import app.lifehelper.ui.PrimaryButton
 import app.lifehelper.ui.SecondaryButton
 import app.lifehelper.ui.theme.Palette
@@ -32,7 +33,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** Turning on, connecting and running sync with LifeHelper on the PC. */
+/** Turning on, connecting and running sync with LifeHelper on the other device. */
 @Composable
 fun SyncCard() {
     val setup by SyncManager.setup.collectAsState()
@@ -40,15 +41,17 @@ fun SyncCard() {
     val note by SyncManager.note.collectAsState()
     val uri = LocalUriHandler.current
     val s = setup
+    val here = LocalPlatform.current.deviceName
+    val other = if (here == "PC") "phone" else "PC"
 
     LhCard {
-        CardTitle("Sync with my PC")
+        CardTitle("Sync with my $other")
         when {
             s == null -> {
                 Hint(
-                    "Keeps this phone and LifeHelper on your PC in step, through your own Dropbox. " +
+                    "Keeps this $here and LifeHelper on your $other in step, through your own Dropbox. " +
                         "Off until you turn it on. Everything is locked with a passphrase before it leaves " +
-                        "the phone, and LifeHelper can only reach its own folder in your Dropbox.",
+                        "the $here, and LifeHelper can only reach its own folder in your Dropbox.",
                 )
                 var key by remember { mutableStateOf("") }
                 var pass by remember { mutableStateOf("") }
@@ -56,9 +59,10 @@ fun SyncCard() {
                     key, { key = it.trim() }, Modifier.fillMaxWidth(),
                     label = { Text("App key from your Dropbox app") }, singleLine = true,
                 )
-                PassField(pass, { pass = it }, "Sync passphrase, the same on your PC")
+                PassField(pass, { pass = it }, "Sync passphrase, the same on your $other")
                 val ready = key.length >= 8 && pass.length >= Backup.MIN_PASSPHRASE
                 PrimaryButton("Open Dropbox to allow access", { uri.openUri(SyncManager.start(key, pass)) }, Modifier.fillMaxWidth(), enabled = ready)
+                if (here == "PC") Hint("Use the same app key and passphrase as on your phone. The key is on the Settings tab of your app at dropbox.com/developers/apps.")
             }
             !s.connected -> {
                 Hint("After you allow access, Dropbox shows a code. Copy it and paste it here.")
@@ -96,7 +100,7 @@ private fun PassField(value: String, onChange: (String) -> Unit, label: String) 
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
     )
     if (value.isNotEmpty()) {
-        // A typo here means the PC can't open the phone's file, so let it be checked.
+        // A typo here means the other device can't open this one's file, so let it be checked.
         TextButton(onClick = { show = !show }) { Text(if (show) "Hide passphrase" else "Show passphrase", color = Palette.TealDeep) }
     }
 }

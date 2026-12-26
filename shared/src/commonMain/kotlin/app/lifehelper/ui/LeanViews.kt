@@ -92,7 +92,7 @@ fun LeanCards(state: JournalState) {
             Text("Show ${off.size} hidden section${if (off.size == 1) "" else "s"}", color = Palette.TealDeep)
         }
     }
-    Hint("These are ways of looking at yourself, not scores or diagnoses. Everything here stays on this phone.")
+    Hint("These are ways of looking at yourself, not scores or diagnoses. Everything here stays on ${thisDevice()}.")
     explain?.let { ExplainerDialog(it, est) { explain = null } }
     when (entering) {
         "strengths" -> StrengthsEntryDialog(state) { entering = null }

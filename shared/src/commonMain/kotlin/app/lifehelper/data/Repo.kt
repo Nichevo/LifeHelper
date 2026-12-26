@@ -101,6 +101,12 @@ object Repo {
         writer.execute { store.delete() }
     }
 
+    /** For a closing app: waits up to [timeoutMs] for every change so far to be on disk. */
+    fun close(timeoutMs: Long) {
+        writer.shutdown()
+        writer.awaitTermination(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+    }
+
     /** Runs [done] once every change so far is on disk. For receivers, whose process may be stopped right after. */
     fun whenSaved(done: () -> Unit) = writer.execute(done)
 

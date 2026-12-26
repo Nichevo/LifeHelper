@@ -1,0 +1,225 @@
+package app.lifehelper.desktop
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import app.lifehelper.core.Backup
+import app.lifehelper.data.Repo
+import app.lifehelper.data.SyncManager
+import app.lifehelper.ui.CardTitle
+import app.lifehelper.ui.Hint
+import app.lifehelper.ui.LhCard
+import app.lifehelper.ui.Platform
+import app.lifehelper.ui.PrimaryButton
+import app.lifehelper.ui.SecondaryButton
+import app.lifehelper.ui.SelectChip
+import app.lifehelper.ui.theme.Palette
+import java.awt.FileDialog
+import java.awt.Frame
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
+import java.io.File
+import java.time.LocalDate
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** The PC's side of [Platform]. A PC can't call or text, so crisis numbers are shown instead. */
+class DesktopPlatform(private val ollama: Ollama) : Platform {
+    override val deviceName = "PC"
+
+    /** The app's window, as the parent for file dialogs. */
+    @Volatile var frame: Frame? = null
+
+    private val _note = MutableStateFlow<String?>(null)
+    /** A short message shown at the bottom of the window, like a toast on the phone. */
+    val note: StateFlow<String?> = _note.asStateFlow()
+    fun clearNote() { _note.value = null }
+
+    override fun countryCode(): String = Locale.getDefault().country.uppercase()
+
+    override val canCall = false
+    override fun call(number: String) = copy(number, "Number copied: $number")
+    override fun text(number: String) = copy(number, "Number copied: $number")
+
+    /** No share sheet on a PC: copying lets it go into any chat app. */
+    override fun share(text: String, title: String) = copy(text, "Copied. Paste it into your chat.")
+
+    override fun copy(text: String, confirmation: String) {
+        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
+        toast(confirmation)
+    }
+
+    override fun toast(text: String) { _note.value = text }
+
+    /** Reminders on the PC come with the tray icon, later. The phone keeps sending them. */
+    @Composable override fun RemindersCard() = Unit
+
+    /** Home-screen widgets are a phone thing. */
+    @Composable override fun WidgetsCard() = Unit
+
+    @Composable override fun AiCard() = OllamaCard(ollama)
+
+    @Composable override fun DataCard() = PcDataCard(this)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OllamaCard(ollama: Ollama) {
+    val state by Repo.state.collectAsState()
+    val status by ollama.state.collectAsState()
+    val models by ollama.models.collectAsState()
+    val model by ollama.model.collectAsState()
+    val scope = rememberCoroutineScope()
+    val on = state.settings.useOnDeviceModel
+    LaunchedEffect(Unit) { ollama.refresh() }
+    LhCard {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            CardTitle("AI on this PC")
+            Switch(
+                checked = on,
+                onCheckedChange = { checked -> Repo.update { it.copy(settings = it.settings.copy(useOnDeviceModel = checked)) } },
+                colors = SwitchDefaults.colors(checkedTrackColor = Palette.Teal),
+            )
+        }
+        Hint(
+            "Uses Ollama, running on this PC. Your entries go only to Ollama on this computer, never online. " +
+                "It writes more personal reflections, notices feelings and topics, and double-checks for safety. " +
+                "When it's off or Ollama isn't running, the app uses its built-in rules.",
+        )
+        Hint("Status: ${status.label}" + (model?.takeIf { status == Ollama.State.READY }?.let { ", using $it" } ?: ""), if (status == Ollama.State.READY) Palette.TealDeep else Palette.Muted)
+        if (models.size > 1) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                models.forEach { m -> SelectChip(m, selected = m == model, onClick = { ollama.choose(m) }) }
+            }
+        }
+        when (status) {
+            Ollama.State.NOT_RUNNING -> Hint("Install it from ollama.com and start it, then check again.")
+            Ollama.State.NO_MODEL -> Hint("Add one in a terminal, for example: ollama pull llama3.1")
+            else -> Unit
+        }
+        if (status != Ollama.State.READY) {
+            SecondaryButton("Check again", { scope.launch { ollama.refresh() } }, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/** A native save or open dialog. Null if the person cancels. */
+private fun pickFile(parent: Frame?, title: String, save: Boolean, suggested: String? = null): File? {
+    val d = FileDialog(parent, title, if (save) FileDialog.SAVE else FileDialog.LOAD)
+    suggested?.let { d.file = it }
+    d.isVisible = true
+    val name = d.file ?: return null
+    return File(d.directory, name)
+}
+
+@Composable
+private fun PcDataCard(platform: DesktopPlatform) {
+    val scope = rememberCoroutineScope()
+    var confirmErase by rememberSaveable { mutableStateOf(false) }
+    var pass by remember { mutableStateOf("") }
+    var showPass by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    fun backup() {
+        val file = pickFile(platform.frame, "Save backup", save = true, suggested = "lifehelper-${LocalDate.now()}.lhb") ?: return
+        val chars = pass.toCharArray()
+        busy = true
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) { runCatching { file.writeBytes(Backup.encrypt(Repo.exportJson(), chars)) }.isSuccess }
+            chars.fill(' ')
+            busy = false
+            message = if (ok) "Backup saved. Keep your passphrase safe: without it the backup can't be opened." else "Backup failed."
+        }
+    }
+
+    fun restore() {
+        val file = pickFile(platform.frame, "Restore a backup", save = false) ?: return
+        val chars = pass.toCharArray()
+        busy = true
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { Backup.decrypt(file.readBytes(), chars) } }
+            chars.fill(' ')
+            busy = false
+            message = result.fold(
+                onSuccess = { json -> runCatching { Repo.restore(json) }.fold({ "Restored." }, { "That file isn't a LifeHelper backup." }) },
+                onFailure = { if (it is Backup.WrongPassphrase) "Wrong passphrase, or the file is damaged." else "Couldn't read that file." },
+            )
+        }
+    }
+
+    fun export() {
+        val file = pickFile(platform.frame, "Export a readable copy", save = true, suggested = "lifehelper-${LocalDate.now()}.json") ?: return
+        val ok = runCatching { file.writeText(Repo.exportJson()) }.isSuccess
+        platform.toast(if (ok) "Exported" else "Export failed")
+    }
+
+    LhCard {
+        CardTitle("My data")
+        Hint(
+            "Saved on this PC in your Windows account's own encryption. An encrypted backup protects " +
+                "everything with a passphrase you choose, and opens on the phone too.",
+        )
+        OutlinedTextField(
+            pass, { pass = it }, Modifier.fillMaxWidth(),
+            label = { Text("Backup passphrase (at least ${Backup.MIN_PASSPHRASE} characters)") },
+            singleLine = true,
+            visualTransformation = if (showPass) VisualTransformation.None else PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        )
+        if (pass.isNotEmpty()) {
+            TextButton(onClick = { showPass = !showPass }) { Text(if (showPass) "Hide passphrase" else "Show passphrase", color = Palette.TealDeep) }
+        }
+        val passOk = pass.length >= Backup.MIN_PASSPHRASE && !busy
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PrimaryButton("Save backup", ::backup, Modifier.weight(1f), enabled = passOk && Repo.loadError == null)
+            SecondaryButton("Restore", { if (passOk) restore() else platform.toast("Enter the backup's passphrase first") }, Modifier.weight(1f))
+        }
+        if (busy) Hint("Working…", Palette.TealDeep)
+        message?.let { Hint(it, Palette.TealDeep) }
+        Hint("Restoring replaces everything on this PC with the backup.")
+        SecondaryButton("Export a readable copy (not encrypted)", ::export, Modifier.fillMaxWidth())
+        Repo.loadError?.let { Hint(it, Palette.Tense) }
+        if (confirmErase) {
+            Hint(
+                "This deletes every entry, practice log and profile detail on this PC. It can't be undone. " +
+                    "Sync with your phone is turned off first, so your phone keeps its copy.",
+                Palette.Tense,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SecondaryButton("Erase for good", { SyncManager.turnOff(); Repo.eraseEverything(); confirmErase = false }, Modifier.weight(1f))
+                SecondaryButton("Keep my data", { confirmErase = false }, Modifier.weight(1f))
+            }
+        } else {
+            SecondaryButton("Erase everything", { confirmErase = true }, Modifier.fillMaxWidth())
+        }
+    }
+}
