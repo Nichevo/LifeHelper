@@ -52,7 +52,9 @@ This is a reflection tool, not therapy or a crisis service.
 GitHub Actions builds both on every change: the phone APK and a Windows installer (`.msi`) go on
 the same release. For the PC version locally: `./gradlew :desktop:run`, or
 `./gradlew :desktop:packageMsi` on Windows for the installer. On the PC, data lives in
-`%APPDATA%\LifeHelper` (set `LIFEHELPER_HOME` to use another folder).
+`%APPDATA%\LifeHelper` (set `LIFEHELPER_HOME` to use another folder). The PC version has a tray
+icon, check-in reminders from the tray (off until turned on, since the phone has its own), an
+option to start with Windows, and an optional PIN lock.
 
 ## Layout
 

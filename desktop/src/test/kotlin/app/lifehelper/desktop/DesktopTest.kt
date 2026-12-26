@@ -96,6 +96,55 @@ class DesktopTest {
         lockDataDir()!!.release()
     }
 
+    @Test fun thePinLocksAndUnlocksAndOnlyItsHashIsKept() {
+        try {
+            PcLock.set("2468")
+            assertTrue(PcLock.isSet)
+            assertFalse(File(DataDir.dir, "prefs.properties").readText().contains("2468"))
+            PcLock.start()
+            assertTrue(PcLock.locked.value)
+            assertFalse(PcLock.unlock("1357"))
+            assertTrue(PcLock.locked.value)
+            assertTrue(PcLock.unlock("2468"))
+            assertFalse(PcLock.locked.value)
+
+            // A short look at another window doesn't lock it; a longer time away does.
+            PcLock.setMinutes(5)
+            PcLock.wentAway(now = 1_000_000)
+            PcLock.cameBack(now = 1_000_000 + 4 * 60_000)
+            assertFalse(PcLock.locked.value)
+            PcLock.wentAway(now = 2_000_000)
+            PcLock.cameBack(now = 2_000_000 + 5 * 60_000)
+            assertTrue(PcLock.locked.value)
+        } finally {
+            PcLock.clear()
+        }
+        PcLock.start()
+        assertFalse(PcLock.locked.value)
+    }
+
+    @Test fun pcRemindersComeOnceAtTheirTimeAndNotLongAfter() {
+        val state = app.lifehelper.core.JournalState()
+        val monday = java.time.LocalDateTime.parse("2026-12-21T08:31")
+        val earlier = java.time.LocalDateTime.parse("2026-12-21T07:00")
+        assertEquals(listOf(app.lifehelper.core.ReminderKind.MORNING), PcReminders.due(state, monday) { earlier })
+        assertEquals(emptyList(), PcReminders.due(state, monday) { monday })
+        // Missed by more than an hour (the PC was asleep): it waits for tomorrow.
+        assertEquals(emptyList(), PcReminders.due(state, java.time.LocalDateTime.parse("2026-12-21T09:45")) { earlier })
+        val sunday = java.time.LocalDateTime.parse("2026-12-27T19:05")
+        assertEquals(listOf(app.lifehelper.core.ReminderKind.WEEKLY), PcReminders.due(state, sunday) { sunday.minusHours(1) })
+
+        val shown = mutableListOf<app.lifehelper.core.ReminderKind>()
+        PcReminders.setOn(false)
+        PcReminders.tick(state, java.time.LocalDateTime.now(), Repo.today()) { shown += it }
+        assertTrue(shown.isEmpty())
+        // Turning them on doesn't send the ones from earlier today.
+        PcReminders.setOn(true)
+        PcReminders.tick(state, java.time.LocalDateTime.now(), Repo.today()) { shown += it }
+        assertTrue(shown.isEmpty())
+        PcReminders.setOn(false)
+    }
+
     private class FakeOllama(var tags: Pair<Int, String>?, var answer: Pair<Int, String> = 200 to """{"response":"Hi"}""") : Ollama.Http {
         val calls = mutableListOf<Pair<String, String?>>()
         override fun call(url: String, body: String?, timeoutMs: Int): Pair<Int, String> {
@@ -195,12 +244,19 @@ class DesktopTest {
         assertEquals(1, Notes.view.value.suggestions.size)
         assertEquals(1, Repo.state.value.journalLinks.count { it.approved })
         draw("pc-me", 640, 3000) { MeScreen(PaddingValues()) {} }
-        draw("pc-cards", 560, 1900) {
+        PcReminders.setOn(true)
+        draw("pc-cards", 560, 3400) {
             Column(Modifier.background(Palette.Ground).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                platform.RemindersCard()
                 platform.AiCard()
                 SyncCard()
                 platform.DataCard()
             }
         }
+        PcReminders.setOn(false)
+        PcLock.set("2468")
+        PcLock.start()
+        draw("pc-locked", 900, 600) { androidx.compose.foundation.layout.Box { AppShell(); PcLockScreen() } }
+        PcLock.clear()
     }
 }

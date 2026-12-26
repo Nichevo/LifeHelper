@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import app.lifehelper.core.Backup
+import app.lifehelper.core.ReminderKind
 import app.lifehelper.data.Repo
 import app.lifehelper.data.SyncManager
 import app.lifehelper.ui.CardTitle
@@ -79,15 +80,22 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
 
     override fun toast(text: String) { _note.value = text }
 
-    /** Reminders on the PC come with the tray icon, later. The phone keeps sending them. */
-    @Composable override fun RemindersCard() = Unit
+    /** Sends a notification from the tray. Set by the window; until then a reminder shows as a toast. */
+    @Volatile var notifier: ((title: String, text: String) -> Unit)? = null
 
-    /** Home-screen widgets are a phone thing. */
+    fun remind(kind: ReminderKind) = notifier?.invoke(kind.title, kind.text) ?: toast(kind.title)
+
+    @Composable override fun RemindersCard() = PcRemindersCard(this)
+
+    /** Home-screen widgets are a phone thing; the PC has its tray icon instead. */
     @Composable override fun WidgetsCard() = Unit
 
     @Composable override fun AiCard() = OllamaCard(ollama)
 
-    @Composable override fun DataCard() = PcDataCard(this)
+    @Composable override fun DataCard() {
+        PcLockCard()
+        PcDataCard(this)
+    }
 
     @Composable override fun NotesCard() = JournalNotesCard(this)
 }
