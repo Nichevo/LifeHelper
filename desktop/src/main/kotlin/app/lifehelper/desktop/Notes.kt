@@ -1,0 +1,170 @@
+package app.lifehelper.desktop
+
+import app.lifehelper.ai.Assistant
+import app.lifehelper.core.JournalNotes
+import app.lifehelper.data.Logs
+import app.lifehelper.data.Repo
+import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/**
+ * The person's journal notes (an Obsidian vault in a folder on this PC), read for links to the
+ * people in their life. Notes are only read, never changed. Their text stays in memory on this
+ * PC: only links the person adds are saved, and only the AI on this PC (Ollama) sees the text.
+ */
+object Notes {
+    data class View(
+        val folder: File? = null,
+        val days: Int = JournalNotes.DEFAULT_DAYS,
+        val reading: Boolean = false,
+        val notesRead: Int = 0,
+        val readAt: Long = 0,
+        /** Ones worth showing: the rules or the model found a theme or a tone. Newest first. */
+        val suggestions: List<JournalNotes.Suggestion> = emptyList(),
+        val names: List<Pair<String, Int>> = emptyList(),
+        /** Done and total while the model reads the suggestions. */
+        val checking: Pair<Int, Int>? = null,
+        val problem: String? = null,
+    )
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val _view = MutableStateFlow(View())
+    val view: StateFlow<View> = _view.asStateFlow()
+
+    @Volatile private var notes: List<JournalNotes.Note> = emptyList()
+    /** The model's reading of each suggestion, for as long as the app is open. */
+    private val refined = ConcurrentHashMap<String, JournalNotes.Suggestion>()
+    private var readJob: Job? = null
+    private var modelJob: Job? = null
+
+    /** Most notes read at once, and the largest note read, so a huge folder can't stall the app. */
+    private const val MAX_NOTES = 5_000
+    private const val MAX_BYTES = 512_000L
+    /** Suggestions the model reads per pass, newest first. */
+    private const val MODEL_BATCH = 60
+
+    fun load() {
+        val folder = Prefs.get(FOLDER_KEY)?.let(::File)
+        val days = Prefs.get(DAYS_KEY)?.toIntOrNull() ?: JournalNotes.DEFAULT_DAYS
+        _view.update { it.copy(folder = folder, days = days) }
+    }
+
+    fun choose(folder: File) {
+        Prefs.set(FOLDER_KEY, folder.path)
+        refined.clear()
+        _view.update { View(folder = folder, days = it.days) }
+        read()
+    }
+
+    fun setDays(days: Int) {
+        Prefs.set(DAYS_KEY, days.toString())
+        _view.update { it.copy(days = days) }
+        read()
+    }
+
+    fun forget() {
+        Prefs.set(FOLDER_KEY, null)
+        readJob?.cancel()
+        modelJob?.cancel()
+        notes = emptyList()
+        refined.clear()
+        _view.update { View(days = it.days) }
+    }
+
+    fun ignoreName(name: String) {
+        Prefs.set(IGNORE_KEY, (ignored() + name.lowercase()).joinToString("\n"))
+        refresh()
+    }
+
+
+    private fun ignored(): Set<String> = Prefs.get(IGNORE_KEY)?.split('\n')?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
+
+    /** Reads the folder again, then works out the suggestions. */
+    fun read() {
+        val folder = _view.value.folder ?: return
+        readJob?.cancel()
+        readJob = scope.launch {
+            _view.update { it.copy(reading = true, problem = null) }
+            try {
+                if (!folder.isDirectory) {
+                    _view.update { it.copy(reading = false, problem = "That folder isn't there any more. Choose it again.") }
+                    return@launch
+                }
+                notes = readFolder(folder, Repo.today() - _view.value.days)
+                refresh().join()
+                _view.update { it.copy(reading = false, notesRead = notes.size, readAt = System.currentTimeMillis()) }
+            } catch (e: Exception) {
+                Logs.e("Could not read notes", e)
+                _view.update { it.copy(reading = false, problem = "Couldn't read that folder.") }
+            }
+        }
+    }
+
+    /** One at a time, in order, off the window's thread: a big vault takes a moment to go through. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val work = Dispatchers.IO.limitedParallelism(1)
+
+    /** Works the suggestions out again from the notes already read, after something was added or skipped. */
+    fun refresh(): Job = scope.launch(work) {
+        val state = Repo.state.value
+        val days = _view.value.days
+        val all = JournalNotes.suggest(notes, state, Repo.today(), days).map { refined[it.link.id]?.takeIf { r -> r.excerpt == it.excerpt } ?: it }
+        _view.update {
+            it.copy(
+                suggestions = all.filterNot { s -> s.empty },
+                names = JournalNotes.newNames(notes, state, Repo.today(), days, ignored()).take(12),
+            )
+        }
+        val toCheck = all.filter { !refined.containsKey(it.link.id) }.take(MODEL_BATCH)
+        if (toCheck.isNotEmpty() && Assistant.modelOn() && modelJob?.isActive != true) checkWithModel(toCheck)
+    }
+
+    /** Lets the AI on this PC read each suggestion's excerpt for themes and tone. */
+    private fun checkWithModel(list: List<JournalNotes.Suggestion>) {
+        modelJob = scope.launch {
+            try {
+                list.forEachIndexed { i, s ->
+                    if (!isActive || !Assistant.modelOn()) return@launch
+                    _view.update { it.copy(checking = i to list.size) }
+                    val raw = Assistant.generate(JournalNotes.modelPrompt(s), maxTokens = 160, temperature = 0.1f)
+                    // Without an answer, keep the rules' reading rather than asking again.
+                    refined[s.link.id] = if (raw == null) s else JournalNotes.withModel(s, raw)
+                }
+            } finally {
+                _view.update { it.copy(checking = null) }
+            }
+            refresh()
+        }
+    }
+
+    /** Markdown notes in [root] changed (or dated) after [sinceDay]. Skips hidden folders, templates and the trash. */
+    fun readFolder(root: File, sinceDay: Long): List<JournalNotes.Note> =
+        root.walkTopDown()
+            .onEnter { d -> d == root || !(d.name.startsWith(".") || d.name.equals("templates", ignoreCase = true) || d.name.equals("_templates", ignoreCase = true)) }
+            .filter { it.isFile && it.extension.equals("md", ignoreCase = true) && it.length() <= MAX_BYTES }
+            .mapNotNull { f ->
+                val modified = Instant.ofEpochMilli(f.lastModified()).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
+                val path = f.relativeTo(root).invariantSeparatorsPath
+                val named = JournalNotes.dayOf(JournalNotes.Note(path, "", modified))
+                if (named < sinceDay && modified < sinceDay) null
+                else runCatching { JournalNotes.Note(path, f.readText(), modified) }.getOrNull()
+            }
+            .take(MAX_NOTES)
+            .toList()
+
+    private const val FOLDER_KEY = "notes.folder"
+    private const val DAYS_KEY = "notes.days"
+    private const val IGNORE_KEY = "notes.ignoredNames"
+}

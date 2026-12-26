@@ -74,6 +74,8 @@ data class JournalState(
     val partnerQuestions: List<PartnerQuestion> = emptyList(),
     /** Worry map ratings and the reasons behind its gaps. */
     val worry: WorryState = WorryState(),
+    /** Links from the person's own journal notes, read on the PC. */
+    val journalLinks: List<JournalLink> = emptyList(),
 )
 
 @Serializable

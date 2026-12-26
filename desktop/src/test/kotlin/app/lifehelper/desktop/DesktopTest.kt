@@ -31,6 +31,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 
@@ -165,6 +166,34 @@ class DesktopTest {
             }
         }
         draw("pc-window", 1240, 860) { AppShell() }
+
+        // A small vault: dated daily notes, a template and Obsidian's own folder, which are skipped.
+        val vault = tempDir()
+        val today = java.time.LocalDate.now()
+        File(vault, "Daily").mkdirs()
+        File(vault, "Daily/${today.minusDays(1)}.md").writeText("# Evening\nHad an argument with [[Partner]] about plans. I felt hurt and ignored.\nLater [[Friend B]] called.")
+        File(vault, "Daily/${today.minusDays(2)}.md").writeText("My boss moved the deadline again. So frustrated.\n\n[[Friend B]] and I laughed a lot, felt calm.")
+        File(vault, "Daily/${today.minusDays(400)}.md").apply { writeText("My boss was furious.") }
+            .setLastModified(System.currentTimeMillis() - 400L * 86_400_000)
+        File(vault, "Templates").mkdirs()
+        File(vault, "Templates/Daily.md").writeText("My partner and I argued.")
+        File(vault, ".obsidian").mkdirs()
+        File(vault, ".obsidian/notes.md").writeText("My partner and I argued.")
+        assertEquals(2, Notes.readFolder(vault, Repo.today() - 60).size)
+
+        Repo.update { app.lifehelper.core.ProfileLogic.addPerson(it, app.lifehelper.core.Person("p1", "Partner", app.lifehelper.core.PersonRole.PARTNER)) }
+        Notes.choose(vault)
+        runBlocking { kotlinx.coroutines.withTimeout(10_000) { Notes.view.first { !it.reading && it.notesRead > 0 } } }
+        val v = Notes.view.value
+        assertEquals(listOf("Partner", null), v.suggestions.map { it.link.personName })
+        assertEquals(listOf("Friend B" to 2), v.names)
+        draw("pc-notes", 600, 1700) {
+            Column(Modifier.background(Palette.Ground).padding(16.dp)) { platform.NotesCard() }
+        }
+        Repo.update { st -> app.lifehelper.core.JournalNotes.add(st, v.suggestions[0].link) }
+        runBlocking { Notes.refresh().join() }
+        assertEquals(1, Notes.view.value.suggestions.size)
+        assertEquals(1, Repo.state.value.journalLinks.count { it.approved })
         draw("pc-me", 640, 3000) { MeScreen(PaddingValues()) {} }
         draw("pc-cards", 560, 1900) {
             Column(Modifier.background(Palette.Ground).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

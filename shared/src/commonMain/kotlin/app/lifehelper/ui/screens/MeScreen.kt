@@ -141,6 +141,7 @@ private fun MeCards() {
         ProgressCard()
         FactsCard()
         PeopleCard()
+        platform.NotesCard()
         LifestyleCard()
         AreasCard()
         platform.RemindersCard()
@@ -328,7 +329,7 @@ private fun PeopleCard() {
     var role by rememberSaveable { mutableStateOf(PersonRole.FRIEND) }
     LhCard {
         CardTitle("People in my life")
-        Hint("Names are optional and only used on ${app.lifehelper.ui.thisDevice()}. They show up in the Today check-in.")
+        Hint("Names are optional and stay on your own devices. They show up in the Today check-in.")
         state.profile.people.forEach { p ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {

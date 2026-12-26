@@ -31,6 +31,9 @@ interface Platform {
     @Composable fun WidgetsCard()
     @Composable fun AiCard()
     @Composable fun DataCard()
+
+    /** Links from the person's own journal notes. Only the PC reads them; the phone shows nothing here. */
+    @Composable fun NotesCard() {}
 }
 
 val LocalPlatform = staticCompositionLocalOf<Platform> { error("No Platform provided") }
