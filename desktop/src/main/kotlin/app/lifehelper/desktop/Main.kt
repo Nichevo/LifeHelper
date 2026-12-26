@@ -13,6 +13,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,8 +23,12 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Notification
+import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.isTraySupported
+import androidx.compose.ui.window.rememberTrayState
 import androidx.compose.ui.window.rememberWindowState
 import app.lifehelper.ai.Assistant
 import app.lifehelper.data.Logs
@@ -74,60 +81,118 @@ fun lockDataDir(): FileLock? = runCatching {
     FileChannel.open(File(DataDir.dir, ".lock").toPath(), StandardOpenOption.CREATE, StandardOpenOption.WRITE).tryLock()
 }.getOrNull()
 
-fun main() {
+fun main(args: Array<String>) {
     val lock = lockDataDir()
     if (lock == null) {
         JOptionPane.showMessageDialog(null, "LifeHelper is already open on this PC.", "LifeHelper", JOptionPane.INFORMATION_MESSAGE)
         exitProcess(0)
     }
     val ollama = startData()
+    PcReminders.load()
+    PcLock.start()
     val platform = DesktopPlatform(ollama)
+    // Started by Windows at sign-in: stay in the tray until the person opens the window.
+    val background = WindowsStartup.BACKGROUND in args
     application {
         val windowState = rememberWindowState(size = DpSize(1240.dp, 880.dp))
+        var visible by remember { mutableStateOf(!background || !isTraySupported) }
+        val tray = rememberTrayState()
+        val locked by PcLock.locked.collectAsState()
+        val remindersOn by PcReminders.on.collectAsState()
+
+        fun show() {
+            visible = true
+            platform.frame?.let { it.isVisible = true; it.toFront(); it.requestFocus() }
+        }
+
+        fun quit() {
+            // Finish saving and one last sync before the app goes.
+            platform.frame?.isVisible = false
+            SyncManager.finish(timeoutMs = 20_000)
+            Repo.close(timeoutMs = 10_000)
+            lock.release()
+            exitApplication()
+            exitProcess(0)
+        }
+
+        if (isTraySupported) {
+            platform.notifier = { title, text -> tray.sendNotification(Notification(title, text, Notification.Type.None)) }
+            Tray(
+                icon = rememberVectorPainter(AppIcon),
+                state = tray,
+                tooltip = "LifeHelper",
+                // A double-click on the icon, or a click on a reminder, opens the window.
+                onAction = ::show,
+                menu = {
+                    Item("Open LifeHelper", onClick = ::show)
+                    Item("Sync now", onClick = { SyncManager.syncNow() })
+                    Separator()
+                    Item("Quit LifeHelper", onClick = ::quit)
+                },
+            )
+        }
+
+        // These keep going while the window is hidden in the tray.
+        LaunchedEffect(Unit) {
+            var minutes = 0
+            while (true) {
+                delay(60_000)
+                minutes++
+                // Notice when Ollama starts, and sync now and then: a PC app can stay open all day.
+                if (ollama.state.value != Ollama.State.READY) ollama.refresh()
+                if (minutes % SYNC_EVERY_MIN == 0) SyncManager.syncNow()
+            }
+        }
+        LaunchedEffect(Unit) {
+            while (true) {
+                PcReminders.tick(Repo.state.value, LocalDateTime.now(), Repo.today(), platform::remind)
+                delay(30_000)
+            }
+        }
+
         Window(
             title = "LifeHelper",
             state = windowState,
+            visible = visible,
             icon = rememberVectorPainter(AppIcon),
             onCloseRequest = {
-                // Finish saving and one last sync before the app goes, then quit.
-                platform.frame?.isVisible = false
-                SyncManager.finish(timeoutMs = 20_000)
-                Repo.close(timeoutMs = 10_000)
-                lock.release()
-                exitApplication()
-                exitProcess(0)
+                if (remindersOn && isTraySupported) {
+                    // Keeps running so reminders can come. Said once, the first time.
+                    visible = false
+                    PcLock.wentAway()
+                    if (Prefs.get(TRAY_TOLD_KEY) == null) {
+                        Prefs.set(TRAY_TOLD_KEY, "1")
+                        platform.notifier?.invoke("LifeHelper is still running", "Reminders come from here. To close it fully, right-click the tray icon and choose Quit.")
+                    }
+                } else {
+                    quit()
+                }
             },
         ) {
             platform.frame = window
-            // Picks up the phone's changes when the window comes back to the front, at most once a minute.
             DisposableEffect(window) {
                 var last = 0L
                 val focus = object : WindowAdapter() {
                     override fun windowGainedFocus(e: WindowEvent?) {
+                        PcLock.cameBack()
+                        // Picks up the phone's changes when the window comes back to the front, at most once a minute.
                         val now = System.currentTimeMillis()
                         if (now - last < FOCUS_SYNC_GAP_MS) return
                         last = now
                         SyncManager.syncNow()
                     }
+
+                    override fun windowLostFocus(e: WindowEvent?) = PcLock.wentAway()
                 }
                 window.addWindowFocusListener(focus)
                 onDispose { window.removeWindowFocusListener(focus) }
-            }
-            // A PC window can stay open all day: sync now and then, and notice when Ollama starts.
-            LaunchedEffect(Unit) {
-                var minutes = 0
-                while (true) {
-                    delay(60_000)
-                    minutes++
-                    if (ollama.state.value != Ollama.State.READY) ollama.refresh()
-                    if (minutes % SYNC_EVERY_MIN == 0) SyncManager.syncNow()
-                }
             }
             CompositionLocalProvider(LocalPlatform provides platform) {
                 LifeHelperTheme {
                     Box(Modifier.fillMaxSize()) {
                         AppShell()
                         Note(platform)
+                        if (locked) PcLockScreen()
                     }
                 }
             }
@@ -135,6 +200,7 @@ fun main() {
     }
 }
 
+private const val TRAY_TOLD_KEY = "tray.told"
 private const val FOCUS_SYNC_GAP_MS = 60_000L
 private const val SYNC_EVERY_MIN = 10
 
