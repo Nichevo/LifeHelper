@@ -45,8 +45,14 @@ interface Platform {
     @Composable fun UpdatesCard() {}
     val hasUpdates: Boolean get() = false
 
-    /** One line for the Updates row in Settings, such as "Build 87 is ready". */
+    /** One line for the Updates row in Settings, such as "Build 87 is out". */
     @Composable fun updatesSummary(): String = ""
+
+    /**
+     * A small button beside the tabs, shown only while a new build is waiting to be installed.
+     * [compact] is for the narrow rail. The phone shows nothing.
+     */
+    @Composable fun UpdateBadge(compact: Boolean) {}
 }
 
 val LocalPlatform = staticCompositionLocalOf<Platform> { error("No Platform provided") }

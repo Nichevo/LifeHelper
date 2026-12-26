@@ -103,6 +103,8 @@ fun main(args: Array<String>) {
     PcReminders.load()
     PcLock.start()
     val platform = DesktopPlatform(ollama)
+    // Right after an update: "This is now build N."
+    Updates.start()?.let(platform::toast)
     // Started by Windows at sign-in: stay in the tray until the person opens the window.
     val background = WindowsStartup.BACKGROUND in args
     application {
@@ -150,7 +152,7 @@ fun main(args: Array<String>) {
                 menu = {
                     Item("Open LifeHelper", onClick = ::show)
                     updates.available?.let { r ->
-                        Item("Update to build ${r.number}", onClick = { show(); Navigation.request.value = Navigation.Me(MePage.UPDATES) })
+                        Item("New build ${r.number}", onClick = { show(); Navigation.request.value = Navigation.Me(MePage.UPDATES) })
                     }
                     Item("Sync now", onClick = { SyncManager.syncNow() })
                     Separator()
@@ -176,20 +178,25 @@ fun main(args: Array<String>) {
                 delay(30_000)
             }
         }
-        // Looks for a new build soon after opening and then once a day, and says so once per build.
+        // Looks for a new build soon after opening and then every few hours, never holding up the
+        // start, and says so once per build. Installing always waits for a click.
         LaunchedEffect(Unit) {
-            delay(30_000)
+            delay(if (Updates.installByItself) 3_000 else 30_000)
             while (true) {
                 if (Updates.due()) {
-                    val r = Updates.check()
-                    Updates.noteChecked()
+                    val r = Updates.check(manual = false)
                     if (r != null && Prefs.get(TOLD_BUILD_KEY) != r.number.toString()) {
                         Prefs.set(TOLD_BUILD_KEY, r.number.toString())
-                        platform.notifier?.invoke("LifeHelper build ${r.number} is ready", "Open Me > Settings > Updates to install it. No restart needed.")
-                            ?: platform.toast("LifeHelper build ${r.number} is ready. See Me > Settings > Updates.")
+                        platform.notifier?.invoke("LifeHelper build ${r.number} is out", "Click New build ${r.number} in LifeHelper to see what's new and update.")
+                            ?: platform.toast("Build ${r.number} is out. Click New build ${r.number} to see what's new.")
+                    }
+                    // Only for the build's own end-to-end check, against a stand-in on this PC.
+                    if (r != null && Updates.installByItself && Prefs.get(TRIED_KEY) != r.number.toString()) {
+                        Prefs.set(TRIED_KEY, r.number.toString())
+                        Updates.install(r, ::quit)
                     }
                 }
-                delay(60 * 60_000L)
+                delay(5 * 60_000L)
             }
         }
 
@@ -261,6 +268,7 @@ fun main(args: Array<String>) {
 
 private const val TRAY_TOLD_KEY = "tray.told"
 private const val TOLD_BUILD_KEY = "updates.toldBuild"
+private const val TRIED_KEY = "updates.testInstalled"
 
 /** Shown over everything while LifeHelper saves and syncs before it closes. */
 @Composable

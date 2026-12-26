@@ -29,6 +29,10 @@ object Repo {
     lateinit var decks: List<CardDeck>
         private set
 
+    /** Set while the last attempt to save failed; cleared by the next one that works. */
+    @Volatile var saveError: String? = null
+        private set
+
     /** Set if the saved file could not be read; the app then refuses to overwrite it. */
     var loadError: String? = null
         private set
@@ -86,8 +90,10 @@ object Repo {
         writer.execute {
             try {
                 store.write(Journal.encode(next))
+                saveError = null
             } catch (e: Exception) {
                 Logs.e("Could not save", e)
+                saveError = e.message ?: e.javaClass.simpleName
             }
         }
     }
@@ -105,6 +111,17 @@ object Repo {
     fun close(timeoutMs: Long) {
         writer.shutdown()
         writer.awaitTermination(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+    }
+
+    /**
+     * Waits up to [timeoutMs] for every change so far to be written. True if they all were and
+     * the last write worked, so nothing would be lost if the app closed now.
+     */
+    fun flush(timeoutMs: Long): Boolean = try {
+        writer.submit {}.get(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        saveError == null
+    } catch (e: Exception) {
+        false
     }
 
     /** Runs [done] once every change so far is on disk. For receivers, whose process may be stopped right after. */

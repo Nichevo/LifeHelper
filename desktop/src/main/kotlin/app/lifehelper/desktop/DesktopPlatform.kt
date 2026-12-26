@@ -1,6 +1,16 @@
 package app.lifehelper.desktop
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import app.lifehelper.ui.MePage
+import app.lifehelper.ui.Navigation
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -112,8 +122,34 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
         val v by Updates.view.collectAsState()
         return when {
             !Updates.build.canUpdate -> "Install new builds from GitHub"
-            v.available != null -> "Build ${v.available!!.number} is ready"
+            v.available != null -> "Build ${v.available!!.number} is out"
             else -> "Build ${Updates.build.number}"
+        }
+    }
+
+    /** "New build 95", beside the tabs, only while there is something to install. Opens the Updates page. */
+    @Composable override fun UpdateBadge(compact: Boolean) {
+        val v by Updates.view.collectAsState()
+        val r = v.available ?: return
+        val open = { Navigation.request.value = Navigation.Me(MePage.UPDATES) }
+        if (compact) {
+            Column(
+                Modifier.padding(vertical = 6.dp).clip(RoundedCornerShape(10.dp)).background(Palette.TealSoft)
+                    .clickable(onClick = open).padding(horizontal = 8.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text("New", color = Palette.TealDeep, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("build ${r.number}", color = Palette.TealDeep, fontSize = 11.sp)
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(50)).background(Palette.TealSoft)
+                    .clickable(onClick = open).padding(horizontal = 14.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("New build ${r.number}", color = Palette.TealDeep, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))
+                Text("›", color = Palette.TealDeep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

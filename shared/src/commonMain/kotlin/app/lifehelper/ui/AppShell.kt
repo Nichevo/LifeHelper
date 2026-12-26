@@ -3,6 +3,7 @@ package app.lifehelper.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -98,6 +99,7 @@ fun AppShell() {
     if (jumping) JumpDialog { Navigation.jumpOpen.value = false }
     val modelSafety by Assistant.safety.collectAsState()
     if (modelSafety != Safety.Level.NONE) SafetyDialog(modelSafety) { Assistant.dismissSafety() }
+    val platform = LocalPlatform.current
     val content: @Composable (PaddingValues) -> Unit = { padding ->
         kept.SaveableStateProvider(tab.name) {
             when (tab) {
@@ -118,7 +120,8 @@ fun AppShell() {
     Scaffold(
         containerColor = Palette.Ground,
         bottomBar = {
-            if (!wide) {
+            if (!wide) Column {
+                platform.UpdateBadge(compact = false)
                 NavigationBar(containerColor = Palette.Card) {
                     Tab.entries.forEach { t ->
                         NavigationBarItem(
@@ -136,7 +139,7 @@ fun AppShell() {
             if (sidebar) {
                 Sidebar(tab, if (tab == Tab.TOOLS) openTool else null, pickTab)
             } else if (wide) {
-                NavigationRail(containerColor = Palette.Card) {
+                NavigationRail(containerColor = Palette.Card, header = { platform.UpdateBadge(compact = true) }) {
                     Tab.entries.forEach { t ->
                         NavigationRailItem(
                             selected = tab == t,
@@ -175,6 +178,7 @@ private fun Sidebar(tab: Tab, openTool: String?, onTab: (Tab) -> Unit) {
             Text("Go to anything", color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
             Text("Ctrl K", color = Palette.Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
+        LocalPlatform.current.UpdateBadge(compact = false)
         SideHeading("")
         Tab.entries.forEach { t -> SideItem(t.label, null, tab == t && (t != Tab.TOOLS || openTool == null)) { onTab(t) } }
         val pins = state.settings.pinnedTools.mapNotNull { byId[it] }
