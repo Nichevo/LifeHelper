@@ -230,3 +230,48 @@ fun PcLockScreen() {
         PrimaryButton(if (trying) "Checking…" else "Unlock", ::tryPin, Modifier.width(280.dp), enabled = pin.isNotEmpty() && !trying)
     }
 }
+
+/** Updates > the newest build, installed without a restart. */
+@Composable
+fun PcUpdatesCard(platform: DesktopPlatform) {
+    val view by Updates.view.collectAsState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    var auto by remember { mutableStateOf(Updates.automatic) }
+    val build = Updates.build
+    LhCard {
+        CardTitle("Updates")
+        if (!build.canUpdate) {
+            Hint("This copy was built by hand, so it doesn't update itself. Unpack the newest zip from the GitHub release instead.")
+            return@LhCard
+        }
+        Text("This PC has build ${build.number}.", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
+        Updates.home?.let { Hint("It runs from ${it.path}. Updates replace it in the same folder.") }
+        val r = view.available
+        when {
+            view.installing -> Hint("Unpacking build ${r?.number}. LifeHelper then closes and opens again by itself.", Palette.TealDeep)
+            view.downloading != null -> Hint("Downloading build ${r?.number}: ${view.downloading}%", Palette.TealDeep)
+            r != null -> {
+                Hint("Build ${r.number} is ready (${r.size / 1_000_000} MB).", Palette.TealDeep)
+                PrimaryButton("Update now", { scope.launch { Updates.install(r, platform.quit) } }, Modifier.fillMaxWidth())
+                Hint(
+                    "LifeHelper saves your changes, syncs once more and closes. The new build takes the old one's place " +
+                        "in the same folder and LifeHelper opens again, usually within a few seconds. No installer and no restart.",
+                )
+                if (r.page.startsWith("https://")) {
+                    TextButton(onClick = { uri.openUri(r.page) }) { Text("What's in it", color = Palette.TealDeep) }
+                }
+            }
+            view.checking -> Hint("Checking…")
+            view.lastChecked > 0 -> Hint("You have the newest build.")
+        }
+        if (r == null && !view.checking && view.downloading == null) {
+            SecondaryButton("Check for updates", { scope.launch { Updates.check(); Updates.noteChecked() } }, Modifier.fillMaxWidth())
+        }
+        view.message?.let { Hint(it, Palette.Tense) }
+        Toggle("Check once a day", "Asks GitHub for the newest build number and tells you when there's one. Nothing about you or your entries is sent.", auto) {
+            Updates.automatic = it
+            auto = it
+        }
+    }
+}

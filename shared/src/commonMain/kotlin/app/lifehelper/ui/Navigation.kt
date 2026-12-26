@@ -59,6 +59,7 @@ enum class MePage(val title: String, val group: Group) {
     SYNC("Sync", Group.SETTINGS),
     DATA("My data", Group.SETTINGS),
     TOPICS("Quick question topics", Group.SETTINGS),
+    UPDATES("Updates", Group.SETTINGS),
     ;
 
     enum class Group { NONE, UNDERSTANDING, ABOUT, SETTINGS }

@@ -190,6 +190,7 @@ private fun MePageBody(page: MePage, lens: Lens?, onOpenPractice: (String) -> Un
         MePage.SYNC -> SyncCard()
         MePage.DATA -> platform.DataCard()
         MePage.TOPICS -> AreasCard()
+        MePage.UPDATES -> platform.UpdatesCard()
     }
 }
 
@@ -265,6 +266,7 @@ private fun SettingsRows(state: JournalState, selected: MePage?) {
         PageRow(if (pc) "AI on this PC" else "On-device AI", if (pc) "Ollama, or the built-in rules" else "Gemini Nano, or the built-in rules", selected == MePage.AI) { open(MePage.AI) }
         PageRow("Sync with my ${if (pc) "phone" else "PC"}", syncStatus(), selected == MePage.SYNC) { open(MePage.SYNC) }
         PageRow("My data", if (pc) "PIN lock, backup and restore" else "Backup, restore and delete", selected == MePage.DATA) { open(MePage.DATA) }
+        if (platform.hasUpdates) PageRow("Updates", platform.updatesSummary(), selected == MePage.UPDATES) { open(MePage.UPDATES) }
     }
     GroupHeading("Questions")
     RowGroup {

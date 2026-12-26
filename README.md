@@ -49,12 +49,21 @@ This is a reflection tool, not therapy or a crisis service.
 3. Turn on developer options and USB or wireless debugging on the phone.
 4. Select the phone and press Run.
 
-GitHub Actions builds both on every change: the phone APK and a Windows installer (`.msi`) go on
-the same release. For the PC version locally: `./gradlew :desktop:run`, or
-`./gradlew :desktop:packageMsi` on Windows for the installer. On the PC, data lives in
+GitHub Actions builds both on every change: the phone APK and the PC app (`-windows.zip`) go on
+the same release. The PC app needs no installer: extract the zip to any folder, on any drive, and
+run `LifeHelper.exe`. For the PC version locally: `./gradlew :desktop:run`, or
+`./gradlew :desktop:createDistributable` on Windows for the app folder. On the PC, data lives in
 `%APPDATA%\LifeHelper` (set `LIFEHELPER_HOME` to use another folder). The PC version has a tray
 icon, check-in reminders from the tray (off until turned on, since the phone has its own), an
 option to start with Windows, and an optional PIN lock.
+
+The PC version updates itself from Me > Settings > Updates. It asks GitHub for the newest release
+(once a day if allowed; nothing about the user is sent), downloads the zip, checks its size and
+SHA-256 against the release, and unpacks it into `.update` inside its own folder. Then it saves,
+syncs and closes, and a small PowerShell script waits for it to exit, swaps the old `app`,
+`runtime` and `LifeHelper.exe` for the new ones (putting them back if anything is still in use),
+and opens it again. No Windows Installer is involved, so there are no restarts or admin prompts,
+and it works wherever the folder is. Data in `%APPDATA%\LifeHelper` is never touched by updating.
 
 ## Layout
 

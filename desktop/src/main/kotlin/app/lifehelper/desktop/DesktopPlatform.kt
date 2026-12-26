@@ -100,6 +100,22 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
     }
 
     @Composable override fun NotesCard() = JournalNotesCard(this)
+
+    /** Saves, syncs and closes the app. Set by the window. */
+    @Volatile var quit: () -> Unit = {}
+
+    override val hasUpdates = true
+
+    @Composable override fun UpdatesCard() = PcUpdatesCard(this)
+
+    @Composable override fun updatesSummary(): String {
+        val v by Updates.view.collectAsState()
+        return when {
+            !Updates.build.canUpdate -> "Install new builds from GitHub"
+            v.available != null -> "Build ${v.available!!.number} is ready"
+            else -> "Build ${Updates.build.number}"
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
