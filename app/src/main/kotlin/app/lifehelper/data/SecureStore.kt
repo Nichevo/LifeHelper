@@ -16,10 +16,10 @@ import javax.crypto.spec.GCMParameterSpec
  * Android Keystore (hardware-backed on most phones) and never leaves it.
  * File layout: 12-byte IV, then ciphertext with the GCM tag.
  */
-class SecureStore(context: Context, name: String) {
-    private val file = AtomicFile(File(context.filesDir, name))
+class SecureStore(context: Context, name: String) : TextStore {
+    private val file = AtomicFile(File(context.applicationContext.filesDir, name))
 
-    fun read(): String? {
+    override fun read(): String? {
         if (!file.baseFile.exists()) return null
         val bytes = file.readFully()
         if (bytes.size <= IV_BYTES) return null
@@ -29,7 +29,7 @@ class SecureStore(context: Context, name: String) {
         return plain.toString(Charsets.UTF_8)
     }
 
-    fun write(text: String) {
+    override fun write(text: String) {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, key())
         val sealed = cipher.iv + cipher.doFinal(text.toByteArray(Charsets.UTF_8))
@@ -43,7 +43,7 @@ class SecureStore(context: Context, name: String) {
         }
     }
 
-    fun delete() {
+    override fun delete() {
         file.delete()
     }
 

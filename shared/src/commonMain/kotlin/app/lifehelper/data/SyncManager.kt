@@ -1,7 +1,5 @@
 package app.lifehelper.data
 
-import android.content.Context
-import android.util.Log
 import app.lifehelper.core.DropboxApi
 import app.lifehelper.core.JournalState
 import app.lifehelper.core.SyncRun
@@ -20,7 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * file and is never synced.
  */
 object SyncManager {
-    private lateinit var store: SecureStore
+    private lateinit var store: TextStore
     private val worker = Executors.newSingleThreadScheduledExecutor()
     private var pending: ScheduledFuture<*>? = null
 
@@ -36,13 +34,13 @@ object SyncManager {
 
     private const val EDIT_DELAY_S = 20L
 
-    fun init(context: Context) {
+    fun init(store: TextStore) {
         if (::store.isInitialized) return
-        store = SecureStore(context.applicationContext, "sync.bin")
+        this.store = store
         _setup.value = try {
             store.read()?.let(SyncRun::decodeSetup)
         } catch (e: Exception) {
-            Log.e("LifeHelper", "Could not read sync setup", e)
+            Logs.e("Could not read sync setup", e)
             null
         }
     }
@@ -53,7 +51,7 @@ object SyncManager {
             try {
                 if (s == null) store.delete() else store.write(SyncRun.encodeSetup(s))
             } catch (e: Exception) {
-                Log.e("LifeHelper", "Could not save sync setup", e)
+                Logs.e("Could not save sync setup", e)
             }
         }
     }
@@ -80,7 +78,7 @@ object SyncManager {
                 _note.value = null
                 runNow()
             } catch (e: Exception) {
-                Log.w("LifeHelper", "Dropbox sign-in failed", e)
+                Logs.w("Dropbox sign-in failed", e)
                 _note.value = "That code didn't work. Open Dropbox again for a fresh one, and paste it in full."
             } finally {
                 _busy.value = false
@@ -129,9 +127,9 @@ object SyncManager {
                 save(next.copy(changedAt = maxOf(next.changedAt, latest.changedAt)))
             }
             _note.value = null
-            if (!outcome.ok) Log.w("LifeHelper", "Sync: ${outcome.message}")
+            if (!outcome.ok) Logs.w("Sync: ${outcome.message}")
         } catch (e: Exception) {
-            Log.e("LifeHelper", "Sync failed", e)
+            Logs.e("Sync failed", e)
             _note.value = "Sync hit a problem it didn't expect. It will try again later."
         } finally {
             _busy.value = false

@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.ai.Assistant
-import app.lifehelper.ai.OnDeviceModel
 import app.lifehelper.core.Journal
 import app.lifehelper.core.Safety
 import app.lifehelper.core.WeeklyNote
@@ -45,7 +44,7 @@ fun WeeklyReviewCard(onOpenPractice: (String) -> Unit) {
     LaunchedEffect(review.summary) {
         if (review.entries + review.checkIns + review.quickAnswers > 0 && Assistant.modelOn()) {
             aiSummary = WeeklyReview.checkSummary(
-                OnDeviceModel.generate(WeeklyReview.summaryPrompt(review), maxTokens = 140, temperature = 0.3f),
+                Assistant.generate(WeeklyReview.summaryPrompt(review), maxTokens = 140, temperature = 0.3f),
                 review,
             )
         }

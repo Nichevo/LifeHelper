@@ -361,14 +361,14 @@ object Widgets {
 
 class TodayWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        Repo.init(context)
+        app.lifehelper.initData(context)
         manager.updateAppWidget(ids, Widgets.todayViews(context))
     }
 }
 
 class WeekWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        Repo.init(context)
+        app.lifehelper.initData(context)
         manager.updateAppWidget(ids, Widgets.weekViews(context))
     }
 }
@@ -392,7 +392,7 @@ class MoodReceiver : BroadcastReceiver() {
         val quadrant = intent.getStringExtra(Widgets.EXTRA_QUADRANT)?.let { n -> Quadrant.entries.firstOrNull { it.name == n } }
         val mood = intent.getIntExtra(Widgets.EXTRA_MOOD, 0)
         if (quadrant == null && mood !in 1..5) return
-        Repo.init(context)
+        app.lifehelper.initData(context)
         val source = intent.getStringExtra(Widgets.EXTRA_SOURCE) ?: "widget"
         val now = LocalTime.now()
         if (quadrant != null) {

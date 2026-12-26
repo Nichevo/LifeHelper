@@ -430,7 +430,7 @@ fun partnerName(state: app.lifehelper.core.JournalState): String? =
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PartnerQuestionsScreen(onBack: () -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val platform = app.lifehelper.ui.LocalPlatform.current
     val state by Repo.state.collectAsState()
     val today = Repo.today()
     val name = partnerName(state)
@@ -461,15 +461,11 @@ fun PartnerQuestionsScreen(onBack: () -> Unit) {
         if (queued.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrimaryButton("Share", {
-                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(android.content.Intent.EXTRA_TEXT, shareText())
-                    context.startActivity(android.content.Intent.createChooser(send, "Send questions"))
+                    platform.share(shareText(), "Send questions")
                     markSent()
                 }, Modifier.weight(1f))
                 SecondaryButton("Copy", {
-                    val cm = context.getSystemService(android.content.ClipboardManager::class.java)
-                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Questions", shareText()))
-                    android.widget.Toast.makeText(context, "Copied. Paste it into your chat.", android.widget.Toast.LENGTH_SHORT).show()
+                    platform.copy(shareText(), "Copied. Paste it into your chat.")
                     markSent()
                 }, Modifier.weight(1f))
             }

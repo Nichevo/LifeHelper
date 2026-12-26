@@ -1,0 +1,40 @@
+package app.lifehelper.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+
+/**
+ * What the shared screens need from the device they run on: the phone or the PC. Anything here
+ * is done differently on each, or can only be done on one (a PC can't place a call).
+ */
+interface Platform {
+    /** "phone" or "PC", for wording such as "on this phone". */
+    val deviceName: String
+
+    /** Two-letter country code, to show the right crisis lines. */
+    fun countryCode(): String
+
+    /** Whether this device can start a call or a text itself. If not, numbers are shown to use on a phone. */
+    val canCall: Boolean
+    fun call(number: String)
+    fun text(number: String)
+
+    /** Offers [text] to other apps, such as a chat app. */
+    fun share(text: String, title: String)
+
+    /** Puts [text] on the clipboard and says so. */
+    fun copy(text: String, confirmation: String)
+    fun toast(text: String)
+
+    /** Cards on the Me tab that work differently on each device. */
+    @Composable fun RemindersCard()
+    @Composable fun WidgetsCard()
+    @Composable fun AiCard()
+    @Composable fun DataCard()
+}
+
+val LocalPlatform = staticCompositionLocalOf<Platform> { error("No Platform provided") }
+
+/** The system back gesture or button, where the device has one. */
+@Composable
+expect fun PlatformBackHandler(enabled: Boolean = true, onBack: () -> Unit)

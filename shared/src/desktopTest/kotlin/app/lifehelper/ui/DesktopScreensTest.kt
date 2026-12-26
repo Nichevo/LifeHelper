@@ -1,0 +1,86 @@
+package app.lifehelper.ui
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.use
+import app.lifehelper.data.Repo
+import app.lifehelper.data.TextStore
+import app.lifehelper.ui.screens.MeScreen
+import app.lifehelper.ui.screens.PracticesScreen
+import app.lifehelper.ui.screens.TodayScreen
+import app.lifehelper.ui.screens.WeekScreen
+import app.lifehelper.ui.theme.LifeHelperTheme
+import java.io.File
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertTrue
+import org.jetbrains.skia.EncodedImageFormat
+
+/**
+ * Draws every tab with the shared screens on the JVM, as the Windows app will. Catches a screen
+ * that only works on Android. Pictures go to build/screens for a look by eye.
+ */
+class DesktopScreensTest {
+    private class MemoryStore : TextStore {
+        var text: String? = null
+        override fun read() = text
+        override fun write(text: String) { this.text = text }
+        override fun delete() { text = null }
+    }
+
+    private object TestPlatform : Platform {
+        override val deviceName = "PC"
+        override fun countryCode() = "NZ"
+        override val canCall = false
+        override fun call(number: String) = Unit
+        override fun text(number: String) = Unit
+        override fun share(text: String, title: String) = Unit
+        override fun copy(text: String, confirmation: String) = Unit
+        override fun toast(text: String) = Unit
+        @Composable override fun RemindersCard() = Unit
+        @Composable override fun WidgetsCard() = Unit
+        @Composable override fun AiCard() = Unit
+        @Composable override fun DataCard() = Unit
+    }
+
+    private val out = File("build/screens").apply { mkdirs() }
+
+    @BeforeTest fun data() {
+        val assets = File("../app/src/main/assets/library")
+        Repo.init(MemoryStore(), File(assets, "library.json").readText(), File(assets, "cards.json").readText())
+    }
+
+    private fun draw(name: String, width: Int, height: Int, content: @Composable () -> Unit) {
+        ImageComposeScene(width, height, Density(1f)) {
+            CompositionLocalProvider(LocalPlatform provides TestPlatform) { LifeHelperTheme { content() } }
+        }.use { scene ->
+            // A couple of frames, so anything started in a LaunchedEffect gets drawn too.
+            scene.render(0)
+            val image = scene.render(500_000_000)
+            val png = image.encodeToData(EncodedImageFormat.PNG)!!.bytes
+            File(out, "$name.png").writeBytes(png)
+            assertTrue(png.size > 1000, "$name drew nothing")
+        }
+    }
+
+    private val none = PaddingValues()
+
+    @Test fun theWholeAppDrawsInAPcWindow() = draw("app-wide", 1280, 860) { AppShell() }
+
+    @Test fun theWholeAppDrawsInANarrowWindow() = draw("app-narrow", 420, 900) { AppShell() }
+
+    @Test fun eachTabDraws() {
+        draw("today", 600, 2200) { TodayScreen(wide = false, padding = none, onOpenPractice = {}, onPanic = {}) }
+        draw("week", 600, 2200) { WeekScreen(none) {} }
+        draw("practices", 600, 2200) { PracticesScreen(none, openId = null, onOpen = {}, onPanic = {}) }
+        draw("me", 600, 3200) { MeScreen(none) {} }
+    }
+
+    @Test fun panicHelpAndTheSafetyCardDrawWithoutCalling() {
+        draw("panic", 600, 1400) { PanicHelpScreen("test") {} }
+        draw("safety", 600, 1000) { SafetyDialog(app.lifehelper.core.Safety.Level.URGENT) {} }
+    }
+}

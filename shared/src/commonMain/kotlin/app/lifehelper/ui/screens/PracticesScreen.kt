@@ -1,6 +1,5 @@
 package app.lifehelper.ui.screens
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,7 +51,7 @@ fun PracticesScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -
         Modifier.fillMaxSize().padding(padding).verticalScroll(if (openId == null) listScroll else openScroll).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        if (openId != null) BackHandler { onOpen(null) }
+        if (openId != null) app.lifehelper.ui.PlatformBackHandler { onOpen(null) }
         when {
             openId == TOOL_THOUGHT -> ThoughtRecordScreen(onBack = { onOpen(null) })
             openId == TOOL_CARDS -> ConversationCardsScreen(onBack = { onOpen(null) })

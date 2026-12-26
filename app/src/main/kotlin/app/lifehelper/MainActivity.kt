@@ -8,7 +8,9 @@ import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -18,6 +20,7 @@ import app.lifehelper.data.SyncManager
 import app.lifehelper.security.LockScreen
 import app.lifehelper.security.unlockWithBiometrics
 import app.lifehelper.ui.AppShell
+import app.lifehelper.ui.LocalPlatform
 import app.lifehelper.ui.Navigation
 import app.lifehelper.ui.PanicHelpScreen
 import app.lifehelper.widget.Widgets
@@ -45,7 +48,8 @@ class MainActivity : FragmentActivity() {
         val reopened = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !reopened) handle(intent)
         setContent {
-            LifeHelperTheme {
+            val platform = remember { AndroidPlatform(this) }
+            CompositionLocalProvider(LocalPlatform provides platform) { LifeHelperTheme {
                 val panic by Navigation.panic.collectAsState()
                 val panicSource = panic
                 // Keeps half-written answers and the open screen while the app is locked.
@@ -58,7 +62,7 @@ class MainActivity : FragmentActivity() {
                 } else {
                     kept.SaveableStateProvider("app") { AppShell() }
                 }
-            }
+            } }
         }
     }
 

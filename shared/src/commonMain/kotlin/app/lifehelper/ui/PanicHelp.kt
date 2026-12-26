@@ -1,8 +1,5 @@
 package app.lifehelper.ui
 
-import android.content.Intent
-import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -34,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,7 +51,7 @@ private const val OUT_MS = 6000
  */
 @Composable
 fun PanicHelpScreen(source: String, onClose: () -> Unit) {
-    val context = LocalContext.current
+    val platform = LocalPlatform.current
     val id = rememberSaveable { UUID.randomUUID().toString() }
     val startMinute = rememberSaveable { nowMinute() }
     val startedAt = rememberSaveable { System.currentTimeMillis() }
@@ -66,9 +62,9 @@ fun PanicHelpScreen(source: String, onClose: () -> Unit) {
         Repo.update { Feelings.logPanic(it, PanicLog(id, startDay, startMinute, startedAt, outcome = outcome, source = source)) }
         onClose()
     }
-    BackHandler { finish(null) }
+    PlatformBackHandler { finish(null) }
 
-    val line = remember { CrisisLines.forCountry(countryCode(context)).firstOrNull() }
+    val line = remember { CrisisLines.forCountry(platform.countryCode()).firstOrNull() }
 
     Column(
         Modifier.fillMaxSize().background(Palette.Night).systemBarsPadding().verticalScroll(rememberScrollState()).padding(22.dp),
@@ -107,9 +103,11 @@ fun PanicHelpScreen(source: String, onClose: () -> Unit) {
             color = Palette.NightMuted, fontSize = 13.sp,
         )
         line?.phone?.let { phone ->
-            SecondaryButton("Call ${line.name}", {
-                context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
-            }, Modifier.fillMaxWidth(), onDark = true)
+            if (platform.canCall) {
+                SecondaryButton("Call ${line.name}", { platform.call(phone) }, Modifier.fillMaxWidth(), onDark = true)
+            } else {
+                Text("${line.name}: $phone", color = Palette.NightText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }

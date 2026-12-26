@@ -1,6 +1,7 @@
 package app.lifehelper.ai
 
 import android.util.Log
+import app.lifehelper.ai.TextModel
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
@@ -21,7 +22,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * AICore). Every call can fail or be unavailable; callers always have a rule-based result
  * ready and only use what comes back here if it passes the checks in ModelText.
  */
-object OnDeviceModel {
+object OnDeviceModel : TextModel {
     enum class State(val label: String) {
         CHECKING("Checking…"),
         UNAVAILABLE("Not available on this phone right now"),
@@ -43,7 +44,7 @@ object OnDeviceModel {
     private fun client(): GenerativeModel? =
         model ?: runCatching { Generation.getClient() }.onFailure { Log.w(TAG, "No client", it) }.getOrNull()?.also { model = it }
 
-    suspend fun refresh() {
+    override suspend fun refresh() {
         val m = client() ?: run { _state.value = State.UNAVAILABLE; return }
         _state.value = try {
             when (m.checkStatus()) {
@@ -87,8 +88,13 @@ object OnDeviceModel {
         }
     }
 
+    override fun ready() = _state.value == State.READY
+
+    override suspend fun generate(prompt: String, maxTokens: Int, temperature: Float): String? =
+        generateWithin(prompt, maxTokens, temperature, 25_000)
+
     /** One prompt in, text out. Null on any problem or after [timeoutMs]. One call at a time. */
-    suspend fun generate(prompt: String, maxTokens: Int = 200, temperature: Float = 0.2f, timeoutMs: Long = 25_000): String? {
+    suspend fun generateWithin(prompt: String, maxTokens: Int, temperature: Float, timeoutMs: Long): String? {
         if (_state.value != State.READY) return null
         val m = client() ?: return null
         return lock.withLock {
