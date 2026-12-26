@@ -57,13 +57,27 @@ run `LifeHelper.exe`. For the PC version locally: `./gradlew :desktop:run`, or
 icon, check-in reminders from the tray (off until turned on, since the phone has its own), an
 option to start with Windows, and an optional PIN lock.
 
-The PC version updates itself from Me > Settings > Updates. It asks GitHub for the newest release
-(once a day if allowed; nothing about the user is sent), downloads the zip, checks its size and
-SHA-256 against the release, and unpacks it into `.update` inside its own folder. Then it saves,
-syncs and closes, and a small PowerShell script waits for it to exit, swaps the old `app`,
-`runtime` and `LifeHelper.exe` for the new ones (putting them back if anything is still in use),
-and opens it again. No Windows Installer is involved, so there are no restarts or admin prompts,
-and it works wherever the folder is. Data in `%APPDATA%\LifeHelper` is never touched by updating.
+The PC version updates itself. Soon after starting and every six hours (if allowed), it asks
+GitHub for the list of releases; nothing about the user is sent. While a newer build is waiting, a
+"New build N" button sits beside the tabs and in the tray menu, and Me > Settings > Updates shows
+which build runs and since when, what's new in each build since (the first line of each release's
+notes, which CI takes from the merged pull request's title), and one button, Update and restart.
+Nothing installs without that click. Updating:
+
+1. Looks again, so the SHA-256 comes straight from GitHub, and downloads the zip into an emptied
+   `%TEMP%\LifeHelper-update`, checking the SHA-256 on the way. A mismatch is deleted.
+2. Saves, and copies the data files to `backups\before-build-N` (the newest three are kept). If
+   saving fails, it stops and says so.
+3. Unpacks the zip into `.update` inside its own folder, closes after a last sync, and a small
+   PowerShell script waits for it to exit, swaps `app`, `runtime` and `LifeHelper.exe` for the new
+   ones (putting them back if anything is still in use) and opens it again, which then says
+   "This is now build N."
+
+No Windows Installer is involved, so there are no restarts or admin prompts, and it works wherever
+the folder is. If any step fails, nothing changes, and the reason and a link to the releases page
+are shown. CI checks all of this on Windows against a stand-in for GitHub (`LIFEHELPER_UPDATES_URL`,
+which only accepts `http://127.0.0.1:<port>`). Data in `%APPDATA%\LifeHelper` is never touched by
+updating.
 
 ## Layout
 

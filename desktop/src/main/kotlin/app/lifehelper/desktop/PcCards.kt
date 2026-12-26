@@ -231,7 +231,10 @@ fun PcLockScreen() {
     }
 }
 
-/** Updates > the newest build, installed without a restart. */
+/**
+ * Me > Settings > Updates: which build runs, what's new in the builds since, and one button to
+ * update and restart. Nothing is installed without that click.
+ */
 @Composable
 fun PcUpdatesCard(platform: DesktopPlatform) {
     val view by Updates.view.collectAsState()
@@ -240,38 +243,77 @@ fun PcUpdatesCard(platform: DesktopPlatform) {
     var auto by remember { mutableStateOf(Updates.automatic) }
     val build = Updates.build
     LhCard {
-        CardTitle("Updates")
+        CardTitle("This version")
         if (!build.canUpdate) {
             Hint("This copy was built by hand, so it doesn't update itself. Unpack the newest zip from the GitHub release instead.")
             return@LhCard
         }
-        Text("This PC has build ${build.number}.", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
-        Updates.home?.let { Hint("It runs from ${it.path}. Updates replace it in the same folder.") }
-        val r = view.available
+        Text("Build ${build.number}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
+        val since = Updates.since?.let { "Since ${whenText(it)}." }
+        val before = Updates.previous?.let { "Before that, build $it." }
+        listOfNotNull(since, before).takeIf { it.isNotEmpty() }?.let { Hint(it.joinToString(" ")) }
+        Updates.home?.let { Hint("It runs from ${it.path}. An update replaces it in the same folder.") }
+
+        val newer = view.releases.filter { it.number > build.number }
         when {
-            view.installing -> Hint("Unpacking build ${r?.number}. LifeHelper then closes and opens again by itself.", Palette.TealDeep)
-            view.downloading != null -> Hint("Downloading build ${r?.number}: ${view.downloading}%", Palette.TealDeep)
-            r != null -> {
-                Hint("Build ${r.number} is ready (${r.size / 1_000_000} MB).", Palette.TealDeep)
-                PrimaryButton("Update now", { scope.launch { Updates.install(r, platform.quit) } }, Modifier.fillMaxWidth())
-                Hint(
-                    "LifeHelper saves your changes, syncs once more and closes. The new build takes the old one's place " +
-                        "in the same folder and LifeHelper opens again, usually within a few seconds. No installer and no restart.",
-                )
-                if (r.page.startsWith("https://")) {
-                    TextButton(onClick = { uri.openUri(r.page) }) { Text("What's in it", color = Palette.TealDeep) }
+            view.downloading != null -> Hint("Fetching build ${view.available?.number ?: ""}: ${view.downloading}%", Palette.TealDeep)
+            view.closing -> Hint("Saving everything, and then LifeHelper closes. It opens again by itself.", Palette.TealDeep)
+            newer.isNotEmpty() -> {
+                Text("Build ${newer.first().number} is out", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Palette.TealDeep)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    newer.take(8).forEach { r ->
+                        Text("Build ${r.number}: ${r.notes ?: "smaller fixes"}", fontSize = 13.sp, color = Palette.Ink)
+                    }
+                    if (newer.size > 8) Hint("And ${newer.size - 8} more before those.")
                 }
+                PrimaryButton(
+                    "Update and restart",
+                    { scope.launch { Updates.install(newer.first(), platform.quit) } },
+                    Modifier.fillMaxWidth(),
+                    enabled = !Updates.updating && !view.checking,
+                )
+                Hint("LifeHelper saves and backs up your data, closes, and opens again in a few seconds as build ${newer.first().number}. No installer and no restart.")
             }
-            view.checking -> Hint("Checking…")
-            view.lastChecked > 0 -> Hint("You have the newest build.")
+            view.lastChecked > 0 -> {
+                Hint("This is the newest, checked ${agoText(view.lastChecked)}.")
+                view.releases.firstOrNull { it.number == build.number }?.notes?.let { Hint("What build ${build.number} brought: $it") }
+            }
         }
-        if (r == null && !view.checking && view.downloading == null) {
-            SecondaryButton("Check for updates", { scope.launch { Updates.check(); Updates.noteChecked() } }, Modifier.fillMaxWidth())
+        view.message?.let { why ->
+            Hint(why, Palette.Tense)
+            view.failedPage?.let { page ->
+                TextButton(onClick = { uri.openUri(page) }) { Text("Open the page with every build", color = Palette.TealDeep) }
+            }
         }
-        view.message?.let { Hint(it, Palette.Tense) }
-        Toggle("Check once a day", "Asks GitHub for the newest build number and tells you when there's one. Nothing about you or your entries is sent.", auto) {
+        if (view.downloading == null && !view.closing) {
+            SecondaryButton(
+                if (view.checking) "Looking…" else "Look now",
+                { if (!view.checking && !Updates.updating) scope.launch { Updates.check(manual = true) } },
+                Modifier.fillMaxWidth(),
+            )
+        }
+        Toggle(
+            "Look for new builds a few times a day",
+            "Asks GitHub for the list of builds. Nothing about you or your entries is sent, and nothing is installed until you click Update and restart.",
+            auto,
+        ) {
             Updates.automatic = it
             auto = it
         }
+    }
+}
+
+/** "27 Dec, 10:14" in this PC's time. */
+fun whenText(ms: Long): String =
+    java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM, HH:mm", java.util.Locale.UK))
+
+/** "just now", "5 minutes ago", "2 hours ago", "3 days ago". */
+fun agoText(ms: Long, now: Long = System.currentTimeMillis()): String {
+    val minutes = ((now - ms) / 60_000).coerceAtLeast(0)
+    return when {
+        minutes < 1 -> "just now"
+        minutes < 60 -> "$minutes minute${if (minutes == 1L) "" else "s"} ago"
+        minutes < 48 * 60 -> (minutes / 60).let { "$it hour${if (it == 1L) "" else "s"} ago" }
+        else -> "${minutes / (24 * 60)} days ago"
     }
 }
