@@ -34,6 +34,12 @@ interface Platform {
 
     /** Links from the person's own journal notes. Only the PC reads them; the phone shows nothing here. */
     @Composable fun NotesCard() {}
+
+    /** Whether this device has home-screen widgets to set up. */
+    val hasWidgets: Boolean get() = true
+
+    /** Whether [NotesCard] shows anything here, so Me lists it only where it does. */
+    val hasNotes: Boolean get() = false
 }
 
 val LocalPlatform = staticCompositionLocalOf<Platform> { error("No Platform provided") }

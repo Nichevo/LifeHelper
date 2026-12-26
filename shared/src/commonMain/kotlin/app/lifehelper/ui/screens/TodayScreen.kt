@@ -26,8 +26,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -81,6 +79,15 @@ import app.lifehelper.ui.SecondaryButton
 import app.lifehelper.ui.SelectChip
 import app.lifehelper.ui.rememberMovable
 import app.lifehelper.ui.theme.Palette
+import app.lifehelper.ui.ScrollPane
+import app.lifehelper.ui.isVeryWide
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -242,23 +249,33 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
         if (showReflection && latest != null && !writing) ReflectionCard(latest, onOpenPractice)
     }
 
-    if (wide) {
+    if (wide && isVeryWide()) {
+        // A big PC window: the check-in, the questions and what goes beside them, each in its own column.
+        Row(Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            ScrollPane(Modifier.weight(1f).fillMaxHeight(), padding = PaddingValues(vertical = 24.dp), spacing = 16.dp) {
+                header(); feelings(); stressNow()
+            }
+            ScrollPane(Modifier.weight(1.2f).fillMaxHeight(), padding = PaddingValues(vertical = 24.dp), spacing = 16.dp) {
+                questions(); write()
+            }
+            ScrollPane(Modifier.weight(1f).fillMaxHeight(), padding = PaddingValues(vertical = 24.dp), spacing = 16.dp) {
+                if (writing) BesideYourAnswer(state, current!!.item) else TodayLearnCard()
+            }
+        }
+    } else if (wide) {
         // Unfolded: today's questions and the writing box on the left; the check-in on the right.
-        Row(Modifier.fillMaxSize().padding(padding).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            ScrollPane(Modifier.weight(1f).fillMaxHeight(), padding = PaddingValues(vertical = 24.dp), spacing = 16.dp) {
                 header(); questions(); write()
             }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ScrollPane(Modifier.weight(1f).fillMaxHeight(), padding = PaddingValues(vertical = 24.dp), spacing = 16.dp) {
                 feelings()
                 if (writing) BesideYourAnswer(state, current!!.item) else TodayLearnCard()
                 stressNow()
             }
         }
     } else {
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        ScrollPane(Modifier.fillMaxSize().padding(padding), padding = PaddingValues(20.dp), spacing = 16.dp, center = true) {
             header(); feelings(); questions(); write()
             if (latest != null) TodayLearnCard()
             stressNow()
@@ -345,7 +362,12 @@ private fun WriteAboutItBox(
         OutlinedTextField(
             value = answer,
             onValueChange = onAnswer,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
+            // Ctrl+Enter saves, for a keyboard.
+            modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp).onPreviewKeyEvent { e ->
+                val save = e.type == KeyEventType.KeyDown && e.key == Key.Enter && e.isCtrlPressed && (choice != null || answer.isNotBlank())
+                if (save) onSave()
+                save
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = Palette.Card,
                 unfocusedContainerColor = Palette.Card,

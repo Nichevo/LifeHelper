@@ -28,10 +28,10 @@ import androidx.compose.ui.unit.sp
 import app.lifehelper.ui.theme.Palette
 
 @Composable
-fun LhCard(modifier: Modifier = Modifier, dark: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+fun LhCard(modifier: Modifier = Modifier, dark: Boolean = false, color: androidx.compose.ui.graphics.Color? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier.fillMaxWidth()
-            .background(if (dark) Palette.Night else Palette.Card, RoundedCornerShape(18.dp))
+            .background(color ?: if (dark) Palette.Night else Palette.Card, RoundedCornerShape(18.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,

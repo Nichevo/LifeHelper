@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -41,6 +39,9 @@ import app.lifehelper.ui.PatternsTab
 import app.lifehelper.ui.ScreenTitle
 import app.lifehelper.ui.SecondaryButton
 import app.lifehelper.ui.SelectChip
+import app.lifehelper.ui.ScrollPane
+import app.lifehelper.ui.isWide
+import androidx.compose.foundation.layout.fillMaxHeight
 import app.lifehelper.ui.TagsView
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalDate
@@ -53,19 +54,32 @@ fun WeekScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
     val state by Repo.state.collectAsState()
     val today = Repo.today()
     var tab by rememberSaveable { mutableStateOf(0) }
-    Column(
-        Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
+    val wide = isWide()
+    // Unfolded or on a PC, the entries sit beside the review instead of under it.
+    val tabs = if (wide) listOf("Review", "Patterns", "Feelings") else listOf("Review", "Entries", "Patterns", "Feelings")
+    val picked = tabs[tab.coerceIn(0, tabs.size - 1)]
+    val header: @Composable () -> Unit = {
         ScreenTitle("This week", "Last 7 days")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Review", "Patterns", "Feelings").forEachIndexed { i, label ->
-                SelectChip(label, tab == i, { tab = i }, Modifier.weight(1f))
-            }
+            tabs.forEachIndexed { i, label -> SelectChip(label, picked == label, { tab = i }, Modifier.weight(1f), sidePadding = 4.dp) }
         }
-        when (tab) {
-            1 -> PatternsTab(state)
-            2 -> FeelingsWeekTab(state)
+    }
+    if (wide && picked == "Review") {
+        Row(Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            ScrollPane(Modifier.weight(1f).fillMaxHeight(), padding = PaddingValues(vertical = 24.dp)) {
+                header()
+                ReviewTab(state, today, onOpenPractice)
+            }
+            ScrollPane(Modifier.weight(1f).fillMaxHeight(), padding = PaddingValues(vertical = 24.dp)) { EntriesTab(state) }
+        }
+        return
+    }
+    ScrollPane(Modifier.fillMaxSize().padding(padding), padding = PaddingValues(20.dp), center = true) {
+        header()
+        when (picked) {
+            "Entries" -> EntriesTab(state)
+            "Patterns" -> PatternsTab(state)
+            "Feelings" -> FeelingsWeekTab(state)
             else -> ReviewTab(state, today, onOpenPractice)
         }
     }
@@ -99,16 +113,19 @@ private fun ReviewTab(state: app.lifehelper.core.JournalState, today: Long, onOp
         }
 
         WeeklyReviewCard(onOpenPractice)
+    }
+}
 
-        CardTitle("Your entries")
-        val history = Journal.history(state)
-        if (history.isEmpty()) Hint("Nothing saved yet. Your answers from Today show up here.")
-        // Drawing hundreds of entries at once gets slow, so older ones open in steps.
-        var shown by rememberSaveable { mutableIntStateOf(ENTRIES_STEP) }
-        history.take(shown).forEach { e -> key(e.id) { EntryCard(e) } }
-        if (history.size > shown) {
-            SecondaryButton("Show older entries (${history.size - shown} more)", { shown += ENTRIES_STEP }, Modifier.fillMaxWidth())
-        }
+@Composable
+private fun EntriesTab(state: app.lifehelper.core.JournalState) {
+    CardTitle("Your entries")
+    val history = Journal.history(state)
+    if (history.isEmpty()) Hint("Nothing saved yet. Your answers from Today show up here.")
+    // Drawing hundreds of entries at once gets slow, so older ones open in steps.
+    var shown by rememberSaveable { mutableIntStateOf(ENTRIES_STEP) }
+    history.take(shown).forEach { e -> key(e.id) { EntryCard(e) } }
+    if (history.size > shown) {
+        SecondaryButton("Show older entries (${history.size - shown} more)", { shown += ENTRIES_STEP }, Modifier.fillMaxWidth())
     }
 }
 
