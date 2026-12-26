@@ -212,7 +212,6 @@ fun WorryMapScreen(onBack: () -> Unit) {
     if (safety != Safety.Level.NONE) SafetyDialog(safety) { safety = Safety.Level.NONE }
     val points = WorryMap.points(state)
 
-    SecondaryButton("Back to practices", onBack)
     ScreenTitle("Worry map", "How much a risk worries you, beside how likely and how bad it is.")
     LhCard {
         Hint("Worry tends to follow how a risk feels: how vivid, how out of your control, whether it happened before. " +

@@ -9,9 +9,8 @@ import androidx.compose.ui.use
 import app.lifehelper.data.Repo
 import app.lifehelper.data.TextStore
 import app.lifehelper.ui.screens.MeScreen
-import app.lifehelper.ui.screens.PracticesScreen
+import app.lifehelper.ui.screens.ToolsScreen
 import app.lifehelper.ui.screens.TodayScreen
-import app.lifehelper.ui.screens.WeekScreen
 import app.lifehelper.ui.theme.LifeHelperTheme
 import java.io.File
 import kotlin.test.BeforeTest
@@ -74,37 +73,43 @@ class DesktopScreensTest {
 
     @Test fun eachTabDraws() {
         draw("today", 600, 2200) { TodayScreen(wide = false, padding = none, onOpenPractice = {}, onPanic = {}) }
-        draw("week", 600, 2200) { WeekScreen(none) {} }
-        draw("practices", 600, 2200) { PracticesScreen(none, openId = null, onOpen = {}, onPanic = {}) }
-        draw("me", 600, 3200) { MeScreen(none) {} }
+        draw("tools", 420, 2200) { ToolsScreen(none, openId = null, onOpen = {}) }
+        draw("tools-open", 420, 1400) { ToolsScreen(none, openId = "slow-breathing", onOpen = {}) }
+        draw("insights", 420, 1400) { MeScreen(none, {}, Tab.INSIGHTS) }
+        draw("me", 600, 3200) { MeScreen(none, {}) }
     }
 
     @Test fun eachMePageDrawsOnItsOwn() {
         MePage.entries.forEach { page ->
             Navigation.openMe(page)
-            draw("me-${page.name.lowercase()}", 420, 1400) { MeScreen(none) {} }
+            draw("me-${page.name.lowercase()}", 420, 1400) { MeScreen(none, {}, page.tab) }
         }
         app.lifehelper.core.Lens.entries.take(3).forEach { lens ->
             Navigation.openMe(MePage.PROFILES, lens)
-            draw("me-lens-${lens.name.lowercase()}", 420, 1600) { MeScreen(none) {} }
+            draw("me-lens-${lens.name.lowercase()}", 420, 1600) { MeScreen(none, {}, Tab.INSIGHTS) }
         }
         Navigation.openMe(MePage.HOME)
     }
 
     @Test fun listAndPageSitSideBySideWhenWide() {
         Navigation.openMe(MePage.PROFILES)
-        Navigation.request.value = Navigation.GoTab(Tab.ME)
-        draw("unfolded-me", 840, 900) { AppShell() }
+        Navigation.request.value = Navigation.GoTab(Tab.INSIGHTS)
+        draw("unfolded-insights", 840, 900) { AppShell() }
         Navigation.openMe(MePage.SYNC)
         Navigation.request.value = Navigation.GoTab(Tab.ME)
         draw("pc-big-me", 1400, 900) { AppShell() }
         Navigation.request.value = Navigation.GoTab(Tab.TODAY)
         draw("pc-big-today", 1400, 900) { AppShell() }
-        Navigation.request.value = Navigation.GoTab(Tab.PRACTICES)
-        draw("pc-big-practices", 1400, 900) { AppShell() }
-        Navigation.request.value = Navigation.GoTab(Tab.WEEK)
-        draw("pc-big-week", 1400, 900) { AppShell() }
+        Navigation.request.value = Navigation.GoTab(Tab.TOOLS)
+        draw("pc-big-tools", 1400, 900) { AppShell() }
+        Navigation.request.value = Navigation.Practice("tool:unpack")
+        draw("pc-big-tool-open", 1400, 900) { AppShell() }
+        Navigation.request.value = Navigation.GoTab(Tab.TOOLS)
+        draw("unfolded-tools", 840, 900) { AppShell() }
+        Navigation.request.value = Navigation.GoTab(Tab.INSIGHTS)
+        draw("pc-big-insights", 1400, 900) { AppShell() }
         Navigation.openMe(MePage.HOME)
+        Navigation.openMe(MePage.INSIGHTS)
     }
 
     @Test fun goToFindsSettings() {

@@ -49,44 +49,9 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
+/** Insights > This week: the seven-day chart and the weekly review. */
 @Composable
-fun WeekScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
-    val state by Repo.state.collectAsState()
-    val today = Repo.today()
-    var tab by rememberSaveable { mutableStateOf(0) }
-    val wide = isWide()
-    // Unfolded or on a PC, the entries sit beside the review instead of under it.
-    val tabs = if (wide) listOf("Review", "Patterns", "Feelings") else listOf("Review", "Entries", "Patterns", "Feelings")
-    val picked = tabs[tab.coerceIn(0, tabs.size - 1)]
-    val header: @Composable () -> Unit = {
-        ScreenTitle("This week", "Last 7 days")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            tabs.forEachIndexed { i, label -> SelectChip(label, picked == label, { tab = i }, Modifier.weight(1f), sidePadding = 4.dp) }
-        }
-    }
-    if (wide && picked == "Review") {
-        Row(Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            ScrollPane(Modifier.weight(1f).fillMaxHeight(), padding = PaddingValues(vertical = 24.dp)) {
-                header()
-                ReviewTab(state, today, onOpenPractice)
-            }
-            ScrollPane(Modifier.weight(1f).fillMaxHeight(), padding = PaddingValues(vertical = 24.dp)) { EntriesTab(state) }
-        }
-        return
-    }
-    ScrollPane(Modifier.fillMaxSize().padding(padding), padding = PaddingValues(20.dp), center = true) {
-        header()
-        when (picked) {
-            "Entries" -> EntriesTab(state)
-            "Patterns" -> PatternsTab(state)
-            "Feelings" -> FeelingsWeekTab(state)
-            else -> ReviewTab(state, today, onOpenPractice)
-        }
-    }
-}
-
-@Composable
-private fun ReviewTab(state: app.lifehelper.core.JournalState, today: Long, onOpenPractice: (String) -> Unit) {
+fun WeekReview(state: app.lifehelper.core.JournalState, today: Long, onOpenPractice: (String) -> Unit) {
     run {
         LhCard(dark = true) {
             CardTitle("${Journal.daysCheckedInThisWeek(state, today)} of 7 days checked in", Palette.NightText)
@@ -116,8 +81,9 @@ private fun ReviewTab(state: app.lifehelper.core.JournalState, today: Long, onOp
     }
 }
 
+/** Insights > Your entries. */
 @Composable
-private fun EntriesTab(state: app.lifehelper.core.JournalState) {
+fun EntriesList(state: app.lifehelper.core.JournalState) {
     CardTitle("Your entries")
     val history = Journal.history(state)
     if (history.isEmpty()) Hint("Nothing saved yet. Your answers from Today show up here.")

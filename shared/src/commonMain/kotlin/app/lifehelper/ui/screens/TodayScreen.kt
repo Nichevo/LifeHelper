@@ -209,6 +209,7 @@ fun TodayScreen(wide: Boolean, padding: PaddingValues, onOpenPractice: (String) 
     }
     val stressNow: @Composable () -> Unit = {
         SecondaryButton("Stressed right now? 2-minute reset", { onOpenPractice("slow-breathing") }, Modifier.fillMaxWidth())
+        PinnedToolsRow()
     }
     // The written question is a box you open. A question tapped on the widget opens it straight away.
     var writeOpen by rememberSaveable { mutableStateOf(false) }
@@ -626,7 +627,7 @@ private fun LifestyleBody(item: LibraryItem, today: Long) {
         val queued = state.partnerQuestions.any { it.questionId == item.id }
         val who = partnerName(state) ?: "your partner"
         TextButton(onClick = { if (!queued) Repo.update { PartnerQuestions.add(it, listOf(item), today) } }, enabled = !queued) {
-            Text(if (queued) "On the list to send to $who (Practices)" else "Ask $who too", color = Palette.TealDeep)
+            Text(if (queued) "On the list to send to $who (Tools)" else "Ask $who too", color = Palette.TealDeep)
         }
     }
 }
