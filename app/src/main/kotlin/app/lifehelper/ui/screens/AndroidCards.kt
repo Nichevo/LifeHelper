@@ -66,7 +66,6 @@ import app.lifehelper.notify.Reminders
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.ConnectionWebCard
 import app.lifehelper.ui.ReadingCards
-import app.lifehelper.ui.LeanCards
 import app.lifehelper.ui.ChangesCards
 import app.lifehelper.ui.Navigation
 import app.lifehelper.ui.isWide
