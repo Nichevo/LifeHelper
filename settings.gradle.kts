@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "LifeHelper"
-include(":core", ":shared", ":app")
+include(":core", ":shared", ":app", ":desktop")

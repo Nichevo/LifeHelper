@@ -367,7 +367,9 @@ fun ConversationCardsScreen(onBack: () -> Unit) {
                 Hint(d.blurb)
             }
         }
-        Hint("Tip: unfold the phone, prop it up between you, and take turns answering.")
+        if (app.lifehelper.ui.LocalPlatform.current.deviceName == "phone") {
+            Hint("Tip: unfold the phone, prop it up between you, and take turns answering.")
+        }
     }
     // Movable, so folding the phone stays on the same card.
     val cardView = rememberMovable { if (deck != null) CardView(deck, state.savedCards) }

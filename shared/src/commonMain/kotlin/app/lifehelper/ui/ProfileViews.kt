@@ -354,7 +354,7 @@ fun HoganEntryDialog(state: JournalState, onClose: () -> Unit) {
     }
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxSize().background(Palette.Ground)) {
-            EntryHeader("Your Hogan results", "These are your starting point. New answers move each scale from here, and what you enter stays as a record. It all stays on this phone.", lensAccent(Lens.HOGAN_HPI), close)
+            EntryHeader("Your Hogan results", "These are your starting point. New answers move each scale from here, and what you enter stays as a record. It all stays on ${thisDevice()}.", lensAccent(Lens.HOGAN_HPI), close)
             Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 LhCard {
                     CardTitle("Paste from the reports")

@@ -38,3 +38,7 @@ val LocalPlatform = staticCompositionLocalOf<Platform> { error("No Platform prov
 /** The system back gesture or button, where the device has one. */
 @Composable
 expect fun PlatformBackHandler(enabled: Boolean = true, onBack: () -> Unit)
+
+/** "this phone" or "this PC". */
+@Composable
+fun thisDevice(): String = "this " + LocalPlatform.current.deviceName

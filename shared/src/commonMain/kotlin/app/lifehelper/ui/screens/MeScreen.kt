@@ -112,7 +112,7 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
     if (isWide()) {
         Row(Modifier.fillMaxSize().padding(padding).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                ScreenTitle("Me", "Everything here stays on this phone. You can change any of it.")
+                ScreenTitle("Me", "Everything here stays on ${app.lifehelper.ui.thisDevice()}. You can change any of it.")
                 web()
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -126,7 +126,7 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit) {
         Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        ScreenTitle("Me", "Everything here stays on this phone. You can change any of it.")
+        ScreenTitle("Me", "Everything here stays on ${app.lifehelper.ui.thisDevice()}. You can change any of it.")
         toggle()
         body()
         if (tab == 0) web()
@@ -328,7 +328,7 @@ private fun PeopleCard() {
     var role by rememberSaveable { mutableStateOf(PersonRole.FRIEND) }
     LhCard {
         CardTitle("People in my life")
-        Hint("Names are optional and only used on this phone. They show up in the Today check-in.")
+        Hint("Names are optional and only used on ${app.lifehelper.ui.thisDevice()}. They show up in the Today check-in.")
         state.profile.people.forEach { p ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {

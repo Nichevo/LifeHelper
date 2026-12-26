@@ -34,9 +34,15 @@ object SyncManager {
 
     private const val EDIT_DELAY_S = 20L
 
-    fun init(store: TextStore) {
+    private var device = "phone"
+    private var other = "pc"
+
+    /** [device] names this device's file in Dropbox, [other] the one it reads. */
+    fun init(store: TextStore, device: String = "phone", other: String = "pc") {
         if (::store.isInitialized) return
         this.store = store
+        this.device = device
+        this.other = other
         _setup.value = try {
             store.read()?.let(SyncRun::decodeSetup)
         } catch (e: Exception) {
@@ -60,7 +66,7 @@ object SyncManager {
     @Synchronized
     fun start(appKey: String, passphrase: String): String {
         val base = _setup.value?.takeIf { it.appKey == appKey.trim() && it.passphrase == passphrase }
-            ?: SyncSetup(appKey = appKey.trim(), passphrase = passphrase)
+            ?: SyncSetup(appKey = appKey.trim(), passphrase = passphrase, device = device, other = other)
         val (next, url) = SyncRun.startConnect(base)
         save(next)
         _note.value = null
@@ -92,7 +98,7 @@ object SyncManager {
         worker.execute { runNow() }
     }
 
-    /** A change on this phone: note when, and sync a little later so quick edits go together. */
+    /** A change on this device: note when, and sync a little later so quick edits go together. */
     @Synchronized
     fun noteEdit() {
         val s = _setup.value ?: return
@@ -102,12 +108,23 @@ object SyncManager {
         pending = worker.schedule({ runNow() }, EDIT_DELAY_S, TimeUnit.SECONDS)
     }
 
-    /** Turns sync off on this phone. Data here and in Dropbox stays as it is. */
+    /** Turns sync off on this device. Data here and in Dropbox stays as it is. */
     @Synchronized
     fun turnOff() {
         pending?.cancel(false)
         _note.value = null
         save(null)
+    }
+
+    /**
+     * For a closing app: one last sync if sync is on, then waits up to [timeoutMs] for it and
+     * for the setup to be saved.
+     */
+    fun finish(timeoutMs: Long) {
+        pending?.cancel(false)
+        if (_setup.value?.connected == true) worker.execute { runNow() }
+        worker.shutdown()
+        worker.awaitTermination(timeoutMs, TimeUnit.MILLISECONDS)
     }
 
     private fun runNow() {

@@ -128,7 +128,7 @@ object SyncRun {
                 s = s.copy(uploadedHash = h)
             }
             val what = when {
-                theirBytes == null -> "Synced. Your ${label(s.other)} hasn't synced yet, so this phone's data is ready for it."
+                theirBytes == null -> "Synced. Your ${label(s.other)} hasn't synced yet, so this ${label(s.device)}'s data is ready for it."
                 tookIn && conflicts > 0 -> "Synced. Took in changes from your ${label(s.other)}; $conflicts edited on both went to the newer one."
                 tookIn -> "Synced. Took in changes from your ${label(s.other)}."
                 else -> "Synced. Nothing new from your ${label(s.other)}."
