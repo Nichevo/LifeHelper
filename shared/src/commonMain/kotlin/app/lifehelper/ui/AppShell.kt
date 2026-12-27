@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -148,6 +150,8 @@ fun AppShell() {
                             label = { Text(t.label) },
                         )
                     }
+                    Spacer(Modifier.weight(1f))
+                    RailFooter(tab)
                 }
             }
             // Shrinks above the keyboard so the box being typed in stays in view.
@@ -165,41 +169,46 @@ private fun Sidebar(tab: Tab, openTool: String?, onTab: (Tab) -> Unit) {
     val state by Repo.state.collectAsState()
     val items = Toolbox.all()
     val byId = items.associateBy { it.id }
-    ScrollPane(
-        Modifier.width(260.dp).fillMaxHeight().background(Palette.Card),
-        padding = PaddingValues(horizontal = 12.dp, vertical = 14.dp),
-        spacing = 1.dp,
-    ) {
-        Row(
-            Modifier.fillMaxWidth().background(Palette.Ground, RoundedCornerShape(50)).tappable { Navigation.jumpOpen.value = true }
-                .padding(horizontal = 14.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    Column(Modifier.width(260.dp).fillMaxHeight().background(Palette.Card)) {
+        ScrollPane(
+            Modifier.weight(1f).fillMaxWidth(),
+            padding = PaddingValues(horizontal = 12.dp, vertical = 14.dp),
+            spacing = 1.dp,
         ) {
-            Text("Go to anything", color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
-            Text("Ctrl K", color = Palette.Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        }
-        LocalPlatform.current.UpdateBadge(compact = false)
-        SideHeading("")
-        Tab.entries.forEach { t -> SideItem(t.label, null, tab == t && (t != Tab.TOOLS || openTool == null)) { onTab(t) } }
-        val pins = state.settings.pinnedTools.mapNotNull { byId[it] }
-        if (pins.isNotEmpty()) {
-            SideHeading("Pinned")
-            pins.forEach { item -> SideItem(item.title, item.need.color, openTool == item.id) { Toolbox.open(item) } }
-        }
-        Need.entries.forEach { need ->
-            val inNeed = items.filter { it.need == need }
-            if (inNeed.isEmpty()) return@forEach
-            SideHeading(need.title)
-            val first = inNeed.filter { it.kind == ToolItem.Kind.TOOL }.ifEmpty { inNeed.take(3) }
-            first.forEach { item -> SideItem(item.title, need.color, openTool == item.id) { Toolbox.open(item) } }
-            val rest = inNeed.size - first.size
-            if (rest > 0) {
-                SideItem("${if (need == Need.LEARN) "All" else "+ $rest"} ${if (need == Need.LEARN) "${inNeed.size} ideas" else "skills and ideas"} ›", null, false, muted = true) {
-                    Navigation.toolsNeed.value = need
-                    Navigation.request.value = Navigation.ToolsHome
+            Row(
+                Modifier.fillMaxWidth().background(Palette.Ground, RoundedCornerShape(50)).tappable { Navigation.jumpOpen.value = true }
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Go to anything", color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text("Ctrl K", color = Palette.Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            LocalPlatform.current.UpdateBadge(compact = false)
+            SideHeading("")
+            Tab.entries.forEach { t -> SideItem(t.label, null, tab == t && (t != Tab.TOOLS || openTool == null)) { onTab(t) } }
+            val pins = state.settings.pinnedTools.mapNotNull { byId[it] }
+            if (pins.isNotEmpty()) {
+                SideHeading("Pinned")
+                pins.forEach { item -> SideItem(item.title, item.need.color, openTool == item.id) { Toolbox.open(item) } }
+            }
+            Need.entries.forEach { need ->
+                val inNeed = items.filter { it.need == need }
+                if (inNeed.isEmpty()) return@forEach
+                SideHeading(need.title)
+                val first = inNeed.filter { it.kind == ToolItem.Kind.TOOL }.ifEmpty { inNeed.take(3) }
+                first.forEach { item -> SideItem(item.title, need.color, openTool == item.id) { Toolbox.open(item) } }
+                val rest = inNeed.size - first.size
+                if (rest > 0) {
+                    SideItem("${if (need == Need.LEARN) "All" else "+ $rest"} ${if (need == Need.LEARN) "${inNeed.size} ideas" else "skills and ideas"} ›", null, false, muted = true) {
+                        Navigation.toolsNeed.value = need
+                        Navigation.request.value = Navigation.ToolsHome
+                    }
                 }
             }
         }
+        // Settings and sync stay in view however far the tool list scrolls.
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Palette.Line))
+        SideFooter(tab)
     }
 }
 
