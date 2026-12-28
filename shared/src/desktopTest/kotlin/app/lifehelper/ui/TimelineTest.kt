@@ -85,6 +85,25 @@ class TimelineTest {
         timeline("timeline-2560", 2560, 1380)
     }
 
+    @Test fun timeFromLifeDataGetsItsOwnLane() {
+        val today = Repo.today()
+        // Finished days only, as LifeData sends them: weekdays at work, more time out on the good days.
+        val days = (today - 55..today - 1).map { d ->
+            val weekday = Math.floorMod(d + 3, 7) < 5
+            val social = if (d % 3 == 0L) 200 else 40
+            val work = if (weekday) 480 else 0
+            val gym = if (d % 4 == 0L) 60 else 0
+            app.lifehelper.core.TimeDay(d, mapOf("Home" to 1440 - work - social - gym - 10, "Work" to work, "Social" to social, "Exercise" to gym, "Shops" to 10).filterValues { it > 0 })
+        }
+        Repo.update { app.lifehelper.core.TimeSpent.merge(it, days) }
+        val lanes = app.lifehelper.core.Timeline.lanes(Repo.state.value, Repo.byId, app.lifehelper.core.Timeline.Span.WEEKS, today)
+        assertEquals(listOf("Home", "Work", "Social", "Exercise"), lanes.timeGroups)
+        assertTrue(lanes.time.isNotEmpty() && (today - 1) in lanes.busy)
+        Navigation.timelineDay.value = today - 3
+        timeline("timeline-time-1920", 1920, 1040)
+        timeline("timeline-time-1110", 1110, 720)
+    }
+
     @Test fun eachSpanDraws() {
         timeline("timeline-week", 1920, 1040) { it.click(1205f, 44f) }
         Repo.update { sample(weeks = 30) }

@@ -182,6 +182,37 @@ object TimeSpent {
         }.sortedWith(compareBy<Factor> { it.early }.thenByDescending { abs(it.compare.with - it.compare.without) })
     }
 
+    // --- Day by day, for the PC's timeline ---
+
+    /** What everything outside the biggest groups is drawn as. */
+    const val OTHER = "Other"
+
+    /** One day's minutes in the named groups, biggest first, then Other. */
+    data class Split(val day: Long, val parts: List<Pair<String, Int>>) {
+        val total: Int get() = parts.sumOf { it.second }
+    }
+
+    /** The [n] groups with the most time over [days], biggest first. Private time is never one of them. */
+    fun biggest(state: JournalState, days: LongRange, n: Int = 4): List<String> {
+        val sum = mutableMapOf<String, Int>()
+        state.timeDays.filter { it.day in days }.forEach { d -> d.minutes.forEach { (g, m) -> if (g != PRIVATE) sum[g] = (sum[g] ?: 0) + m } }
+        return sum.entries.sortedByDescending { it.value }.take(n).map { it.key }
+    }
+
+    fun splits(state: JournalState, days: LongRange, groups: List<String>): List<Split> =
+        state.timeDays.filter { it.day in days }.sortedBy { it.day }.map { d ->
+            val named = groups.mapNotNull { g -> d.minutes[g]?.let { g to it } }
+            val rest = d.minutes.filterKeys { it !in groups }.values.sum()
+            Split(d.day, named + listOfNotNull(if (rest > 0) OTHER to rest else null))
+        }
+
+    /** The day in words: "Home 11 h, Work 8 h and Social 3 h 20." Null when that day hasn't come in. */
+    fun words(state: JournalState, day: Long): String? {
+        val parts = on(state, day)?.minutes?.entries?.sortedByDescending { it.value }?.map { (g, m) -> "$g ${hours(m)}" } ?: return null
+        if (parts.isEmpty()) return null
+        return (if (parts.size == 1) parts[0] else parts.dropLast(1).joinToString(", ") + " and " + parts.last()) + "."
+    }
+
     // --- Where the week went ---
 
     data class Week(

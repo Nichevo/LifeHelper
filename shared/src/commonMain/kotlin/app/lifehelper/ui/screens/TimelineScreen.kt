@@ -73,6 +73,8 @@ import androidx.compose.ui.unit.sp
 import app.lifehelper.core.Desk
 import app.lifehelper.core.Feelings
 import app.lifehelper.core.Quadrant
+import app.lifehelper.core.TimeSpent
+import app.lifehelper.ui.groupColor
 import app.lifehelper.core.Timeline
 import app.lifehelper.core.Tone
 import app.lifehelper.core.Variety
@@ -196,6 +198,10 @@ private fun LanesCard(lanes: Timeline.Lanes, day: Long, marked: Set<Long>, onPic
             }
             Lane("Going on", if (chipRows == 1) null else "Longest runs first", Modifier.height(16.dp + ChipRow * chipRows)) {
                 Chips(range, chipRows, lanes.goingOn.take(24).map { r -> areaTint(r.area).let { (back, ink) -> Chip(r.label, r.from, r.to, back, ink) } })
+            }
+            // Only for someone whose location app sends their days, so Mood keeps its room otherwise.
+            if (lanes.time.isNotEmpty()) Lane("Your time", if (short) null else "From LifeData", Modifier.height(if (short) 40.dp else 50.dp)) {
+                Canvas(Modifier.fillMaxSize().padding(vertical = 6.dp)) { drawTime(range, lanes.time) }
             }
             Row(Modifier.fillMaxWidth()) {
                 Column(Modifier.width(LaneLabels)) {
@@ -349,6 +355,26 @@ private fun DrawScope.drawWritten(range: Timeline.Range, written: List<Timeline.
     }
 }
 
+/** A stacked bar a day, the biggest groups from the bottom up, and a bar a week once days would be too thin to see. */
+private fun DrawScope.drawTime(range: Timeline.Range, time: List<TimeSpent.Split>) {
+    val each = if (size.width / range.days >= 4.dp.toPx()) 1 else 7
+    val slot = size.width / range.days * each
+    val gap = minOf(3.dp.toPx(), slot * 0.25f)
+    val wide = minOf(slot - gap, 44.dp.toPx())
+    time.groupBy { (it.day - range.first) / each }.forEach { (i, days) ->
+        val sum = linkedMapOf<String, Int>()
+        days.forEach { d -> d.parts.forEach { (g, m) -> sum[g] = (sum[g] ?: 0) + m } }
+        val total = sum.values.sum().toFloat().takeIf { it > 0 } ?: return@forEach
+        val x = slot * i + (slot - wide) / 2
+        var bottom = size.height
+        sum.forEach { (g, m) ->
+            val high = m / total * size.height
+            drawRect(groupColor(g), Offset(x, bottom - high), Size(wide, high))
+            bottom -= high
+        }
+    }
+}
+
 private val StressLight = Color(0xFFE3AE9C)
 private val HereBar = Color(0xFF8FA6AE)
 private val TriedBack = Color(0xFFE9E5F6)
@@ -379,14 +405,30 @@ internal fun DrawScope.toneMark(at: Offset, r: Float, tone: Tone?) {
 @Composable
 private fun Legend(lanes: Timeline.Lanes, modifier: Modifier) {
     val tones = lanes.who.flatMap { p -> p.meetings.map { it.tone } }.toSet()
-    Row(modifier.fillMaxWidth().height(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        listOf(Tone.WARM to "Warm", Tone.TENSE to "Tense", Tone.MIXED to "A bit of both", null to "Can't tell").filter { it.first in tones }.forEach { (t, label) ->
-            LegendItem(label) { toneMark(center, 5.dp.toPx(), t) }
+    val groups = if (lanes.time.isEmpty()) emptyList()
+    else lanes.timeGroups + listOfNotNull(TimeSpent.OTHER.takeIf { lanes.time.any { d -> d.parts.any { it.first == TimeSpent.OTHER } } })
+    @Composable fun timeItems() = groups.forEach { g ->
+        LegendItem(g) { drawRoundRect(groupColor(g), Offset(center.x - 5.dp.toPx(), center.y - 5.dp.toPx()), Size(10.dp.toPx(), 10.dp.toPx()), CornerRadius(2.dp.toPx())) }
+    }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // In a narrower window the groups take a line of their own, so nothing is cut off.
+        val ownLine = groups.isNotEmpty() && maxWidth < 1000.dp
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth().height(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                listOf(Tone.WARM to "Warm", Tone.TENSE to "Tense", Tone.MIXED to "A bit of both", null to "Can't tell").filter { it.first in tones }.forEach { (t, label) ->
+                    LegendItem(label) { toneMark(center, 5.dp.toPx(), t) }
+                }
+                Spacer(Modifier.weight(1f))
+                if (!ownLine) timeItems()
+                fun DrawScope.bar(color: Color) = drawRoundRect(color, Offset(center.x - 3.dp.toPx(), 0f), Size(6.dp.toPx(), size.height), CornerRadius(3.dp.toPx()))
+                if (lanes.written.any { it.notes > 0 }) LegendItem("Obsidian note") { bar(Palette.Night) }
+                if (lanes.written.any { it.here > 0 }) LegendItem("Written here") { bar(HereBar) }
+            }
+            if (ownLine) Row(Modifier.fillMaxWidth().height(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Your time:", color = Palette.Muted, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1)
+                timeItems()
+            }
         }
-        Spacer(Modifier.weight(1f))
-        fun DrawScope.bar(color: Color) = drawRoundRect(color, Offset(center.x - 3.dp.toPx(), 0f), Size(6.dp.toPx(), size.height), CornerRadius(3.dp.toPx()))
-        if (lanes.written.any { it.notes > 0 }) LegendItem("Obsidian note") { bar(Palette.Night) }
-        if (lanes.written.any { it.here > 0 }) LegendItem("Written here") { bar(HereBar) }
     }
 }
 
@@ -504,6 +546,7 @@ private fun DayPanel(lanes: Timeline.Lanes, day: Long, today: Long, onPick: (Lon
                         Text(listOfNotNull(e.choice, e.text.ifBlank { null }).joinToString(". "), color = Palette.Ink, fontSize = 15.sp, lineHeight = 22.sp)
                     }
                 }
+                TimeSpent.words(state, day)?.let { Part("Where the day went") { Said(it) } }
                 if (story.who.isNotEmpty()) Part("Who came up") {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         story.who.forEach { (id, name, tone) ->

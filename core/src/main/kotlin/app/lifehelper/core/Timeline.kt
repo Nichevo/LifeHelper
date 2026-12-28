@@ -137,11 +137,15 @@ object Timeline {
         val who: List<Someone>,
         val tried: List<Tried>,
         val written: List<Written>,
+        /** How each day's time split, from LifeData, with the few biggest groups named and the rest as Other. */
+        val time: List<TimeSpent.Split> = emptyList(),
+        /** The groups [time] names, biggest first. */
+        val timeGroups: List<String> = emptyList(),
     ) {
         /** Every day with something to show, oldest first. */
         val busy: List<Long> = (
             mood.map { it.day } + stress.keys + goingOn.flatMap { listOf(it.from, it.to) } + who.flatMap { p -> p.meetings.map { it.day } } +
-                tried.map { it.day } + written.map { it.day }
+                tried.map { it.day } + written.map { it.day } + time.map { it.day }
             ).distinct().sorted()
     }
 
@@ -154,7 +158,10 @@ object Timeline {
             if (span == Span.WEEK) line.map { it.copy(line = it.mood) } else line,
             (range.first..range.last).mapNotNull { d -> Feelings.dayStress(state, d)?.let { d to it } }.toMap(),
             goingOn(state, range), who(state, library, range, people), tried(state, library, range), written(state, range),
-        )
+        ).let { l ->
+            val groups = TimeSpent.biggest(state, range.first..range.last)
+            l.copy(time = TimeSpent.splits(state, range.first..range.last, groups), timeGroups = groups)
+        }
     }
 
     // ---- In words ----
