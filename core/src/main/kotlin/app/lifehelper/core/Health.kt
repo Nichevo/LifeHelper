@@ -205,6 +205,41 @@ object Health {
         return if (more) "$words More high stress than most of your days." else words
     }
 
+    // --- The ring's week ---
+
+    /**
+     * One line for the weekly review, such as "Your body this week: 3 high-stress days, HRV 38 ms
+     * (down 4 on last week), readiness 72, and 1 day it felt calmer than your ring saw." Null when no
+     * readings came in for the seven days ending [end]. Readings can lag a day, so while [end] has
+     * none the week ends the day before.
+     */
+    fun week(state: JournalState, end: Long): String? {
+        val weekEnd = if (state.healthDays.none { it.day == end }) end - 1 else end
+        val now = state.healthDays.filter { it.day in (weekEnd - 6)..weekEnd }
+        if (now.isEmpty()) return null
+        val before = state.healthDays.filter { it.day in (weekEnd - 13)..(weekEnd - 7) }
+        val high = highStress(state, weekEnd)
+        val parts = mutableListOf<String>()
+        now.mapNotNull { it.stressMin }.takeIf { it.isNotEmpty() }?.let { xs ->
+            val n = xs.count { it >= high }
+            parts += when (n) { 0 -> "no high-stress days"; 1 -> "1 high-stress day"; else -> "$n high-stress days" }
+        }
+        fun avg(ds: List<HealthDay>, get: (HealthDay) -> Int?) = ds.mapNotNull(get).takeIf { it.size >= 4 }?.average()?.roundToInt()
+        avg(now, { it.hrv })?.let { h ->
+            val was = avg(before, { it.hrv })
+            val moved = was?.let { h - it }?.takeIf { abs(it) >= 3 }?.let { d -> " (${if (d > 0) "up" else "down"} ${abs(d)} on last week)" } ?: ""
+            parts += "HRV $h ms$moved"
+        }
+        avg(now, { it.readiness })?.let { parts += "readiness $it" }
+        val quiet = quietStress(state, weekEnd)
+        val gaps = (weekEnd - 6..weekEnd).mapNotNull { gap(state, it, high, quiet) }
+        gaps.count { it.bodyMore }.takeIf { it > 0 }?.let { parts += "${if (it == 1) "1 day" else "$it days"} it felt calmer than your ring saw" }
+        if (parts.isEmpty()) return null
+        val covered = if (now.size >= 7) "" else " (${now.size} day${if (now.size == 1) "" else "s"})"
+        val joined = if (parts.size == 1) parts[0] else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
+        return "Your body this week$covered: $joined."
+    }
+
     // --- When the body and the feelings disagree ---
 
     /** Minutes of high stress at or under which a day was quiet for this person: the middle of their last eight weeks. */

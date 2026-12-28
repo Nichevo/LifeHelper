@@ -51,6 +51,8 @@ data class Review(
     val notes: Int = 0,
     /** Where the week's hours went, from the person's location app, if it sent any of these days. */
     val time: String? = null,
+    /** The ring's week, from HealthDashboard, if it sent any of these days. */
+    val bodyWeek: String? = null,
 )
 
 data class Suggestion(val text: String, val practiceId: String?)
@@ -154,6 +156,7 @@ object WeeklyReview {
             notes = notes.size,
             hardTime = hardPart?.let { "Hard moments came mostly in the ${it.key.label.lowercase()}." },
             time = TimeSpent.week(state, weekEnd)?.line(),
+            bodyWeek = Health.week(state, weekEnd),
         )
         return partial.copy(summary = summary(partial))
     }
