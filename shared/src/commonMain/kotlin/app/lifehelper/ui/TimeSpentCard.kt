@@ -28,15 +28,18 @@ import java.time.format.DateTimeFormatter
 
 private val dayFormat = DateTimeFormatter.ofPattern("EEE d MMM")
 
-/** The same colour for a group wherever it shows: LifeData's usual groups have their own, others are picked by name. */
+/**
+ * The same colour for a group wherever it shows. Kept clear of teal (mood) and the warm, tense and
+ * mixed colours (tone), so a group is never mistaken for either. LifeData's usual groups have their
+ * own; others are picked by name.
+ */
 fun groupColor(group: String): Color = when (group.lowercase()) {
-    "home" -> Palette.Teal
-    "work" -> Palette.LowDot
-    "social" -> Palette.Mixed
-    "exercise", "outdoors" -> Palette.SettledDot
-    "travel", "transport" -> Palette.Night
-    TimeSpent.PRIVATE.lowercase() -> Palette.Line
-    else -> listOf(Palette.Tense, Palette.Mint, Palette.WoundUpDot, Palette.TealDeep)[Math.floorMod(group.lowercase().hashCode(), 4)]
+    "home" -> Color(0xFF9BB0C9)
+    "work" -> Color(0xFF4F6D9A)
+    "social" -> Color(0xFFD08AB0)
+    "exercise", "outdoors" -> Color(0xFF8AA05A)
+    TimeSpent.PRIVATE.lowercase(), TimeSpent.OTHER.lowercase() -> Palette.Line
+    else -> listOf(Color(0xFFB59B6D), Color(0xFF7F8C99), Color(0xFF6F9FB0), Color(0xFFA88BC9))[Math.floorMod(group.lowercase().hashCode(), 4)]
 }
 
 /**

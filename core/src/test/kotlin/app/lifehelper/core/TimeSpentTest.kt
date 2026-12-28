@@ -108,4 +108,17 @@ class TimeSpentTest {
         assertTrue(none.none { it.item.afterDay != null }, "no day prompts on an ordinary day")
         assertTrue(Matcher(kotlin.random.Random(1)).rank(library, Journal.matchContext(JournalState(), library, today, null, null)).none { it.item.afterDay != null })
     }
+
+    @Test fun `the timeline splits each day into the biggest groups and Other`() {
+        val state = TimeSpent.merge(JournalState(), listOf(
+            TimeDay(today - 2, mapOf("Home" to 900, "Work" to 480, "Private" to 60)),
+            TimeDay(today - 1, mapOf("Home" to 1000, "Social" to 200, "Shops" to 20)),
+        ))
+        val groups = TimeSpent.biggest(state, today - 7..today, n = 3)
+        assertEquals(listOf("Home", "Work", "Social"), groups)
+        val split = TimeSpent.splits(state, today - 7..today, groups)
+        assertEquals(listOf("Home" to 900, "Work" to 480, TimeSpent.OTHER to 60), split[0].parts)
+        assertEquals("Home 17 h, Social 3 h 20 and Shops 20 min.", TimeSpent.words(state, today - 1))
+        assertNull(TimeSpent.words(state, today))
+    }
 }
