@@ -102,6 +102,7 @@ object Sync {
         "moodLogs" to listOf("createdAt", "source"),
         "feelings" to listOf("id"),
         "panics" to listOf("id"),
+        "eatUrges" to listOf("id"),
         "thoughtRecords" to listOf("id"),
         "unpacks" to listOf("id"),
         "partnerQuestions" to listOf("questionId"),

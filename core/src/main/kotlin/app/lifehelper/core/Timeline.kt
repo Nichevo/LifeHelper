@@ -110,6 +110,7 @@ object Timeline {
             state.thoughtRecords.map { Tried(it.day, "Thought record") } +
             state.unpacks.map { Tried(it.day, "Unpack a feeling") } +
             state.panics.map { Tried(it.day, "Panic help") } +
+            state.eatUrges.map { Tried(it.day, "Urge to eat", EatingUrges.helped(it)) } +
             state.worry.ratings.map { Tried(it.day, "Worry map") }
         ).filter { it.day in range }.sortedWith(compareBy({ it.day }, { it.helped == null })).distinctBy { it.day to it.title }
 

@@ -227,6 +227,7 @@ object Reading {
         }
         val panics = state.panics.count { it.day > today - WINDOW_DAYS }
         if (panics >= 2) parts += "Panic help used $panics times in six weeks."
+        EatingUrges.pattern(state, today, WINDOW_DAYS)?.let(EatingUrges::describe)?.let { parts += it }
         if (parts.isEmpty()) return null
         val sources = listOf("Feeling words: " + words.sorted().joinToString(", ")) +
             recent.filter { it.body.isNotEmpty() }.sortedByDescending { it.createdAt }.take(12)

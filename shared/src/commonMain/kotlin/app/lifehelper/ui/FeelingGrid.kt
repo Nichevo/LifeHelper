@@ -257,7 +257,12 @@ fun FeelingCheckInCard(state: JournalState, today: Long, open: OpenCheckIn, onPa
                 CardTitle("How are you feeling?")
                 Hint(if (path.isEmpty()) "Tap the grid where you are. That's a whole check-in." else "Tap again any time to add to today's path.")
             }
-            TextButton(onClick = onPanic) { Text("Panic help", color = Palette.Tense, fontWeight = FontWeight.Bold) }
+            Column(horizontalAlignment = Alignment.End) {
+                TextButton(onClick = onPanic) { Text("Panic help", color = Palette.Tense, fontWeight = FontWeight.Bold) }
+                TextButton(onClick = { Navigation.request.value = Navigation.Practice(app.lifehelper.ui.screens.TOOL_EAT) }) {
+                    Text("Urge to eat", color = Palette.Tense, fontWeight = FontWeight.Bold)
+                }
+            }
         }
         FeelingGrid(path, onTap = { e, p -> open.tapped(e, p, today) }, selectedId = open.id.value)
         if (editing != null) CheckInSteps(state, editing, open, onPanic, onUnpack)

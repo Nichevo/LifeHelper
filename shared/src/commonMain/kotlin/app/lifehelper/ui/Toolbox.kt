@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import app.lifehelper.core.ItemType
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.screens.TOOL_CARDS
+import app.lifehelper.ui.screens.TOOL_EAT
 import app.lifehelper.ui.screens.TOOL_PARTNER
 import app.lifehelper.ui.screens.TOOL_THOUGHT
 import app.lifehelper.ui.screens.TOOL_UNPACK
@@ -66,6 +67,7 @@ object Toolbox {
         val partner = partnerName(state) ?: "your partner"
         val tools = listOfNotNull(
             ToolItem("go:panic", "Panic help", "A calm guide through a panic wave.", Need.CALM, ToolItem.Kind.TOOL, goes = Navigation.Panic),
+            ToolItem(TOOL_EAT, "Urge to eat", "When you want to eat because you're bored or stressed: look at the urge and choose.", Need.CALM, ToolItem.Kind.TOOL, 5),
             ToolItem("go:checkin", "Feeling check-in", "One tap on the feeling grid, on Today.", Need.FEELING, ToolItem.Kind.TOOL, goes = Navigation.CheckIn),
             ToolItem(TOOL_UNPACK, "Unpack a feeling", "What happened, the story, the body and the urge. Does it fit the facts?", Need.FEELING, ToolItem.Kind.TOOL, 5),
             ToolItem(TOOL_THOUGHT, "Thought record", "Catch a thought, spot the thinking trap, and find a fairer one.", Need.FEELING, ToolItem.Kind.TOOL, 5),

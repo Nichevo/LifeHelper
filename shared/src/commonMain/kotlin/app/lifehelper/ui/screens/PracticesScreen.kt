@@ -283,6 +283,7 @@ internal fun OpenTool(openId: String, onOpen: (String?) -> Unit) {
         openId == TOOL_CARDS -> ConversationCardsScreen(onBack = { onOpen(null) })
         openId == TOOL_PARTNER -> PartnerQuestionsScreen(onBack = { onOpen(null) })
         openId == TOOL_WORRY_MAP -> WorryMapScreen(onBack = { onOpen(null) })
+        openId == TOOL_EAT -> EatUrgeScreen(onBack = { onOpen(null) })
         openId.startsWith(TOOL_UNPACK) ->
             UnpackScreen(openId.removePrefix(TOOL_UNPACK).removePrefix(":").ifEmpty { null }, onBack = { onOpen(null) })
         open != null && open.type == ItemType.LEARN -> LearnDetail(open)

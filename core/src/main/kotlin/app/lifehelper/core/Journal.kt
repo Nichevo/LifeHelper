@@ -66,6 +66,8 @@ data class JournalState(
     /** Check-ins on the feeling grid, as many a day as wanted. */
     val feelings: List<FeelingCheck> = emptyList(),
     val panics: List<PanicLog> = emptyList(),
+    /** Urges to eat looked at with the Urge to eat tool. */
+    val eatUrges: List<EatUrge> = emptyList(),
     val thoughtRecords: List<ThoughtRecord> = emptyList(),
     val unpacks: List<Unpack> = emptyList(),
     /** Conversation cards starred with "Save to my list", as deck:index. */
