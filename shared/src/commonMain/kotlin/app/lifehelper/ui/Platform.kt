@@ -40,6 +40,9 @@ interface Platform {
     /** Me > Time from LifeData. The PC reads the files; the phone only shows what has come over by sync. */
     @Composable fun TimeCard() = TimeSpentCard(reader = null)
 
+    /** Me > Body stress from HealthDashboard. The PC adds the shared folder and the mood switch; the phone only shows what sync brought. */
+    @Composable fun HealthCard() = HealthDaysCard(exchange = null)
+
     /** Whether this device has home-screen widgets to set up. */
     val hasWidgets: Boolean get() = true
 

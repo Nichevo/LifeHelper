@@ -86,6 +86,8 @@ fun startData(protector: Protector = defaultProtector()): Ollama {
     Notes.load()
     TimeFeed.load()
     TimeFeed.readIfStale()
+    HealthExchange.load()
+    HealthExchange.tick()
     // Windows signing out or shutting down: let the last change finish writing.
     Runtime.getRuntime().addShutdownHook(Thread { Repo.close(timeoutMs = 3_000) })
     return ollama
@@ -177,6 +179,8 @@ fun main(args: Array<String>) {
                 if (ollama.state.value != Ollama.State.READY) ollama.refresh()
                 // New days from LifeData arrive overnight through Dropbox.
                 TimeFeed.readIfStale()
+                // Stress days from HealthDashboard, and the mood file when sharing is on.
+                HealthExchange.tick()
                 if (minutes % SYNC_EVERY_MIN == 0) SyncManager.syncNow()
             }
         }

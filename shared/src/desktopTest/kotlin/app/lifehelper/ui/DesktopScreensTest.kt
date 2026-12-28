@@ -101,7 +101,13 @@ class DesktopScreensTest {
             app.lifehelper.core.TimeDay(d, mapOf("Home" to 720, "Work" to if (d % 7 < 5) 470 else 0, "Social" to if (out) 190 else 25))
         }
         Repo.update { app.lifehelper.core.TimeSpent.merge(it, time) }
-        draw("patterns-over-time", 420, 2600) { androidx.compose.foundation.layout.Column { PatternsTab(Repo.state.value) } }
+        // Ring readings from HealthDashboard: more high stress on the harder days.
+        val body = (today - 21..today - 1).map { d ->
+            val hard = (app.lifehelper.core.Feelings.dayMood(Repo.state.value, d) ?: 5.0) < 4.5
+            app.lifehelper.core.HealthDay(d, stressMin = if (hard) 150 else 40, hrv = if (hard) 31 else 42, restingHr = 55, readiness = if (hard) 64 else 78)
+        }
+        Repo.update { app.lifehelper.core.Health.merge(it, body) }
+        draw("patterns-over-time", 420, 3600) { androidx.compose.foundation.layout.Column { PatternsTab(Repo.state.value) } }
         draw("feelings-over-time", 420, 1700) { androidx.compose.foundation.layout.Column { FeelingsWeekTab(Repo.state.value) } }
     }
 

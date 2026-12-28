@@ -118,6 +118,7 @@ object Sync {
         "journalLinks" to listOf("id"),
         "noteReadings" to listOf("id"),
         "timeDays" to listOf("day"),
+        "healthDays" to listOf("day"),
     )
 
     /** Lists whose order is the point, such as a ranking: merged whole, never record by record. */

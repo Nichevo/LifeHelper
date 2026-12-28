@@ -91,6 +91,7 @@ enum class MePage(val title: String, val group: Group) {
     PEOPLE("People in my life", Group.ABOUT),
     NOTES("Journal notes", Group.ABOUT),
     TIME("Time from LifeData", Group.ABOUT),
+    HEALTH("Body stress from HealthDashboard", Group.ABOUT),
     SETTINGS("Settings", Group.NONE),
     REMINDERS("Check-in reminders", Group.SETTINGS),
     WIDGETS("Home-screen widgets", Group.SETTINGS),

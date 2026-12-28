@@ -124,8 +124,7 @@ object TimeFeed {
      * files. Dropbox says where its folder is in info.json; otherwise the usual place is tried.
      */
     fun find(home: File = File(System.getProperty("user.home")), env: Map<String, String> = System.getenv()): File? {
-        val roots = (dropboxRoots(env) + File(home, "Dropbox")).distinct().filter { it.isDirectory }
-        return roots.asSequence()
+        return dropboxRoots(env, home).asSequence()
             .mapNotNull { File(it, "Apps").listFiles()?.toList() }
             .flatten()
             .map { File(it, "feed") }
@@ -135,12 +134,15 @@ object TimeFeed {
             .firstOrNull()
     }
 
-    private fun dropboxRoots(env: Map<String, String>): List<File> =
-        listOfNotNull(env["LOCALAPPDATA"], env["APPDATA"]).map { File(File(it, "Dropbox"), "info.json") }.filter { it.isFile }.flatMap { f ->
-            runCatching {
-                Json.parseToJsonElement(f.readText()).jsonObject.values.mapNotNull { acct ->
-                    acct.jsonObject["path"]?.jsonPrimitive?.contentOrNull?.let(::File)
-                }
-            }.getOrDefault(emptyList())
-        }
+    /** This PC's Dropbox folders: where Dropbox's info.json says, then the usual place. */
+    fun dropboxRoots(env: Map<String, String>, home: File): List<File> =
+        (
+            listOfNotNull(env["LOCALAPPDATA"], env["APPDATA"]).map { File(File(it, "Dropbox"), "info.json") }.filter { it.isFile }.flatMap { f ->
+                runCatching {
+                    Json.parseToJsonElement(f.readText()).jsonObject.values.mapNotNull { acct ->
+                        acct.jsonObject["path"]?.jsonPrimitive?.contentOrNull?.let(::File)
+                    }
+                }.getOrDefault(emptyList())
+            } + File(home, "Dropbox")
+            ).distinct().filter { it.isDirectory }
 }
