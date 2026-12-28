@@ -86,8 +86,7 @@ fun ToolsScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -> Un
         OpenTool(openId!!, onOpen)
     }
     when {
-        // A big PC window: the sidebar already names every tool, so the room goes to the tool,
-        // with what goes well with it on the right.
+        // A big PC window: the room goes to the tool, with what goes well with it on the right.
         isVeryWide() -> if (openId == null) {
             // Three groups to a row once the window has room for them, so the catalogue fills it.
             ScrollPane(
@@ -105,7 +104,10 @@ fun ToolsScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -> Un
                     state = openScroll,
                     padding = PaddingValues(24.dp),
                     maxWidth = 832.dp,
-                ) { opened() }
+                ) {
+                    BackLink("All tools") { Navigation.toolsNeed.value = null; onOpen(null) }
+                    opened()
+                }
                 if (open != null) {
                     ScrollPane(
                         Modifier.width(300.dp).fillMaxHeight().background(Palette.Card.copy(alpha = 0.45f)),

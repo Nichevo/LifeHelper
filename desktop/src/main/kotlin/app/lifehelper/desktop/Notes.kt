@@ -33,6 +33,8 @@ object Notes {
         val reading: Boolean = false,
         val notesRead: Int = 0,
         val readAt: Long = 0,
+        /** The newest journal note, shown again on Today. Like the rest of the text, only in memory. */
+        val latest: JournalNotes.Note? = null,
         /**
          * Ones to ask about: the rules or the model found a theme or a tone. Newest first. When
          * clear links are added for the person, only the unsure ones are here.
@@ -143,6 +145,12 @@ object Notes {
 
     private fun ignored(): Set<String> = Prefs.get(IGNORE_KEY)?.split('\n')?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
 
+    /** Reads the folder if it hasn't been read for a while. */
+    fun readIfStale() {
+        val v = _view.value
+        if (v.folder != null && !v.reading && System.currentTimeMillis() - v.readAt > REREAD_MS) read()
+    }
+
     /** Reads the folder again, then works out the suggestions. */
     fun read() {
         val folder = _view.value.folder ?: return
@@ -155,6 +163,7 @@ object Notes {
                     return@launch
                 }
                 notes = readFolder(folder, Repo.today() - _view.value.days)
+                _view.update { it.copy(latest = JournalNotes.latest(notes, Repo.today())) }
                 refresh().join()
                 _view.update { it.copy(reading = false, notesRead = notes.size, readAt = System.currentTimeMillis()) }
             } catch (e: Exception) {
@@ -273,6 +282,7 @@ object Notes {
             .take(MAX_NOTES)
             .toList()
 
+    private const val REREAD_MS = 10 * 60_000L
     private const val FOLDER_KEY = "notes.folder"
     private const val DAYS_KEY = "notes.days"
     private const val IGNORE_KEY = "notes.ignoredNames"

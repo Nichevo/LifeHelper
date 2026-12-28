@@ -12,15 +12,15 @@ import app.lifehelper.ui.screens.partnerName
 
 /**
  * What you need right now. Every tool, skill and learn card sits under one of these, and each has
- * its own colour on every screen, so the same kind of help always looks the same.
+ * its own colour on every screen, so the same kind of help always looks the same. [ink] is for text on [tint].
  */
-enum class Need(val title: String, val blurb: String, val color: Color, val tint: Color) {
-    CALM("Calm down now", "For when it's all too much, right now.", Color(0xFFC0705A), Color(0xFFFBE3DC)),
-    FEELING("Make sense of a feeling", "Untangle what you feel and the story behind it.", Color(0xFF7A6BB5), Color(0xFFE9E5F6)),
-    REFLECT("Reflect and write", "Questions, writing and looking back on the week.", Color(0xFF1F6F6B), Color(0xFFDCECEA)),
-    CONNECT("Talk and connect", "Before, during and after a talk with someone.", Color(0xFFB07A12), Color(0xFFFBEED2)),
-    UNDERSTAND("Understand me", "What the app has noticed about you.", Color(0xFF516B8F), Color(0xFFE1E9F3)),
-    LEARN("Learn", "Short ideas behind the tools.", Color(0xFF3F8F5A), Color(0xFFE5EFDC)),
+enum class Need(val title: String, val blurb: String, val color: Color, val tint: Color, val ink: Color) {
+    CALM("Calm down now", "For when it's all too much, right now.", Color(0xFFC0705A), Color(0xFFFBE3DC), Color(0xFF8A3B22)),
+    FEELING("Make sense of a feeling", "Untangle what you feel and the story behind it.", Color(0xFF7A6BB5), Color(0xFFE9E5F6), Color(0xFF4B3B8F)),
+    REFLECT("Reflect and write", "Questions, writing and looking back on the week.", Color(0xFF1F6F6B), Color(0xFFDCECEA), Color(0xFF16524F)),
+    CONNECT("Talk and connect", "Before, during and after a talk with someone.", Color(0xFFB07A12), Color(0xFFFBEED2), Color(0xFF7A5A12)),
+    UNDERSTAND("Understand me", "What the app has noticed about you.", Color(0xFF516B8F), Color(0xFFE1E9F3), Color(0xFF3B4F66)),
+    LEARN("Learn", "Short ideas behind the tools.", Color(0xFF3F8F5A), Color(0xFFE5EFDC), Color(0xFF2C6A40)),
 }
 
 /** One thing in the toolbox. */
@@ -98,6 +98,13 @@ object Toolbox {
             Navigation.Panic -> Navigation.panic.value = "app"
             else -> Navigation.request.value = goes
         }
+    }
+
+    /** What the desk keeps close: pinned tools, then recent ones, then a few to start from. Not what the desk already shows. */
+    fun withinReach(items: List<ToolItem>, pinned: List<String>, recent: List<String>, max: Int = 5): List<ToolItem> {
+        val byId = items.associateBy { it.id }
+        return (listOf("slow-breathing") + pinned + recent + listOf(TOOL_UNPACK, TOOL_CARDS, TOOL_WORRY_MAP)).distinct()
+            .mapNotNull { byId[it] }.filter { it.goes != Navigation.CheckIn && it.goes != Navigation.Panic }.take(max)
     }
 
     fun isPinned(id: String): Boolean = id in Repo.state.value.settings.pinnedTools

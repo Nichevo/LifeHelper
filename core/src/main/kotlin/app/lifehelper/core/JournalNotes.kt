@@ -71,12 +71,32 @@ object JournalNotes {
     private val frontDate = Regex("^(?:date|created|day):\\s*\"?(\\d{4}-\\d{2}-\\d{2})", setOf(RegexOption.MULTILINE, RegexOption.IGNORE_CASE))
 
     /** The day a note is about: a date in its name, else one in its front matter, else when it last changed. */
-    fun dayOf(note: Note): Long {
+    fun dayOf(note: Note): Long = datedDay(note) ?: note.modifiedDay
+
+    /** The date a note carries in its name, front matter or folder, as journal notes do. Null when it has none. */
+    fun datedDay(note: Note): Long? {
         fun parse(m: MatchResult?): Long? = m?.let { runCatching { LocalDate.parse(it.groupValues[0].takeLast(10)).toEpochDay() }.getOrNull() }
         return parse(datePattern.find(note.title))
             ?: frontMatter(note.text)?.let { parse(frontDate.find(it)?.let { m -> datePattern.find(m.value) }) }
             ?: parse(datePattern.find(note.path))
-            ?: note.modifiedDay
+    }
+
+    /**
+     * The newest journal note with something in it. Notes that carry a date come first, so a
+     * shopping list edited today doesn't stand in for the journal.
+     */
+    fun latest(notes: List<Note>, today: Long): Note? {
+        val written = notes.filter { dayOf(it) <= today && peek(it).isNotEmpty() }
+        return written.filter { datedDay(it) != null }.maxWithOrNull(compareBy({ dayOf(it) }, { it.modifiedDay }))
+            ?: written.maxByOrNull { it.modifiedDay }
+    }
+
+    private val heading = Regex("(?m)^ {0,3}#{1,6}[ \\t].*$")
+
+    /** The first lines of a note without its headings, cut at a whole word. */
+    fun peek(note: Note, max: Int = 220): String {
+        val t = body(heading.replace(note.text, "")).split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
+        return if (t.length <= max) t else t.take(max).substringBeforeLast(' ').trimEnd(',', ';', ':') + "…"
     }
 
     private fun frontMatter(text: String): String? {

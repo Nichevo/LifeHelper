@@ -4,6 +4,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +49,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.core.FeelingCheck
@@ -70,6 +78,14 @@ fun quadrantInk(q: Quadrant): Color = when (q) {
     Quadrant.SETTLED -> Palette.SettledInk
 }
 
+/** The same four areas as solid dots. */
+fun quadrantDot(q: Quadrant): Color = when (q) {
+    Quadrant.WOUND_UP -> Palette.WoundUpDot
+    Quadrant.LIT_UP -> Palette.LitUpDot
+    Quadrant.LOW -> Palette.LowDot
+    Quadrant.SETTLED -> Palette.SettledDot
+}
+
 /** "5:45 pm" from minutes after midnight. */
 fun timeLabel(minute: Int): String {
     val h = minute / 60
@@ -82,7 +98,8 @@ fun nowMinute(): Int = LocalTime.now().let { it.hour * 60 + it.minute }
 
 /**
  * The energy x pleasantness grid. A tap anywhere reports a spot from -100 to 100 on both axes.
- * [path] is drawn as numbered dots joined in time order.
+ * [path] is drawn as numbered dots joined in time order. With [fill] the grid takes the whole
+ * height it's given, edge to edge, and [earlier] check-ins show as small dots behind today's.
  */
 @Composable
 fun FeelingGrid(
@@ -91,14 +108,17 @@ fun FeelingGrid(
     modifier: Modifier = Modifier,
     selectedId: String? = null,
     compact: Boolean = false,
+    fill: Boolean = false,
+    earlier: List<FeelingCheck> = emptyList(),
 ) {
+    val plain = compact || fill
     val tap by rememberUpdatedState(onTap)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (!compact) Text("More energy", fontSize = 11.sp, color = Palette.Muted, modifier = Modifier.align(Alignment.CenterHorizontally))
+        if (!plain) Text("More energy", fontSize = 11.sp, color = Palette.Muted, modifier = Modifier.align(Alignment.CenterHorizontally))
         BoxWithConstraints(
-            Modifier.fillMaxWidth().aspectRatio(if (compact) 1.6f else 1.15f)
+            (if (fill) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth().aspectRatio(if (compact) 1.6f else 1.15f)
                 .clip(RoundedCornerShape(16.dp))
-                .border(1.dp, Palette.Line, RoundedCornerShape(16.dp))
+                .border(1.dp, Palette.Line, RoundedCornerShape(16.dp)))
                 .semantics { contentDescription = "Feeling grid. Tap where you are: up for more energy, right for more pleasant." }
                 .pointerInput(Unit) {
                     detectTapGestures { o ->
@@ -113,18 +133,29 @@ fun FeelingGrid(
             val h = maxHeight
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.weight(1f)) {
-                    QuadrantCell(Quadrant.WOUND_UP, Modifier.weight(1f), compact, Alignment.TopStart)
-                    QuadrantCell(Quadrant.LIT_UP, Modifier.weight(1f), compact, Alignment.TopEnd)
+                    QuadrantCell(Quadrant.WOUND_UP, Modifier.weight(1f), compact, Alignment.TopStart, fill)
+                    QuadrantCell(Quadrant.LIT_UP, Modifier.weight(1f), compact, Alignment.TopEnd, fill)
                 }
                 Row(Modifier.weight(1f)) {
-                    QuadrantCell(Quadrant.LOW, Modifier.weight(1f), compact, Alignment.BottomStart)
-                    QuadrantCell(Quadrant.SETTLED, Modifier.weight(1f), compact, Alignment.BottomEnd)
+                    QuadrantCell(Quadrant.LOW, Modifier.weight(1f), compact, Alignment.BottomStart, fill)
+                    QuadrantCell(Quadrant.SETTLED, Modifier.weight(1f), compact, Alignment.BottomEnd, fill)
                 }
             }
             Canvas(Modifier.fillMaxSize()) {
-                val dash = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))
-                drawLine(Palette.Line, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 2f, pathEffect = dash)
-                drawLine(Palette.Line, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 2f, pathEffect = dash)
+                if (fill) {
+                    val gap = 3.dp.toPx()
+                    drawLine(Palette.Card, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), gap)
+                    drawLine(Palette.Card, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), gap)
+                } else {
+                    val dash = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))
+                    drawLine(Palette.Line, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 2f, pathEffect = dash)
+                    drawLine(Palette.Line, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 2f, pathEffect = dash)
+                }
+                earlier.forEach { c ->
+                    val o = Offset((c.pleasant + 100) / 200f * size.width, (1 - (c.energy + 100) / 200f) * size.height)
+                    drawCircle(Palette.Card, 9.dp.toPx(), o)
+                    drawCircle(quadrantDot(c.quadrant), 7.dp.toPx(), o)
+                }
                 val pts = path.map { Offset((it.pleasant + 100) / 200f * size.width, (1 - (it.energy + 100) / 200f) * size.height) }
                 pts.zipWithNext().forEach { (a, b) -> drawLine(Palette.TealDeep.copy(alpha = 0.55f), a, b, 5f) }
             }
@@ -141,7 +172,7 @@ fun FeelingGrid(
                 ) { Text("${i + 1}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold) }
             }
         }
-        if (!compact) {
+        if (!plain) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Unpleasant", fontSize = 11.sp, color = Palette.Muted)
                 Text("Less energy", fontSize = 11.sp, color = Palette.Muted)
@@ -152,11 +183,11 @@ fun FeelingGrid(
 }
 
 @Composable
-private fun QuadrantCell(q: Quadrant, modifier: Modifier, compact: Boolean, align: Alignment) {
-    Box(modifier.fillMaxSize().background(quadrantColor(q)).padding(10.dp), contentAlignment = align) {
+private fun QuadrantCell(q: Quadrant, modifier: Modifier, compact: Boolean, align: Alignment, large: Boolean) {
+    Box(modifier.fillMaxSize().background(quadrantColor(q)).padding(if (large) 18.dp else 10.dp), contentAlignment = align) {
         Column(horizontalAlignment = if (align == Alignment.TopEnd || align == Alignment.BottomEnd) Alignment.End else Alignment.Start) {
-            Text(q.label, color = quadrantInk(q), fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 12.sp else 14.sp)
-            if (!compact) Text(q.hint, color = quadrantInk(q), fontSize = 11.sp)
+            Text(q.label, color = quadrantInk(q), fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 12.sp else if (large) 17.sp else 14.sp)
+            if (!compact) Text(q.hint, color = quadrantInk(q), fontSize = if (large) 12.5.sp else 11.sp, textAlign = if (align == Alignment.TopEnd || align == Alignment.BottomEnd) TextAlign.End else TextAlign.Start)
         }
     }
 }
@@ -168,23 +199,58 @@ fun peopleTags(state: JournalState): List<String> =
     state.profile.people.map { it.name } +
         roleTags.filter { (role, _) -> state.profile.people.count { it.role == role } != 1 }.map { it.second }
 
+/** Which of today's check-ins is open and how far through its steps. Held by the screen, so changing layout keeps it. */
+class OpenCheckIn(val id: MutableState<String?>, val step: MutableIntState) {
+    fun open(check: String) { id.value = check; step.intValue = 1 }
+    fun close() { id.value = null }
+
+    /** Saves a check-in at a spot on the grid, now, and opens its steps. */
+    fun tapped(energy: Int, pleasant: Int, today: Long) {
+        val check = FeelingCheck(
+            id = UUID.randomUUID().toString(),
+            day = today,
+            minute = nowMinute(),
+            createdAt = System.currentTimeMillis(),
+            energy = energy,
+            pleasant = pleasant,
+        )
+        Repo.update { Feelings.add(it, check) }
+        open(check.id)
+    }
+}
+
+@Composable
+fun rememberOpenCheckIn(): OpenCheckIn {
+    val id = rememberSaveable { mutableStateOf<String?>(null) }
+    val step = rememberSaveable { mutableIntStateOf(1) }
+    return remember(id, step) { OpenCheckIn(id, step) }
+}
+
+/** The optional steps after a tap on the grid: a word and how strong, what's going on, then what it's telling you. */
+@Composable
+private fun CheckInSteps(state: JournalState, editing: FeelingCheck, open: OpenCheckIn, onPanic: () -> Unit, onUnpack: (String) -> Unit) {
+    fun change(f: (FeelingCheck) -> FeelingCheck) = Repo.update { Feelings.update(it, editing.id, f) }
+    when (open.step.intValue) {
+        1 -> WordStep(editing, ::change, onNext = { open.step.intValue = 2 }, onDone = open::close)
+        2 -> ContextStep(state, editing, ::change, onPanic, onSave = {
+            if (Feelings.find(editing.word) != null) open.step.intValue = 3 else open.close()
+        })
+        else -> FeelingCardView(editing, ::change, onUnpack = { onUnpack(editing.id) }, onDone = open::close)
+    }
+    TextButton(onClick = {
+        Repo.update { Feelings.delete(it, editing.id) }
+        open.close()
+    }) { Text("Delete this check-in", color = Palette.Muted) }
+}
+
 /**
  * Today's feeling check-in: tap the grid to save a time-stamped check-in at once.
  * A word, strength, context and body are optional steps after that.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FeelingCheckInCard(state: JournalState, today: Long, onPanic: () -> Unit, onUnpack: (String) -> Unit) {
-    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
-    var step by rememberSaveable { mutableStateOf(1) }
+fun FeelingCheckInCard(state: JournalState, today: Long, open: OpenCheckIn, onPanic: () -> Unit, onUnpack: (String) -> Unit) {
     val path = Feelings.dayPath(state, today)
-    val editing = path.firstOrNull { it.id == editingId }
-
-    fun change(f: (FeelingCheck) -> FeelingCheck) {
-        val id = editingId ?: return
-        Repo.update { Feelings.update(it, id, f) }
-    }
-
+    val editing = path.firstOrNull { it.id == open.id.value }
     LhCard {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -193,49 +259,70 @@ fun FeelingCheckInCard(state: JournalState, today: Long, onPanic: () -> Unit, on
             }
             TextButton(onClick = onPanic) { Text("Panic help", color = Palette.Tense, fontWeight = FontWeight.Bold) }
         }
-        FeelingGrid(path, onTap = { e, p ->
-            val check = FeelingCheck(
-                id = UUID.randomUUID().toString(),
-                day = today,
-                minute = nowMinute(),
-                createdAt = System.currentTimeMillis(),
-                energy = e,
-                pleasant = p,
-            )
-            Repo.update { Feelings.add(it, check) }
-            editingId = check.id
-            step = 1
-        }, selectedId = editingId)
-
-        if (editing != null) {
-            when (step) {
-                1 -> WordStep(editing, ::change, onNext = { step = 2 }, onDone = { editingId = null })
-                2 -> ContextStep(state, editing, ::change, onPanic, onSave = {
-                    step = if (Feelings.find(editing.word) != null) 3 else 1
-                    if (step == 1) editingId = null
-                })
-                else -> FeelingCardView(editing, ::change, onUnpack = { onUnpack(editing.id) }, onDone = { editingId = null })
-            }
-            TextButton(onClick = {
-                Repo.update { Feelings.delete(it, editing.id) }
-                editingId = null
-            }) { Text("Delete this check-in", color = Palette.Muted) }
-        }
+        FeelingGrid(path, onTap = { e, p -> open.tapped(e, p, today) }, selectedId = open.id.value)
+        if (editing != null) CheckInSteps(state, editing, open, onPanic, onUnpack)
 
         if (path.isNotEmpty()) {
             Hint("Today, ${path.size} check-in${if (path.size == 1) "" else "s"}")
             path.forEachIndexed { i, c ->
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable { editingId = c.id; step = 1 },
+                    Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable { open.open(c.id) },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Box(Modifier.size(22.dp).background(Palette.TealDeep, CircleShape), contentAlignment = Alignment.Center) {
-                        Text("${i + 1}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
+                    PathNumber(i + 1)
                     Text(timeLabel(c.minute), fontSize = 13.sp, color = Palette.Muted, modifier = Modifier.width(64.dp))
                     Text(c.label(), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = quadrantInk(c.quadrant))
                     c.tags.firstOrNull()?.let { Text(Feelings.tagText(it), fontSize = 13.sp, color = Palette.Muted) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PathNumber(n: Int) {
+    Box(Modifier.size(22.dp).background(Palette.TealDeep, CircleShape), contentAlignment = Alignment.Center) {
+        Text("$n", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/**
+ * The same check-in as a whole panel on the PC's desk: the grid fills it, with the last seven
+ * days as dots. After a tap the grid makes room below for the optional steps.
+ */
+@Composable
+fun FeelingPanel(state: JournalState, today: Long, open: OpenCheckIn, onPanic: () -> Unit, onUnpack: (String) -> Unit, modifier: Modifier = Modifier) {
+    val path = Feelings.dayPath(state, today)
+    val editing = path.firstOrNull { it.id == open.id.value }
+    val earlier = remember(state.feelings, today) { state.feelings.filter { it.day in (today - 6) until today } }
+    Column(modifier.clip(RoundedCornerShape(22.dp)).background(Palette.Card)) {
+        Column(Modifier.padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 14.dp)) {
+            CardTitle("How are you, right now?")
+            Hint(if (earlier.isEmpty()) "Tap a spot. That's a whole check-in." else "Tap a spot. The small dots are your last seven days.")
+        }
+        FeelingGrid(
+            path, onTap = { e, p -> open.tapped(e, p, today) }, selectedId = open.id.value, fill = true, earlier = earlier,
+            modifier = Modifier.weight(if (editing != null) 0.8f else 1f),
+        )
+        if (editing != null) {
+            ScrollPane(Modifier.weight(1f).fillMaxWidth(), padding = PaddingValues(horizontal = 22.dp, vertical = 16.dp), spacing = 12.dp) {
+                CheckInSteps(state, editing, open, onPanic, onUnpack)
+            }
+        } else if (path.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                path.forEachIndexed { i, c ->
+                    Row(
+                        Modifier.clip(RoundedCornerShape(50)).background(Palette.Ground).tappable { open.open(c.id) }.padding(start = 5.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        PathNumber(i + 1)
+                        Text(c.label(), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = quadrantInk(c.quadrant))
+                        Text(timeLabel(c.minute), fontSize = 12.sp, color = Palette.Muted)
+                    }
                 }
             }
         }

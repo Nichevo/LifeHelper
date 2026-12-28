@@ -18,6 +18,8 @@ object Palette {
     val TealSoft = Color(0xFFE3EFEC)
     val TealDeep = Color(0xFF16524F)
     val Night = Color(0xFF1F3A44)
+    /** Blocks and picked items that sit on [Night]. */
+    val NightRaised = Color(0xFF2F5560)
     val Mint = Color(0xFF9FD3CC)
     val NightText = Color(0xFFF3F7F8)
     val NightMuted = Color(0xFFB9CCD1)
@@ -33,6 +35,12 @@ object Palette {
     val LitUpInk = Color(0xFF7A5A12)
     val LowInk = Color(0xFF3B4F66)
     val SettledInk = Color(0xFF1D5A52)
+
+    // Feeling grid dots
+    val WoundUpDot = Color(0xFFD9775B)
+    val LitUpDot = Color(0xFFD4A32B)
+    val LowDot = Color(0xFF6E8DB4)
+    val SettledDot = Color(0xFF3F9F8C)
 }
 
 private val colors = lightColorScheme(

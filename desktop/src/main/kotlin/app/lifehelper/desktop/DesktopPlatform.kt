@@ -1,5 +1,12 @@
 package app.lifehelper.desktop
 
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CoroutineScope
+import app.lifehelper.ui.NotePeek
+import app.lifehelper.core.ObsidianLinks
+import app.lifehelper.core.JournalNotes
+import androidx.compose.runtime.produceState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -110,6 +117,37 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
     }
 
     @Composable override fun NotesCard() = JournalNotesCard(this)
+
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Windows can take a moment to start Obsidian, so it's asked off the window's thread. */
+    private fun openInObsidian(link: String) {
+        toast("Opening Obsidian…")
+        background.launch { if (!Obsidian.open(link)) toast("Couldn't open Obsidian. Is it installed on this PC?") }
+    }
+
+    @Composable override fun noteWriter(): ((String) -> Unit)? {
+        val folder = Notes.view.collectAsState().value.folder
+        val vault by produceState<File?>(null, folder) { value = withContext(Dispatchers.IO) { folder?.let(Obsidian::vaultOf) } }
+        val into = vault ?: return null
+        return { question -> folder?.let { openInObsidian(Obsidian.newNoteLink(into, it, question, Repo.today())) } }
+    }
+
+    @Composable override fun lastNote(): NotePeek? {
+        val view by Notes.view.collectAsState()
+        // Looks again now and then while it's on show, so a note written since turns up.
+        LaunchedEffect(view.folder) {
+            while (true) {
+                Notes.readIfStale()
+                delay(60_000)
+            }
+        }
+        val folder = view.folder ?: return null
+        val note = view.latest ?: return null
+        return remember(folder, note) {
+            NotePeek(JournalNotes.dayOf(note), JournalNotes.peek(note, max = 400)) { openInObsidian(ObsidianLinks.open(File(folder, note.path).absolutePath)) }
+        }
+    }
 
     /** Saves, syncs and closes the app. Set by the window. */
     @Volatile var quit: () -> Unit = {}

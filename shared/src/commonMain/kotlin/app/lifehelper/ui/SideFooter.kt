@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -18,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,7 +26,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** What the sync line at the bottom of the sidebar says, such as "Synced 12:50". */
+/** What the sync line beside the tabs says, such as "Synced 12:50". */
 @Composable
 internal fun syncShort(): String {
     val setup by SyncManager.setup.collectAsState()
@@ -50,51 +47,22 @@ private fun shortWhen(ms: Long): String {
 }
 
 /** Opens Sync, and syncs straight away when sync is set up. */
-private fun openSync() {
+internal fun openSync() {
     if (SyncManager.setup.value?.connected == true) SyncManager.syncNow()
     Navigation.request.value = Navigation.Me(MePage.SYNC)
 }
 
-private fun openSettings() {
+internal fun openSettings() {
     Navigation.request.value = Navigation.Me(MePage.SETTINGS)
 }
 
 @Composable
-private fun inSettings(tab: Tab): Boolean {
+internal fun inSettings(tab: Tab): Boolean {
     val page by Navigation.mePage.collectAsState()
     return tab == Tab.ME && (page == MePage.SETTINGS || page.group == MePage.Group.SETTINGS)
 }
 
-/** Settings and the sync line, kept in view at the bottom of the PC sidebar. */
-@Composable
-internal fun SideFooter(tab: Tab) {
-    val settingsOpen = inSettings(tab)
-    val page by Navigation.mePage.collectAsState()
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-        FooterRow("⚙", "Settings", settingsOpen && page != MePage.SYNC, ::openSettings)
-        FooterRow("⟳", syncShort(), tab == Tab.ME && page == MePage.SYNC, ::openSync)
-    }
-}
-
-@Composable
-private fun FooterRow(icon: String, text: String, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-            .background(if (selected) Palette.TealSoft else Color.Transparent)
-            .tappable(onClick).padding(horizontal = 10.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(icon, fontSize = 15.sp, color = if (selected) Palette.TealDeep else Palette.Muted, modifier = Modifier.width(16.dp), textAlign = TextAlign.Center)
-        Text(
-            text, fontSize = 13.sp,
-            color = if (selected) Palette.TealDeep else Palette.Ink,
-            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Normal,
-        )
-    }
-}
-
-/** The same two, small, at the bottom of the narrower window's rail. */
+/** Settings and the sync line, kept in view at the bottom of the smaller window's rail. */
 @Composable
 internal fun RailFooter(tab: Tab) {
     val settingsOpen = inSettings(tab)
