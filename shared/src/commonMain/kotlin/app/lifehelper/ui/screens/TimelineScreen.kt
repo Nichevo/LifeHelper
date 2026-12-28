@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.sp
 import app.lifehelper.core.Desk
 import app.lifehelper.core.Feelings
 import app.lifehelper.core.Quadrant
+import app.lifehelper.core.Health
 import app.lifehelper.core.TimeSpent
 import app.lifehelper.ui.groupColor
 import app.lifehelper.core.Timeline
@@ -202,6 +203,10 @@ private fun LanesCard(lanes: Timeline.Lanes, day: Long, marked: Set<Long>, onPic
             // Only for someone whose location app sends their days, so Mood keeps its room otherwise.
             if (lanes.time.isNotEmpty()) Lane("Your time", if (short) null else "From LifeData", Modifier.height(if (short) 40.dp else 50.dp)) {
                 Canvas(Modifier.fillMaxSize().padding(vertical = 6.dp)) { drawTime(range, lanes.time) }
+            }
+            // Only for someone whose ring readings come from HealthDashboard.
+            if (lanes.body.isNotEmpty()) Lane("Body stress", if (short) null else "From your ring", Modifier.height(if (short) 40.dp else 56.dp)) {
+                Canvas(Modifier.fillMaxSize().padding(top = 8.dp)) { drawBody(range, lanes.body, lanes.bodyHigh) }
             }
             Row(Modifier.fillMaxWidth()) {
                 Column(Modifier.width(LaneLabels)) {
@@ -375,6 +380,28 @@ private fun DrawScope.drawTime(range: Timeline.Range, time: List<TimeSpent.Split
     }
 }
 
+/**
+ * High-stress minutes a day from the ring, or a week's average once days would be too thin to see.
+ * Kept to blue-greys so it is never read as how stressed the person said they felt.
+ */
+private fun DrawScope.drawBody(range: Timeline.Range, body: Map<Long, Int>, high: Int) {
+    val each = if (size.width / range.days >= 4.dp.toPx()) 1 else 7
+    val slot = size.width / range.days * each
+    val gap = minOf(3.dp.toPx(), slot * 0.25f)
+    val wide = minOf(slot - gap, 44.dp.toPx())
+    // Twice a high day fills the lane, so a high day sits about halfway.
+    val top = (high * 2).coerceAtLeast(1).toFloat()
+    body.entries.groupBy { (it.key - range.first) / each }.forEach { (i, days) ->
+        val m = days.map { it.value }.average()
+        val tall = maxOf((m / top).toFloat().coerceAtMost(1f) * size.height, 2.dp.toPx())
+        val x = slot * i + (slot - wide) / 2
+        val round = minOf(3.dp.toPx(), wide / 2)
+        drawRoundRect(if (m >= high) BodyHigh else BodyLight, Offset(x, size.height - tall), Size(wide, tall), CornerRadius(round))
+    }
+}
+
+internal val BodyHigh = Color(0xFF4E5D78)
+internal val BodyLight = Color(0xFFB7C1D1)
 private val StressLight = Color(0xFFE3AE9C)
 private val HereBar = Color(0xFF8FA6AE)
 private val TriedBack = Color(0xFFE9E5F6)
@@ -421,6 +448,7 @@ private fun Legend(lanes: Timeline.Lanes, modifier: Modifier) {
                 Spacer(Modifier.weight(1f))
                 if (!ownLine) timeItems()
                 fun DrawScope.bar(color: Color) = drawRoundRect(color, Offset(center.x - 3.dp.toPx(), 0f), Size(6.dp.toPx(), size.height), CornerRadius(3.dp.toPx()))
+                if (lanes.body.isNotEmpty()) LegendItem("High body stress") { bar(BodyHigh) }
                 if (lanes.written.any { it.notes > 0 }) LegendItem("Obsidian note") { bar(Palette.Night) }
                 if (lanes.written.any { it.here > 0 }) LegendItem("Written here") { bar(HereBar) }
             }
@@ -547,6 +575,7 @@ private fun DayPanel(lanes: Timeline.Lanes, day: Long, today: Long, onPick: (Lon
                     }
                 }
                 TimeSpent.words(state, day)?.let { Part("Where the day went") { Said(it) } }
+                Health.dayLine(state, day, lanes.bodyHigh)?.let { Part("Your body") { Said(it) } }
                 if (story.who.isNotEmpty()) Part("Who came up") {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         story.who.forEach { (id, name, tone) ->

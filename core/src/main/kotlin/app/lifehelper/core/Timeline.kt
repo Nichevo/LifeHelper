@@ -141,11 +141,15 @@ object Timeline {
         val time: List<TimeSpent.Split> = emptyList(),
         /** The groups [time] names, biggest first. */
         val timeGroups: List<String> = emptyList(),
+        /** Minutes of high stress the ring counted each day, from HealthDashboard. */
+        val body: Map<Long, Int> = emptyMap(),
+        /** Days over this many minutes are high for this person, drawn darker. */
+        val bodyHigh: Int = Health.HIGH_FLOOR,
     ) {
         /** Every day with something to show, oldest first. */
         val busy: List<Long> = (
             mood.map { it.day } + stress.keys + goingOn.flatMap { listOf(it.from, it.to) } + who.flatMap { p -> p.meetings.map { it.day } } +
-                tried.map { it.day } + written.map { it.day } + time.map { it.day }
+                tried.map { it.day } + written.map { it.day } + time.map { it.day } + body.keys
             ).distinct().sorted()
     }
 
@@ -160,7 +164,11 @@ object Timeline {
             goingOn(state, range), who(state, library, range, people), tried(state, library, range), written(state, range),
         ).let { l ->
             val groups = TimeSpent.biggest(state, range.first..range.last)
-            l.copy(time = TimeSpent.splits(state, range.first..range.last, groups), timeGroups = groups)
+            l.copy(
+                time = TimeSpent.splits(state, range.first..range.last, groups), timeGroups = groups,
+                body = state.healthDays.filter { it.day in range.first..range.last && it.stressMin != null }.associate { it.day to it.stressMin!! },
+                bodyHigh = Health.highStress(state, today),
+            )
         }
     }
 

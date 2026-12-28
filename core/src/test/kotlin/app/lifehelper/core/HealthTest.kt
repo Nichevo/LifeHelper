@@ -85,6 +85,17 @@ class HealthTest {
         assertTrue(Health.find(JournalState(), today).isEmpty())
     }
 
+    @Test fun `a high day is high for this person, never under an hour`() {
+        val calm = (1L..20L).map { HealthDay(today - it, stressMin = 10 + it.toInt()) }
+        assertEquals(Health.HIGH_FLOOR, Health.highStress(Health.merge(JournalState(), calm), today))
+        val busy = (1L..20L).map { HealthDay(today - it, stressMin = 60 + 10 * it.toInt()) }
+        val s = Health.merge(JournalState(), busy)
+        assertEquals(220, Health.highStress(s, today))
+        assertTrue(Health.dayLine(s, today - 20, 220)!!.endsWith("than most of your days."))
+        assertFalse(Health.dayLine(s, today - 1, 220)!!.contains("most of your days"))
+        assertNull(Health.dayLine(s, today, 220))
+    }
+
     @Test fun `when most days sit at the harder end, the middle counts as harder`() {
         var state = JournalState()
         val days = (1L..12L).map { i ->
