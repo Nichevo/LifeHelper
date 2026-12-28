@@ -70,6 +70,52 @@ object TimeSpent {
         else -> "${minutes / 60} h ${"%02d".format(minutes % 60)}"
     }
 
+    // --- What yesterday looked like ---
+
+    private val SOCIAL = setOf("social", "friends", "people")
+    private val WORK = setOf("work", "study", "school", "uni")
+    private val HOME = setOf("home")
+    private val EXERCISE = setOf("exercise", "sport", "gym", "fitness", "outdoors")
+
+    private fun TimeDay.sum(names: Set<String>) = minutes.entries.filter { it.key.lowercase() in names }.sumOf { it.value }
+
+    private fun median(xs: List<Int>): Int? = xs.sorted().takeIf { it.isNotEmpty() }?.let { it[(it.size - 1) / 2] }
+
+    /**
+     * What yesterday looked like, from its file, against the person's own usual over the four
+     * weeks before it. Each shape comes with the reason shown beside a prompt. Empty when
+     * yesterday hasn't come in.
+     */
+    fun shapes(state: JournalState, today: Long): Map<DayShape, String> {
+        val byDay = state.timeDays.associateBy { it.day }
+        val y = byDay[today - 1] ?: return emptyMap()
+        val before = state.timeDays.filter { it.day in (today - 29)..(today - 2) }
+        val usual = before.size >= 5
+        val out = linkedMapOf<DayShape, String>()
+
+        val social = y.sum(SOCIAL)
+        val usualSocial = median(before.map { it.sum(SOCIAL) }) ?: 0
+        if (social >= 180 && (!usual || social >= usualSocial * 3 / 2)) out[DayShape.LONG_SOCIAL] = "yesterday had ${hours(social)} with people"
+
+        val work = y.sum(WORK)
+        val usualWork = median(before.map { it.sum(WORK) }.filter { it > 0 })
+        if (work >= 570 || (usualWork != null && work >= 480 && work >= usualWork + 120)) out[DayShape.LONG_WORK] = "yesterday had ${hours(work)} at work"
+
+        val total = y.minutes.values.sum()
+        val home = y.sum(HOME)
+        if (total >= 1200 && home >= total * 23 / 25) out[DayShape.STAYED_HOME] = "you were home all of yesterday"
+        else if (total >= 1200 && home < total / 2) out[DayShape.OUT_ALL_DAY] = "you were away from home ${hours(total - home)} yesterday"
+
+        val last3 = (today - 3..today - 1).map { byDay[it] }
+        if (usual && usualSocial >= 60 && last3.all { it != null && it.sum(SOCIAL) < 30 }) {
+            out[DayShape.QUIET_DAYS] = "the last three days had little time with people"
+        }
+
+        val moved = y.sum(EXERCISE)
+        if (moved >= 30) out[DayShape.MOVED] = "yesterday had ${hours(moved)} of exercise"
+        return out
+    }
+
     // --- Time and how you felt ---
 
     /**

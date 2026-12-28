@@ -54,7 +54,7 @@ class TimeOfDayTest {
         assertTrue(evening.none { it.time == PromptTime.MORNING })
         assertTrue(evening.any { it.time == PromptTime.LATER })
         // No hour given: everything, as before.
-        assertEquals(prompts.size, Matcher(Random(1)).rank(library, ctx).size)
+        assertEquals(prompts.count { it.afterDay == null }, Matcher(Random(1)).rank(library, ctx).size, "prompts for a day shape wait for that day")
     }
 
     @Test fun widgetPromptFitsTheHour() {

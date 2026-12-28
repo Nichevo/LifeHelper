@@ -14757,5 +14757,213 @@
         "weight": 0.7
       }
     ]
+  },
+  {
+    "id": "day-social-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "positive-psychology",
+    "text": "Yesterday was a big day with people. Who left you feeling most like yourself, and what did they do that helped?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 1,
+    "choices": [
+      "They really listened",
+      "We laughed a lot",
+      "Easy, quiet company",
+      "Honestly, no one"
+    ],
+    "afterDay": "long-social"
+  },
+  {
+    "id": "day-social-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "energy-accounting",
+    "text": "After all that time with people yesterday, how full is your social battery now?",
+    "themes": [
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Still buzzing",
+      "About half",
+      "Running on empty",
+      "I need a quiet day"
+    ],
+    "practice": "sensory-break",
+    "afterDay": "long-social"
+  },
+  {
+    "id": "day-work-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "stress-inoculation",
+    "text": "Yesterday was a long one at work. What's one thing from it you can set down for now?",
+    "themes": [
+      "work-stress",
+      "after-work"
+    ],
+    "people": [
+      "self",
+      "work"
+    ],
+    "depth": 1,
+    "choices": [
+      "An unfinished task",
+      "Someone else's mood",
+      "A worry about what's next",
+      "Nothing, it's fine"
+    ],
+    "practice": "control-circle",
+    "afterDay": "long-work"
+  },
+  {
+    "id": "day-work-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "Long work days leave less of you for everyone else. Who got the tired leftovers of you yesterday?",
+    "themes": [
+      "after-work",
+      "connection"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 1,
+    "choices": [
+      "My partner",
+      "Family",
+      "A friend",
+      "No one, I managed"
+    ],
+    "practice": "appreciation-note",
+    "afterDay": "long-work"
+  },
+  {
+    "id": "day-home-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "behavioural-activation",
+    "text": "You were home all of yesterday. Was it the good kind of quiet, or the stuck kind?",
+    "themes": [
+      "energy",
+      "needs"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "The good kind",
+      "A bit of both",
+      "The stuck kind",
+      "I needed it"
+    ],
+    "practice": "one-small-thing",
+    "afterDay": "stayed-home"
+  },
+  {
+    "id": "day-out-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "sensory-awareness",
+    "text": "You were out and about most of yesterday. What did your senses pick up along the way, good or bad?",
+    "themes": [
+      "sensory",
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Too much noise",
+      "Nice light or fresh air",
+      "Crowds",
+      "Nothing stood out"
+    ],
+    "practice": "five-senses",
+    "afterDay": "out-all-day"
+  },
+  {
+    "id": "day-quiet-1",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "behavioural-activation",
+    "text": "It's been a few quiet days without much time with people. Who would be easy to send a short message to today?",
+    "themes": [
+      "connection"
+    ],
+    "people": [
+      "friend",
+      "family",
+      "partner"
+    ],
+    "depth": 1,
+    "choices": [
+      "A friend",
+      "Someone in my family",
+      "My partner",
+      "I'm happy with the quiet"
+    ],
+    "afterDay": "quiet-days"
+  },
+  {
+    "id": "day-quiet-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "compassion-focused",
+    "text": "A few quiet days in a row. Is that rest you chose, or did it creep up on you?",
+    "themes": [
+      "needs",
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Rest I chose",
+      "It crept up",
+      "Not sure",
+      "A bit of both"
+    ],
+    "practice": "self-compassion-break",
+    "afterDay": "quiet-days"
+  },
+  {
+    "id": "day-moved-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "positive-psychology",
+    "text": "You got moving yesterday. How did your head feel afterwards compared with before?",
+    "themes": [
+      "body",
+      "energy"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Clearer",
+      "About the same",
+      "Tired but good",
+      "Worse"
+    ],
+    "afterDay": "moved"
   }
 ]

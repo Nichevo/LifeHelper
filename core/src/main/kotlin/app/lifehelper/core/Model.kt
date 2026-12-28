@@ -100,6 +100,23 @@ enum class Setting(val phrase: String) {
     @SerialName("special") SPECIAL("on a special occasion"),
 }
 
+/** What yesterday looked like, from the time the person's location app (LifeData) summed up. */
+@Serializable
+enum class DayShape {
+    /** A lot more time with people than usual. */
+    @SerialName("long-social") LONG_SOCIAL,
+    /** A long day at work. */
+    @SerialName("long-work") LONG_WORK,
+    /** Home all day. */
+    @SerialName("stayed-home") STAYED_HOME,
+    /** Away from home most of the day. */
+    @SerialName("out-all-day") OUT_ALL_DAY,
+    /** Little time with people for a few days, for someone who usually has more. */
+    @SerialName("quiet-days") QUIET_DAYS,
+    /** Some time exercising. */
+    @SerialName("moved") MOVED,
+}
+
 /** How a prompt or question is answered. Null means free writing (prompts) or pick one (questions). */
 @Serializable
 enum class Format(val label: String?) {
@@ -165,6 +182,8 @@ data class LibraryItem(
     val setting: Setting? = null,
     /** A playful, made-up scene rather than an everyday one. Only now and then. */
     val imagined: Boolean = false,
+    /** Prompts: only asked the day after a day of this shape, from the person's location app. */
+    val afterDay: DayShape? = null,
 )
 
 /** The quick daily check-in. Mood and stress are 1 to 5. */
