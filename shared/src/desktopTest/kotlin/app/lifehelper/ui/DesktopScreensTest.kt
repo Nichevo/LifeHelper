@@ -79,6 +79,26 @@ class DesktopScreensTest {
         draw("me", 600, 3200) { MeScreen(none, {}) }
     }
 
+    @Test fun patternsAndFeelingsShowChangeOverTime() {
+        val today = Repo.today()
+        var n = 0
+        // Six weeks that start tense and ease, with a tag that comes up more often lately.
+        val checks = (today - 41..today).flatMap { d ->
+            val ease = ((d - (today - 41)) * 3).toInt()
+            listOf(8 * 60, 20 * 60).mapIndexed { i, minute ->
+                val tags = if ((d + i) % 3 == 0L || (d > today - 14 && i == 0)) listOf("Outdoors") else emptyList()
+                app.lifehelper.core.FeelingCheck(
+                    "t${n++}", d, minute, d * 100_000 + minute,
+                    (60 - ease).coerceIn(-90, 90), (-50 + ease + if (tags.isEmpty()) 0 else 25).coerceIn(-90, 90),
+                    word = if (ease < 60) "Anxious" else "Calm", tags = tags,
+                )
+            }
+        }
+        Repo.update { it.copy(feelings = checks) }
+        draw("patterns-over-time", 420, 2000) { androidx.compose.foundation.layout.Column { PatternsTab(Repo.state.value) } }
+        draw("feelings-over-time", 420, 1700) { androidx.compose.foundation.layout.Column { FeelingsWeekTab(Repo.state.value) } }
+    }
+
     @Test fun eachMePageDrawsOnItsOwn() {
         MePage.entries.forEach { page ->
             Navigation.openMe(page)

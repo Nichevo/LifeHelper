@@ -1,5 +1,6 @@
 package app.lifehelper.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
@@ -16,11 +18,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,7 +34,9 @@ import app.lifehelper.core.DayPart
 import app.lifehelper.core.FactorPatterns
 import app.lifehelper.core.Feelings
 import app.lifehelper.core.JournalState
+import app.lifehelper.core.Quadrant
 import app.lifehelper.core.Reading
+import app.lifehelper.core.Trends
 import app.lifehelper.core.Wording
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.theme.Palette
@@ -94,6 +102,7 @@ fun PatternsTab(state: JournalState) {
     val today = Repo.today()
     val factors = FactorPatterns.find(state, today)
     val days = state.feelings.filter { it.day > today - FactorPatterns.WINDOW_DAYS }
+    OverTimeCard(state)
     LivingPatterns(state)
     CardTitle("What affects you")
     Hint("From ${days.size} check-ins over six weeks. Patterns, not proof.")
@@ -116,6 +125,10 @@ fun PatternsTab(state: JournalState) {
             CompareBar("with", f.with, if (f.helps) Palette.Teal else Palette.Tense)
             CompareBar("without", f.without, Palette.Line)
             Hint(f.detail())
+            val t = remember(state, f) { Trends.tag(state, f, today) }
+            TagWeeks(t.perWeek)
+            t.often?.let { Hint(it) }
+            t.thenNow(f)?.let { Hint(it, Palette.TealDeep) }
         }
     }
 }
@@ -160,7 +173,10 @@ fun FeelingsWeekTab(state: JournalState) {
             }
         }
         Feelings.partSummary(state, today)?.let { Hint(it, Palette.TealDeep) }
+        Trends.partShifts(state, today).forEach { Hint(it, Palette.TealDeep) }
     }
+    WeekVsLastCard(state, today)
+    WeeksMixCard(state, today)
     val week = state.feelings.filter { it.day in (today - 6)..today }
     val words = week.mapNotNull { it.word }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }
     LhCard {
@@ -184,4 +200,145 @@ private fun quadrantCellColor(energy: Int, pleasant: Int): Color {
 private fun Color.over(bg: Color): Color {
     val a = alpha
     return Color(red * a + bg.red * (1 - a), green * a + bg.green * (1 - a), blue * a + bg.blue * (1 - a), 1f)
+}
+
+/** Patterns: mood and stress week by week over the last eight weeks, with a line on where they've gone. */
+@Composable
+private fun OverTimeCard(state: JournalState) {
+    val today = Repo.today()
+    val weeks = remember(state, today) { Trends.weeks(state, today) }
+    if (weeks.count { it.mood != null || it.stress != null } < 2) return
+    LhCard {
+        CardTitle("Over the last ${weeks.size} weeks")
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            LegendDot("Mood", Palette.Teal)
+            LegendDot("Stress", Palette.Tense)
+        }
+        WeekLines(weeks)
+        WeekLabels(weeks)
+        Trends.drift(weeks).forEach { Hint(it, Palette.TealDeep) }
+        Hint("Each point is a week's average, 1 to 5. Weeks with nothing logged are gaps.")
+    }
+}
+
+@Composable
+private fun LegendDot(label: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.width(10.dp).height(10.dp).background(color, RoundedCornerShape(5.dp)))
+        Text(label, fontSize = 12.sp, color = Palette.Muted)
+    }
+}
+
+@Composable
+private fun WeekLines(weeks: List<Trends.Week>) {
+    val described = weeks.joinToString("; ") { w ->
+        Trends.weekLabel(w.start) + ": " + listOfNotNull(
+            w.mood?.let { "mood %.1f".format(it) }, w.stress?.let { "stress %.1f".format(it) },
+        ).ifEmpty { listOf("nothing logged") }.joinToString(", ")
+    }
+    Canvas(Modifier.fillMaxWidth().height(120.dp).semantics { contentDescription = described }) {
+        val pad = 8f
+        val step = if (weeks.size > 1) (size.width - pad * 2) / (weeks.size - 1) else 0f
+        val y = { v: Double -> (pad + (5 - v) / 4.0 * (size.height - pad * 2)).toFloat() }
+        listOf(1.0, 3.0, 5.0).forEach { drawLine(Palette.Line, Offset(0f, y(it)), Offset(size.width, y(it)), 2f) }
+        fun series(values: List<Double?>, color: Color) {
+            values.forEachIndexed { i, v ->
+                if (v == null) return@forEachIndexed
+                val p = Offset(pad + i * step, y(v))
+                values.getOrNull(i + 1)?.let { next -> drawLine(color, p, Offset(pad + (i + 1) * step, y(next)), 5f) }
+                drawCircle(Color.White, 9f, p)
+                drawCircle(color, 6.5f, p)
+            }
+        }
+        series(weeks.map { it.stress }, Palette.Tense)
+        series(weeks.map { it.mood }, Palette.Teal)
+    }
+}
+
+@Composable
+private fun WeekLabels(weeks: List<Trends.Week>) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(Trends.weekLabel(weeks.first().start), fontSize = 11.sp, color = Palette.Muted)
+        Text("this week", fontSize = 11.sp, color = Palette.Muted)
+    }
+}
+
+/** Days a tag came up in each of the last six weeks, as a small row of bars. */
+@Composable
+private fun TagWeeks(perWeek: List<Int>) {
+    val top = (perWeek.maxOrNull() ?: 0).coerceAtLeast(1)
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(28.dp).semantics { contentDescription = "Days each week, oldest first: " + perWeek.joinToString(", ") },
+            horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom,
+        ) {
+            perWeek.forEach { n ->
+                Box(Modifier.weight(1f).height((3 + 25f * n / top).dp).background(if (n > 0) Palette.Mint else Palette.Line, RoundedCornerShape(3.dp)))
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("6 weeks ago", fontSize = 10.5.sp, color = Palette.Muted)
+            Text("days each week", fontSize = 10.5.sp, color = Palette.Muted)
+            Text("this week", fontSize = 10.5.sp, color = Palette.Muted)
+        }
+    }
+}
+
+/** Feelings: this week next to last week. */
+@Composable
+private fun WeekVsLastCard(state: JournalState, today: Long) {
+    val c = remember(state, today) { Trends.compareWeeks(state, today) } ?: return
+    LhCard {
+        CardTitle("This week next to last week")
+        c.changes.forEach { ch ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(ch.label, fontSize = 14.sp, color = Palette.Ink, modifier = Modifier.weight(1f))
+                val whole = ch.label == "Days checked in"
+                val fmt = { v: Double -> if (whole) v.toInt().toString() else "%.1f".format(v) }
+                Text("${fmt(ch.then)}  →  ${fmt(ch.now)}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Palette.Ink)
+                val (word, color) = when {
+                    whole && ch.diff == 0.0 || !whole && ch.steady -> "same" to Palette.Muted
+                    ch.better -> (if (whole) "more" else "better") to Palette.TealDeep
+                    else -> (if (whole) "fewer" else "harder") to Palette.Tense
+                }
+                Text(word, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color, modifier = Modifier.width(56.dp).padding(start = 8.dp))
+            }
+        }
+        if (c.lastWeek.share.isNotEmpty() && c.thisWeek.share.isNotEmpty()) {
+            MixBar("last", c.lastWeek.share)
+            MixBar("this", c.thisWeek.share)
+        }
+        c.gridLine?.let { Hint(it, Palette.TealDeep) }
+        if (c.newWords.isNotEmpty()) Hint("New words this week: " + c.newWords.joinToString(", ") { it.lowercase() })
+        if (c.quietWords.isNotEmpty()) Hint("Quieter this week: " + c.quietWords.joinToString(", ") { it.lowercase() })
+    }
+}
+
+/** Feelings: the mix of the grid week by week, so a shift over a month or two is easy to see. */
+@Composable
+private fun WeeksMixCard(state: JournalState, today: Long) {
+    val weeks = remember(state, today) { Trends.weeks(state, today) }
+    if (weeks.count { it.share.isNotEmpty() } < 2) return
+    LhCard {
+        CardTitle("Your weeks by feeling")
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Quadrant.entries.forEach { LegendDot(it.label, quadrantInk(it).copy(alpha = 0.55f).over(quadrantColor(it))) }
+        }
+        weeks.forEach { w -> MixBar(if (w.end == today) "this" else Trends.weekLabel(w.start), w.share) }
+        Hint("Each row is a week of check-ins, newest at the bottom, split by area of the grid.")
+    }
+}
+
+@Composable
+private fun MixBar(label: String, share: Map<Quadrant, Double>) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, fontSize = 11.5.sp, color = Palette.Muted, modifier = Modifier.width(48.dp))
+        val desc = if (share.isEmpty()) "no check-ins" else share.entries.joinToString(", ") { "${it.key.label} ${(it.value * 100).toInt()}%" }
+        Row(Modifier.weight(1f).height(14.dp).background(Palette.Ground, RoundedCornerShape(7.dp)).semantics { contentDescription = "$label: $desc" }) {
+            Quadrant.entries.forEach { q ->
+                val p = share[q] ?: 0.0
+                if (p > 0) Box(Modifier.weight(p.toFloat()).height(14.dp).background(quadrantInk(q).copy(alpha = 0.55f).over(quadrantColor(q))))
+            }
+        }
+    }
 }
