@@ -119,6 +119,24 @@ class HealthTest {
         assertTrue(Health.shapes(Health.merge(JournalState(), listOf(HealthDay(today - 1, hrv = 20, readiness = 30))), today).isEmpty(), "no usual yet")
     }
 
+    @Test fun `days when the ring and the check-ins disagree are found and lead a question`() {
+        // Calm is low energy and pleasant (stress 1); tense is high energy and unpleasant (stress 5).
+        fun check(day: Long, stress: Int) = when (stress) {
+            1 -> FeelingCheck("c$day", day, 600, day, energy = -90, pleasant = 90)
+            5 -> FeelingCheck("c$day", day, 600, day, energy = 90, pleasant = -90)
+            else -> FeelingCheck("c$day", day, 600, day, energy = 0, pleasant = 0)
+        }
+        var s = usual(listOf(HealthDay(today - 1, stressMin = 200, hrv = 43, readiness = 80), HealthDay(today - 3, stressMin = 10, hrv = 43, readiness = 80)))
+        s = s.copy(feelings = listOf(check(today - 1, 1), check(today - 3, 5), check(today - 5, 3)))
+        val gaps = Health.gaps(s, today)
+        assertEquals(listOf(today - 1 to true, today - 3 to false), gaps.map { it.day to it.bodyMore })
+        assertEquals(2, Health.gapLines(gaps).size)
+        assertTrue(DayShape.BODY_UNNOTICED in Health.shapes(s, today))
+        val pick = assertNotNull(WidgetSummary.todaysPrompt(s, library, today))
+        assertTrue(pick.afterDay in setOf(DayShape.BODY_UNNOTICED, DayShape.BODY_STRESS))
+        assertTrue(Health.gaps(usual(emptyList()), today).isEmpty())
+    }
+
     @Test fun `when most days sit at the harder end, the middle counts as harder`() {
         var state = JournalState()
         val days = (1L..12L).map { i ->
