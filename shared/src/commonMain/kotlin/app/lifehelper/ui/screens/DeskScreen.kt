@@ -353,7 +353,7 @@ private fun MindCard(state: JournalState, today: Long, max: Int) {
         if (minds.isEmpty()) Hint("Tag who you're with when you check in, and the people who come up most show here.")
         minds.forEach { m ->
             val (back, ink) = toneTint(m.tone)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).tappable { Navigation.openMap(m.id) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(38.dp).background(back, CircleShape), contentAlignment = Alignment.Center) {
                     Text(m.label.take(1).uppercase(), color = ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                 }

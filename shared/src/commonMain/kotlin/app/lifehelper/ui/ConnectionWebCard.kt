@@ -66,7 +66,7 @@ private fun toneColor(t: Tone?): Color = when (t) {
     null -> Palette.Line
 }
 
-private fun toneWord(t: Tone?): String = when (t) {
+internal fun toneWord(t: Tone?): String = when (t) {
     Tone.WARM -> "warm"
     Tone.TENSE -> "tense"
     Tone.MIXED -> "mixed"
@@ -93,8 +93,8 @@ private fun spoken(web: ConnectionWeb.Web, n: ConnectionWeb.Node): String {
 
 /** "You with them": how you are with one person or group, next to how you are elsewhere. */
 @Composable
-private fun WithThemView(v: WithThem.View, today: Long) {
-    Text(v.title, color = Palette.Ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+internal fun WithThemView(v: WithThem.View, today: Long, titled: Boolean = true) {
+    if (titled) Text(v.title, color = Palette.Ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
     if (v.months.count { it.second != null } >= 2) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             v.months.forEach { (day, tone) ->

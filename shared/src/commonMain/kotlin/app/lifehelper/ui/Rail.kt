@@ -47,6 +47,7 @@ private object RailIcons {
 
     val today = icon(circle(12f, 12f, 4f), "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4")
     val timeline = icon("M3 15c3 0 3-7 6-7s3 9 6 9 3-6 6-6")
+    val map = icon(circle(12f, 12f, 3f), circle(5f, 5f, 2f), circle(19f, 6f, 2f), circle(18f, 19f, 2f), "M6.5 6.5l3.3 3.3M17.4 7.4l-3 2.6M16.7 17.5l-2.6-3.2")
     val tools = icon("M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z")
     val insights = icon("M4 20h16M7 16v-5M12 16V6M17 16v-8")
     val find = icon(circle(11f, 11f, 6f), "M20 20l-4.5-4.5")
@@ -71,6 +72,7 @@ internal fun DarkRail(tab: Tab, onTab: (Tab) -> Unit, onPanic: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             RailButton(RailIcons.today, "Today", tab == Tab.TODAY) { onTab(Tab.TODAY) }
             RailButton(RailIcons.timeline, "Timeline", tab == Tab.TIMELINE) { onTab(Tab.TIMELINE) }
+            RailButton(RailIcons.map, "Map", tab == Tab.MAP) { onTab(Tab.MAP) }
             RailButton(RailIcons.tools, "Tools", tab == Tab.TOOLS) { onTab(Tab.TOOLS) }
             RailButton(RailIcons.insights, "Insights", tab == Tab.INSIGHTS) { onTab(Tab.INSIGHTS) }
             RailButton(RailIcons.find, "Go to", false) { Navigation.jumpOpen.value = true }

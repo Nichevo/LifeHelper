@@ -256,7 +256,8 @@ private fun ReadingSummary(state: JournalState) {
 /** The list of Insights pages, each with a line saying what's inside. */
 @Composable
 private fun InsightsList(state: JournalState, selected: MePage?, wide: Boolean) {
-    val open = { p: MePage -> Navigation.openMe(p) }
+    // Asked for rather than opened, so a big window can show the map for the connection web.
+    val open = { p: MePage -> Navigation.request.value = Navigation.Me(p) }
     val today = Repo.today()
     GroupHeading("This week")
     RowGroup {

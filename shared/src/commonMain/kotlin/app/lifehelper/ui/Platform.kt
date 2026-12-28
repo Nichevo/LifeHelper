@@ -2,6 +2,7 @@ package app.lifehelper.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.lifehelper.core.JournalLink
 
 /**
  * What the shared screens need from the device they run on: the phone or the PC. Anything here
@@ -55,6 +56,9 @@ interface Platform {
 
     /** The journal notes written on a day, where this device can read them. */
     @Composable fun notesOn(day: Long): List<NotePeek> = emptyList()
+
+    /** What the notes behind these links say about whoever each link is about, where this device can read them. */
+    @Composable fun notesAbout(links: List<JournalLink>): List<NotePeek> = emptyList()
 
     /** Installing new builds from inside the app. The PC has it; the phone updates from its APK. */
     @Composable fun UpdatesCard() {}
