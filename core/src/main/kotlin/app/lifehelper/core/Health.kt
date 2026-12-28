@@ -167,6 +167,31 @@ object Health {
         return parts.joinToString(", ").replaceFirstChar { it.uppercase() } + "."
     }
 
+    /**
+     * What the ring said about yesterday and last night, against the person's own last eight weeks,
+     * each with the reason shown beside a prompt. Empty when the readings haven't come in.
+     */
+    fun shapes(state: JournalState, today: Long): Map<DayShape, String> {
+        val out = linkedMapOf<DayShape, String>()
+        val byDay = state.healthDays.associateBy { it.day }
+        val before = state.healthDays.filter { it.day in (today - 56)..(today - 2) }
+        byDay[today - 1]?.stressMin?.let { m ->
+            if (m >= highStress(state, today)) out[DayShape.BODY_STRESS] = "your ring counted ${TimeSpent.hours(m)} of high stress yesterday"
+        }
+        // Last night is today's reading once it has come in, else yesterday's.
+        val night = byDay[today] ?: byDay[today - 1]
+        if (night != null && before.size >= 14) {
+            fun lowQuarter(xs: List<Int>) = xs.sorted().takeIf { it.size >= 14 }?.let { it[it.size / 4] }
+            val readiness = night.readiness?.takeIf { r -> lowQuarter(before.mapNotNull { it.readiness })?.let { r <= it } == true }
+            val hrv = night.hrv?.takeIf { h -> lowQuarter(before.mapNotNull { it.hrv })?.let { h <= it } == true }
+            when {
+                readiness != null -> out[DayShape.RUN_DOWN] = "your ring's readiness is $readiness, low for you"
+                hrv != null -> out[DayShape.RUN_DOWN] = "your HRV was $hrv ms last night, low for you"
+            }
+        }
+        return out
+    }
+
     /** A day's readings for the timeline, with a word when its high stress was more than usual for the person. */
     fun dayLine(state: JournalState, day: Long, high: Int): String? {
         val d = on(state, day) ?: return null
