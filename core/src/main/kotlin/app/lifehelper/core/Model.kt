@@ -122,6 +122,10 @@ enum class DayShape {
     @SerialName("body-stress") BODY_STRESS,
     /** The ring's last night looked run down: readiness or HRV in the person's lowest quarter. */
     @SerialName("run-down") RUN_DOWN,
+    /** The ring saw a high-stress day that the person said felt calm. */
+    @SerialName("body-unnoticed") BODY_UNNOTICED,
+    /** The person said the day felt very stressful while the ring stayed quiet. */
+    @SerialName("felt-not-body") FELT_NOT_BODY,
 }
 
 /** How a prompt or question is answered. Null means free writing (prompts) or pick one (questions). */

@@ -15105,5 +15105,100 @@
     ],
     "practice": "plan-b",
     "afterDay": "run-down"
+  },
+  {
+    "id": "day-unnoticed-1",
+    "type": "prompt",
+    "track": "self",
+    "approach": "mindfulness",
+    "text": "Your ring says yesterday was a high-stress day, but you called it calm. Who's right, do you think: you or the ring?",
+    "themes": [
+      "body",
+      "needs"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Me, it was fine",
+      "The ring, I was pushing",
+      "Both, somehow",
+      "No idea"
+    ],
+    "practice": "arrival-pause",
+    "afterDay": "body-unnoticed"
+  },
+  {
+    "id": "day-unnoticed-2",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "sensory-awareness",
+    "text": "Yesterday felt calm to you but busy to your body. Was there a noise, a crowd or a deadline humming in the background?",
+    "themes": [
+      "body",
+      "sensory"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Noise or crowds",
+      "A deadline",
+      "Caffeine or little sleep",
+      "Nothing I can think of"
+    ],
+    "practice": "sensory-break",
+    "afterDay": "body-unnoticed"
+  },
+  {
+    "id": "day-feltnot-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "cbt",
+    "text": "Yesterday felt stressful, but your body stayed fairly calm. Was the stress mostly in your head, with someone, or somewhere else?",
+    "themes": [
+      "needs",
+      "feeling-unheard"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "In my head",
+      "With someone",
+      "About the future",
+      "Hard to say"
+    ],
+    "practice": "thought-check",
+    "afterDay": "felt-not-body"
+  },
+  {
+    "id": "day-feltnot-2",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "nvc",
+    "text": "A day that felt tense while your body kept steady. If the stress had a name tag, whose name would be on it?",
+    "themes": [
+      "conflict",
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend",
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Mine",
+      "Someone close",
+      "Someone at work",
+      "No one's, it just floated"
+    ],
+    "practice": "clear-meaning",
+    "afterDay": "felt-not-body"
   }
 ]

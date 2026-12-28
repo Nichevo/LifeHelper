@@ -178,6 +178,11 @@ object Health {
         byDay[today - 1]?.stressMin?.let { m ->
             if (m >= highStress(state, today)) out[DayShape.BODY_STRESS] = "your ring counted ${TimeSpent.hours(m)} of high stress yesterday"
         }
+        gap(state, today - 1, highStress(state, today), quietStress(state, today))?.let { g ->
+            out[if (g.bodyMore) DayShape.BODY_UNNOTICED else DayShape.FELT_NOT_BODY] =
+                if (g.bodyMore) "your ring saw ${TimeSpent.hours(g.stressMin)} of high stress yesterday, but you said it felt calm"
+                else "yesterday felt stressful, but your ring stayed quiet"
+        }
         // Last night is today's reading once it has come in, else yesterday's.
         val night = byDay[today] ?: byDay[today - 1]
         if (night != null && before.size >= 14) {
@@ -199,6 +204,58 @@ object Health {
         val more = d.stressMin?.let { it >= high } == true
         return if (more) "$words More high stress than most of your days." else words
     }
+
+    // --- When the body and the feelings disagree ---
+
+    /** Minutes of high stress at or under which a day was quiet for this person: the middle of their last eight weeks. */
+    fun quietStress(state: JournalState, today: Long): Int {
+        val xs = state.healthDays.filter { it.day in (today - 56)..today }.mapNotNull { it.stressMin }.sorted()
+        return if (xs.size < 7) 30 else xs[(xs.size - 1) / 2]
+    }
+
+    /** A day when the ring and the person's own check-ins told different stories. */
+    data class Gap(
+        val day: Long,
+        /** True when the ring saw more stress than was felt; false when more was felt than the ring saw. */
+        val bodyMore: Boolean,
+        val stressMin: Int,
+        /** The day's felt stress, 1 to 5. */
+        val felt: Double,
+    )
+
+    private const val CALM = 2.0
+    private const val TENSE = 4.0
+
+    fun gap(state: JournalState, day: Long, high: Int, quiet: Int): Gap? {
+        val m = on(state, day)?.stressMin ?: return null
+        val felt = Feelings.dayStress(state, day) ?: return null
+        return when {
+            m >= high && felt <= CALM -> Gap(day, true, m, felt)
+            m <= quiet && felt >= TENSE -> Gap(day, false, m, felt)
+            else -> null
+        }
+    }
+
+    /** Gaps over the last [days] days, newest first. */
+    fun gaps(state: JournalState, today: Long, days: Int = 28): List<Gap> {
+        val high = highStress(state, today)
+        val quiet = quietStress(state, today)
+        return (today downTo today - days + 1).mapNotNull { gap(state, it, high, quiet) }
+    }
+
+    /** What the gaps add up to, gently, one line for each way they went. */
+    fun gapLines(gaps: List<Gap>, days: Int = 28): List<String> = listOfNotNull(
+        gaps.count { it.bodyMore }.takeIf { it > 0 }?.let { n ->
+            "On ${times(n)} in the last $days days your ring saw a lot of stress on a day you said felt calm. " +
+                "Sometimes that's a body pushing through something the mind has filed as fine."
+        },
+        gaps.count { !it.bodyMore }.takeIf { it > 0 }?.let { n ->
+            "On ${times(n)} you felt very stressed while your ring stayed quiet. " +
+                "That kind of stress often lives in thoughts or between people rather than in a busy body."
+        },
+    )
+
+    private fun times(n: Int) = if (n == 1) "one day" else "$n days"
 
     // --- Body stress and how you felt ---
 

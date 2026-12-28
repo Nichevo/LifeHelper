@@ -134,6 +134,26 @@ fun PatternsTab(state: JournalState) {
     }
     TimeAndFeelings(state, today)
     BodyAndFeelings(state, today)
+    BodyAndFeltGaps(state, today)
+}
+
+/** Patterns: days when the ring and the person's own check-ins told different stories. */
+@Composable
+private fun BodyAndFeltGaps(state: JournalState, today: Long) {
+    val gaps = remember(state, today) { Health.gaps(state, today) }
+    if (gaps.isEmpty()) return
+    LhCard {
+        CardTitle("When your body and your feelings disagree")
+        Health.gapLines(gaps).forEach { Text(it, fontSize = 14.sp, color = Palette.Ink) }
+        gaps.take(5).forEach { g ->
+            Hint(
+                java.time.LocalDate.ofEpochDay(g.day).format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")) + " · " +
+                    "ring ${TimeSpent.hours(g.stressMin)} of high stress · you said stress ${"%.1f".format(g.felt)} of 5",
+                if (g.bodyMore) Palette.Tense else Palette.Muted,
+            )
+        }
+        Hint("Neither one is the truth on its own. A gap is just something worth a second look.")
+    }
 }
 
 /** Patterns: how days with more time in a place (from LifeData) line up with how they felt. */
