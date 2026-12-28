@@ -56,6 +56,12 @@ val surfaceInk: Color @Composable get() = if (LocalOnDark.current) Palette.Night
 val surfaceMuted: Color @Composable get() = if (LocalOnDark.current) Palette.NightMuted else Palette.Muted
 val surfaceAccent: Color @Composable get() = if (LocalOnDark.current) Palette.Mint else Palette.TealDeep
 
+/**
+ * The width of the white panel a tool is open in on the PC, or null anywhere else. The panel names
+ * the tool itself, and cards in it turn grey so they still show as cards.
+ */
+val LocalToolPanel = staticCompositionLocalOf<Dp?> { null }
+
 /** The size of the panel a question has to itself, or null when it sits in an ordinary card. */
 val LocalQuestionPanel = staticCompositionLocalOf<DpSize?> { null }
 
@@ -134,7 +140,7 @@ fun LhCard(modifier: Modifier = Modifier, dark: Boolean = false, color: Color? =
     Column(
         // Marked, so a big PC window can set cards side by side (see CardFlow).
         Modifier.layoutId(FlowCard).then(modifier).fillMaxWidth()
-            .background(color ?: if (dark) Palette.Night else Palette.Card, RoundedCornerShape(18.dp))
+            .background(color ?: if (dark) Palette.Night else if (LocalToolPanel.current != null) Palette.Ground else Palette.Card, RoundedCornerShape(18.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,
@@ -143,6 +149,7 @@ fun LhCard(modifier: Modifier = Modifier, dark: Boolean = false, color: Color? =
 
 @Composable
 fun ScreenTitle(text: String, sub: String? = null) {
+    if (LocalToolPanel.current != null) return
     Column {
         sub?.let { Text(it, color = Palette.Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
         Text(text, color = Palette.Ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)

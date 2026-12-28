@@ -2,7 +2,6 @@ package app.lifehelper.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -26,6 +25,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -42,6 +42,7 @@ import app.lifehelper.core.Journal
 import app.lifehelper.core.LibraryItem
 import app.lifehelper.core.Patterns
 import app.lifehelper.core.PracticeLog
+import app.lifehelper.core.Toolkit
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.BackLink
 import app.lifehelper.ui.CardTitle
@@ -62,7 +63,6 @@ import app.lifehelper.ui.Toolbox
 import app.lifehelper.ui.WorryMapScreen
 import app.lifehelper.ui.isVeryWide
 import app.lifehelper.ui.isWide
-import app.lifehelper.ui.windowWidth
 import app.lifehelper.ui.tappable
 import app.lifehelper.ui.theme.Palette
 
@@ -73,10 +73,19 @@ import app.lifehelper.ui.theme.Palette
 @Composable
 fun ToolsScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -> Unit) {
     val items = Toolbox.all()
+    if (isVeryWide()) {
+        ToolBench(padding, items, openId, onOpen)
+        return
+    }
     val need by Navigation.toolsNeed.collectAsState()
     val listScroll = rememberScrollState()
+    // Something the PC's Tools screen shows itself, but that has its own page here.
+    val open = openId?.let { Toolbox.find(items, it) }
+    if (open?.goes != null) {
+        LaunchedEffect(open.id) { onOpen(null); Navigation.request.value = open.goes }
+        return
+    }
     val openScroll = key(openId) { rememberScrollState() }
-    val open = openId?.let { id -> items.firstOrNull { it.id == id } ?: items.firstOrNull { id.startsWith(it.id) } }
     when {
         openId != null -> PlatformBackHandler { onOpen(null) }
         need != null -> PlatformBackHandler { Navigation.toolsNeed.value = null }
@@ -86,42 +95,12 @@ fun ToolsScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -> Un
         OpenTool(openId!!, onOpen)
     }
     when {
-        // A big PC window: the room goes to the tool, with what goes well with it on the right.
-        isVeryWide() -> if (openId == null) {
-            // Three groups to a row once the window has room for them, so the catalogue fills it.
-            ScrollPane(
-                Modifier.fillMaxSize().padding(padding),
-                state = listScroll,
-                padding = PaddingValues(24.dp),
-                maxWidth = 1700.dp,
-            ) { ToolCatalog(items, null, columns = if (windowWidth() >= 1700.dp) 6 else 4) }
-        } else {
-            // The tool at a comfortable width with what goes well with it right beside it, the
-            // two together in the middle of the window rather than at opposite edges.
-            Row(Modifier.fillMaxSize().padding(padding), horizontalArrangement = Arrangement.Center) {
-                ScrollPane(
-                    Modifier.weight(1f, fill = false).widthIn(max = 880.dp).fillMaxHeight(),
-                    state = openScroll,
-                    padding = PaddingValues(24.dp),
-                    maxWidth = 832.dp,
-                ) {
-                    BackLink("All tools") { Navigation.toolsNeed.value = null; onOpen(null) }
-                    opened()
-                }
-                if (open != null) {
-                    ScrollPane(
-                        Modifier.width(300.dp).fillMaxHeight().background(Palette.Card.copy(alpha = 0.45f)),
-                        padding = PaddingValues(20.dp), spacing = 10.dp,
-                    ) { GoesWellWith(open, items) }
-                }
-            }
-        }
         // Unfolded or a smaller PC window: the groups on the left, the open tool beside them.
         isWide() -> Row(Modifier.fillMaxSize().padding(padding)) {
             ScrollPane(
-                Modifier.width(if (isVeryWide()) 400.dp else 340.dp).fillMaxHeight().background(Palette.Card.copy(alpha = 0.45f)),
+                Modifier.width(340.dp).fillMaxHeight().background(Palette.Card.copy(alpha = 0.45f)),
                 state = listScroll, padding = PaddingValues(18.dp), spacing = 12.dp,
-            ) { ToolCatalog(items, openId, columns = 2) }
+            ) { ToolCatalog(items, openId) }
             ScrollPane(Modifier.weight(1f).fillMaxHeight(), state = openScroll, padding = PaddingValues(24.dp)) {
                 if (openId == null) {
                     LhCard {
@@ -139,7 +118,7 @@ fun ToolsScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -> Un
             padding = PaddingValues(20.dp), center = true,
         ) {
             if (openId == null) {
-                ToolCatalog(items, null, columns = 2)
+                ToolCatalog(items, null)
             } else {
                 BackLink("Tools") { onOpen(null) }
                 opened()
@@ -167,7 +146,7 @@ private fun OpenHeader(item: ToolItem) {
 /** The whole toolbox: search, pinned, recently used, then one coloured block per need. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ToolCatalog(items: List<ToolItem>, openId: String?, columns: Int) {
+private fun ToolCatalog(items: List<ToolItem>, openId: String?) {
     val state by Repo.state.collectAsState()
     val need by Navigation.toolsNeed.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
@@ -213,34 +192,24 @@ fun ToolCatalog(items: List<ToolItem>, openId: String?, columns: Int) {
             recent.forEach { ToolChip(it, openId == it.id) }
         }
     }
-    val blocks = Need.entries.map { n -> n to items.filter { it.need == n } }.filter { it.second.isNotEmpty() }
-    // Two or three blocks side by side on a big window, one above the other elsewhere.
-    val perRow = when {
-        columns >= 6 -> 3
-        columns >= 4 -> 2
-        else -> 1
-    }
-    blocks.chunked(perRow).forEach { row ->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            row.forEach { (n, inNeed) -> NeedBlock(n, inNeed, openId, if (perRow == 2) 3 else columns.coerceAtMost(3), Modifier.weight(1f).fillMaxHeight()) }
-            repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
-        }
+    Need.entries.forEach { n ->
+        val inNeed = items.filter { it.need == n }
+        if (inNeed.isNotEmpty()) NeedBlock(n, inNeed, openId)
     }
 }
 
 /** One need: its name, a count that opens all of it, and its first few tools as tiles. */
 @Composable
-private fun NeedBlock(need: Need, items: List<ToolItem>, openId: String?, columns: Int, modifier: Modifier) {
-    val shown = items.take(columns * 2)
-    Column(modifier.background(need.tint, RoundedCornerShape(18.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun NeedBlock(need: Need, items: List<ToolItem>, openId: String?) {
+    Column(Modifier.fillMaxWidth().background(need.tint, RoundedCornerShape(18.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth().tappable { Navigation.toolsNeed.value = need }, verticalAlignment = Alignment.CenterVertically) {
             Text(need.title, color = Palette.Ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
             Text("All ${items.size} ›", color = Palette.Ink, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
         }
-        shown.chunked(columns).forEach { row ->
+        items.take(4).chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { ToolTile(it, openId == it.id, Modifier.weight(1f).fillMaxHeight()) }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -291,22 +260,6 @@ private fun ToolChip(item: ToolItem, selected: Boolean) {
     }
 }
 
-/** Beside an open tool on a big window: others for the same need, and a pin. */
-@Composable
-private fun GoesWellWith(item: ToolItem, items: List<ToolItem>) {
-    val state by Repo.state.collectAsState()
-    val pinned = item.id in state.settings.pinnedTools
-    GroupHeading("Goes well with")
-    items.filter { it.need == item.need && it.id != item.id }
-        .sortedBy { if (it.kind == item.kind) 1 else 0 }
-        .take(3)
-        .forEach { ToolRow(it, false) }
-    if (item.opensHere) SecondaryButton(if (pinned) "★ Unpin" else "☆ Pin to the top", { Toolbox.togglePin(item.id) }, Modifier.fillMaxWidth())
-    TextButton(onClick = { Navigation.toolsNeed.value = item.need; Navigation.request.value = Navigation.ToolsHome }) {
-        Text("All of ${item.need.title.lowercase()} ›", color = item.need.color, fontWeight = FontWeight.Bold)
-    }
-}
-
 /** Tools pinned on the Tools tab, shown again on Today so they're a tap away. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -321,8 +274,9 @@ fun PinnedToolsRow() {
     }
 }
 
+/** The open tool as the phone lays it out. */
 @Composable
-private fun OpenTool(openId: String, onOpen: (String?) -> Unit) {
+internal fun OpenTool(openId: String, onOpen: (String?) -> Unit) {
     val open = Repo.byId[openId]
     when {
         openId == TOOL_THOUGHT -> ThoughtRecordScreen(onBack = { onOpen(null) })
@@ -346,10 +300,10 @@ private fun LearnDetail(card: LibraryItem) {
     }
 }
 
-const val TOOL_THOUGHT = "tool:thought"
-const val TOOL_UNPACK = "tool:unpack"
-const val TOOL_CARDS = "tool:cards"
-const val TOOL_PARTNER = "tool:partner"
+const val TOOL_THOUGHT = Toolkit.THOUGHT
+const val TOOL_UNPACK = Toolkit.UNPACK
+const val TOOL_CARDS = Toolkit.CARDS
+const val TOOL_PARTNER = Toolkit.PARTNER
 
 @Composable
 private fun PracticeDetail(p: LibraryItem, onBack: () -> Unit) {

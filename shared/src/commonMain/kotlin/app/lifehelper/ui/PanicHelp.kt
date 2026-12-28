@@ -112,8 +112,9 @@ fun PanicHelpScreen(source: String, onClose: () -> Unit) {
     }
 }
 
+/** A circle that grows and shrinks at the pace of slow breathing: in for 4 seconds, out for 6. */
 @Composable
-private fun BreathingCircle() {
+internal fun BreathingCircle() {
     val t = rememberInfiniteTransition(label = "breath")
     val scale by t.animateFloat(
         initialValue = 0.55f,

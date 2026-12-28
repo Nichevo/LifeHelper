@@ -140,6 +140,10 @@ object Journal {
     fun logPractice(state: JournalState, log: PracticeLog): JournalState =
         state.copy(practiceLogs = state.practiceLogs + log)
 
+    /** Takes back one just logged by mistake. */
+    fun unlogPractice(state: JournalState, log: PracticeLog): JournalState =
+        state.copy(practiceLogs = state.practiceLogs - log)
+
     fun markShown(state: JournalState, itemId: String, day: Long): JournalState =
         state.copy(shown = state.shown + (itemId to day))
 
