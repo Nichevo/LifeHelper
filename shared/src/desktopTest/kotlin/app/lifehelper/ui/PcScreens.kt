@@ -9,6 +9,9 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.lifehelper.core.JournalState
@@ -16,6 +19,7 @@ import app.lifehelper.data.Repo
 import app.lifehelper.data.TextStore
 import app.lifehelper.ui.theme.LifeHelperTheme
 import java.io.File
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 
@@ -88,6 +92,22 @@ fun ImageComposeScene.click(x: Float, y: Float) {
     sendPointerEvent(PointerEventType.Release, Offset(x, y))
     render(1_000_000_000)
     render(1_500_000_000)
+}
+
+/**
+ * Clicks the first thing on screen with these words on it, or this description. Each computer's
+ * font takes different room, so this finds things that a fixed spot would miss.
+ */
+fun ImageComposeScene.tap(words: String) = tap("\"$words\"") { it == words }
+
+fun ImageComposeScene.tap(what: String, fits: (String) -> Boolean) {
+    fun find(node: SemanticsNode): SemanticsNode? {
+        val said = node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+        return if (said.any(fits) && !node.boundsInRoot.isEmpty) node else node.children.firstNotNullOfOrNull(::find)
+    }
+    val spot = semanticsOwners.firstNotNullOfOrNull { find(it.unmergedRootSemanticsNode) }?.boundsInRoot?.center
+    assertNotNull(spot, "$what isn't on the screen")
+    click(spot.x, spot.y)
 }
 
 /** Types into whatever has the cursor. */

@@ -92,15 +92,15 @@ class ToolBenchTest {
 
     @Test fun unpackingAFeelingStepByStepSavesIt() {
         tools("tools-unpack-story", 1920, 1040, Toolkit.UNPACK) { scene ->
-            scene.click(1123f, 208f) // Drained
-            scene.click(1163f, 527f) // Next: the story
+            scene.tap("Drained")
+            scene.tap("Next: the story")
         }
         tools("tools-unpack-facts", 1920, 1040, Toolkit.UNPACK) { scene ->
-            scene.click(1123f, 208f)
-            scene.click(1400f, 380f)
+            scene.tap("Drained")
+            scene.tap("Where, when, and who said or did what.")
             scene.type("We ate without talking much.")
-            scene.click(1795f, 150f) // The facts
-            scene.click(1467f, 380f) // Partly
+            scene.tap("The facts")
+            scene.tap("Partly")
         }
     }
 
@@ -108,70 +108,69 @@ class ToolBenchTest {
     @Test fun aHalfFilledToolIsKeptUntilItIsSaved() {
         val before = Repo.state.value.unpacks.size
         tools("tools-unpack-kept", 1920, 1040, Toolkit.UNPACK) { scene ->
-            scene.click(1400f, 380f)
+            scene.tap("Where, when, and who said or did what.")
             scene.type("We ate without talking much.")
-            scene.click(600f, 300f) // Thought record
-            scene.click(600f, 230f) // Unpack a feeling
+            scene.tap("Thought record")
+            scene.tap("Unpack a feeling")
         }
         tools("tools-unpack-saved", 1920, 1040, Toolkit.UNPACK) { scene ->
-            scene.click(1400f, 380f)
+            scene.tap("Where, when, and who said or did what.")
             scene.type("We ate without talking much.")
-            scene.click(1795f, 150f) // The facts
-            scene.click(1115f, 420f) // Save
+            scene.tap("The facts")
+            scene.tap("Save")
             assertEquals("We ate without talking much.", Repo.state.value.unpacks.last().happened)
-            scene.click(600f, 300f)
-            scene.click(600f, 230f)
-            scene.click(1400f, 380f)
+            scene.tap("Thought record")
+            scene.tap("Unpack a feeling")
+            scene.tap("Where, when, and who said or did what.")
             scene.type("They rang back.")
-            scene.click(1795f, 150f)
-            scene.click(1115f, 420f)
+            scene.tap("The facts")
+            scene.tap("Save")
         }
         assertEquals(before + 2, Repo.state.value.unpacks.size)
         assertEquals("They rang back.", Repo.state.value.unpacks.last().happened)
     }
 
     @Test fun aThoughtIsLookedAtStepByStep() {
-        val steps = listOf(1145f, 1275f, 1406f, 1537f, 1668f, 1795f)
         tools("tools-thought-trap", 1920, 1040, Toolkit.THOUGHT) { scene ->
-            scene.click(steps[2], 150f)
-            scene.click(1400f, 340f)
+            scene.tap("The thought")
+            scene.tap("\"I always get this wrong.\"")
             scene.type("I always ruin it, they must be sick of me.")
-            scene.click(steps[3], 150f)
+            scene.tap("Trap")
         }
-        listOf(1 to "feeling", 4 to "evidence", 5 to "fairer").forEach { (i, name) ->
-            tools("tools-thought-$name", 1920, 1040, Toolkit.THOUGHT) { scene -> scene.click(steps[i], 150f) }
+        listOf("Feeling", "Evidence", "Fairer").forEach { step ->
+            tools("tools-thought-${step.lowercase()}", 1920, 1040, Toolkit.THOUGHT) { scene -> scene.tap(step) }
         }
     }
 
     @Test fun ratingASkillLogsItOnceAndItCanBeTakenBack() {
         val before = Repo.state.value.practiceLogs.size
         tools("tools-rated", 1600, 900, "self-compassion-break") { scene ->
-            scene.click(1353f, 394f) // 4, quite a bit
+            scene.tap("Quite a bit") // 4
             assertEquals(4, Repo.state.value.practiceLogs.last().helped)
-            scene.click(1478f, 394f) // 5, a lot, in its place
+            scene.tap("A lot") // 5, in its place
             assertEquals(before + 1, Repo.state.value.practiceLogs.size)
             assertEquals(5, Repo.state.value.practiceLogs.last().helped)
         }
         tools("tools-taken-back", 1600, 900, "five-senses") { scene ->
-            scene.click(1478f, 446f)
+            scene.tap("A lot")
             assertEquals("five-senses", Repo.state.value.practiceLogs.last().practiceId)
-            scene.click(1014f, 520f)
+            scene.tap("I didn't do it, take it back")
         }
         assertEquals(before + 1, Repo.state.value.practiceLogs.size)
     }
 
     @Test fun searchFindsToolsUnderEveryNeed() {
         tools("tools-search", 1600, 900) { scene ->
-            scene.click(220f, 125f)
+            scene.tap("The search box") { it.startsWith("Search ") }
             scene.type("repair")
         }
     }
 
     @Test fun pickingANeedAndAToolOpensThemBesideTheList() {
         tools("tools-picked", 1600, 900) { scene ->
-            scene.click(230f, 577f) // Talk and connect
+            scene.tap(Need.CONNECT.title)
             assertEquals(Need.CONNECT, Navigation.toolsNeed.value)
-            scene.click(500f, 385f) // Soft start-up rewrite
+            scene.tap("Soft start-up rewrite")
         }
         assertEquals("soft-startup", Repo.state.value.settings.recentTools.first())
     }
