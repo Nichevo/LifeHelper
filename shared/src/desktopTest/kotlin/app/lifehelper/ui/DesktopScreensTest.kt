@@ -161,6 +161,7 @@ class DesktopScreensTest {
 
     @Test fun panicHelpAndTheSafetyCardDrawWithoutCalling() {
         draw("panic", 600, 1400) { PanicHelpScreen("test") {} }
+        draw("eat-urge", 600, 1400) { androidx.compose.foundation.layout.Column { app.lifehelper.ui.screens.EatUrgeScreen {} } }
         draw("safety", 600, 1000) { SafetyDialog(app.lifehelper.core.Safety.Level.URGENT) {} }
     }
 }

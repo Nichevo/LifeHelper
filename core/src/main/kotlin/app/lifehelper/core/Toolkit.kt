@@ -10,6 +10,7 @@ object Toolkit {
     const val WORRY = "tool:worry"
     const val CARDS = "tool:cards"
     const val PARTNER = "tool:partner"
+    const val EAT = "tool:eat"
 
     /** One time a tool was used. [helped] is 1 (not at all) to 5 (a lot), or null if they didn't say. */
     data class Time(val day: Long, val at: Long, val helped: Int?)
@@ -32,7 +33,8 @@ object Toolkit {
         val skills = state.practiceLogs.map { it.practiceId to Time(it.day, it.createdAt, it.helped) }
         val unpacks = state.unpacks.map { UNPACK to Time(it.day, it.createdAt, wentAs(it.howItWent)) }
         val thoughts = state.thoughtRecords.map { THOUGHT to Time(it.day, it.createdAt, eased(it.before, it.after)) }
-        return (skills + unpacks + thoughts).groupBy({ it.first }, { it.second }).mapValues { (_, t) -> Record(t.sortedByDescending { it.at }) }
+        val urges = state.eatUrges.filter { it.outcome != null }.map { EAT to Time(it.day, it.createdAt, EatingUrges.helped(it)) }
+        return (skills + unpacks + thoughts + urges).groupBy({ it.first }, { it.second }).mapValues { (_, t) -> Record(t.sortedByDescending { it.at }) }
     }
 
     private fun wentAs(how: String?): Int? = when (how) { "better" -> 5; "same" -> 2; "harder" -> 1; else -> null }
@@ -121,6 +123,7 @@ object Toolkit {
         "broken-record" to listOf("dear-man", "self-compassion-break"),
         CARDS to listOf(PARTNER, "appreciation-note"),
         PARTNER to listOf(CARDS, "appreciation-note"),
+        EAT to listOf(UNPACK, "self-compassion-break"),
     )
 
     /** Up to two tools that go well after this one, leaving out any that haven't helped them. An idea leads to skills built on it. */
