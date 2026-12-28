@@ -75,4 +75,37 @@ class TimeSpentTest {
         val back = Journal.decode(Journal.encode(a))
         assertEquals(a.timeDays, back.timeDays)
     }
+
+    private val library = Library.parse(java.io.File("../app/src/main/assets/library/library.json").readText())
+
+    private fun usual(extra: List<TimeDay>): JournalState =
+        TimeSpent.merge(JournalState(), (2L..20L).map { TimeDay(today - it, mapOf("Home" to 840, "Work" to 480, "Social" to 90)) } + extra)
+
+    @Test fun `yesterday's shape comes from its file against the usual`() {
+        val big = usual(listOf(TimeDay(today - 1, mapOf("Home" to 700, "Social" to 300, "Exercise" to 60))))
+        assertEquals(setOf(DayShape.LONG_SOCIAL, DayShape.MOVED), TimeSpent.shapes(big, today).keys)
+        assertEquals("yesterday had 5 h with people", TimeSpent.shapes(big, today)[DayShape.LONG_SOCIAL])
+        val home = usual(listOf(TimeDay(today - 1, mapOf("Home" to 1440))))
+        assertEquals(setOf(DayShape.STAYED_HOME), TimeSpent.shapes(home, today).keys)
+        val work = usual(listOf(TimeDay(today - 1, mapOf("Home" to 800, "Work" to 640))))
+        assertEquals(setOf(DayShape.LONG_WORK), TimeSpent.shapes(work, today).keys)
+        val quiet = TimeSpent.merge(usual(emptyList()), (1L..3L).map { TimeDay(today - it, mapOf("Home" to 900, "Work" to 480)) })
+        assertTrue(DayShape.QUIET_DAYS in TimeSpent.shapes(quiet, today))
+        assertTrue(TimeSpent.shapes(usual(emptyList()), today).isEmpty(), "nothing from yesterday yet")
+    }
+
+    @Test fun `a prompt made for yesterday's shape leads the day, and only then`() {
+        assertTrue(Library.validate(library).isEmpty(), Library.validate(library).joinToString())
+        val forShape = library.filter { it.afterDay != null }
+        assertTrue(DayShape.entries.all { s -> forShape.any { it.afterDay == s } }, "every shape has a prompt")
+        val big = usual(listOf(TimeDay(today - 1, mapOf("Home" to 700, "Social" to 300))))
+        val pick = assertNotNull(WidgetSummary.todaysPrompt(big, library, today))
+        assertEquals(DayShape.LONG_SOCIAL, pick.afterDay)
+        val ranked = Matcher(kotlin.random.Random(1)).rank(library, Journal.matchContext(big, library, today, null, null))
+        assertTrue("yesterday had 5 h with people" in ranked.first().reasons)
+        val plain = usual(listOf(TimeDay(today - 1, mapOf("Home" to 840, "Work" to 480, "Social" to 90))))
+        val none = Matcher(kotlin.random.Random(1)).rank(library, Journal.matchContext(plain, library, today, null, null))
+        assertTrue(none.none { it.item.afterDay != null }, "no day prompts on an ordinary day")
+        assertTrue(Matcher(kotlin.random.Random(1)).rank(library, Journal.matchContext(JournalState(), library, today, null, null)).none { it.item.afterDay != null })
+    }
 }

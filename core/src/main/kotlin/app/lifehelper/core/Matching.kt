@@ -19,6 +19,8 @@ data class MatchContext(
     val hour: Int? = null,
     /** Themes that fit what the profile says about the person, each with the reason to show. */
     val profileThemes: Map<String, String> = emptyMap(),
+    /** What yesterday looked like, each with the reason to show. Prompts made for a shape are only asked then. */
+    val dayShapes: Map<DayShape, String> = emptyMap(),
 )
 
 data class Scored(val item: LibraryItem, val score: Double, val reasons: List<String>)
@@ -30,7 +32,9 @@ data class Scored(val item: LibraryItem, val score: Double, val reasons: List<St
 class Matcher(private val random: Random = Random.Default) {
 
     fun rank(items: List<LibraryItem>, ctx: MatchContext): List<Scored> {
-        val open = items.filter { it.type == ItemType.PROMPT && it.depth <= (ctx.maxDepth[it.track] ?: Int.MAX_VALUE) }
+        val open = items.filter {
+            it.type == ItemType.PROMPT && it.depth <= (ctx.maxDepth[it.track] ?: Int.MAX_VALUE) && (it.afterDay == null || it.afterDay in ctx.dayShapes)
+        }
         val hour = ctx.hour
         val fitting = if (hour == null) open else open.filter { it.time.fits(hour) }.ifEmpty { open }
         return fitting.map { score(it, ctx) }.sortedByDescending { it.score }
@@ -73,6 +77,11 @@ class Matcher(private val random: Random = Random.Default) {
             score += STRESS_BOOST
             reasons += "your stress is high today"
         }
+        val shape = item.afterDay?.let { ctx.dayShapes[it] }
+        if (shape != null) {
+            score += DAY_SHAPE
+            reasons += shape
+        }
         if (ctx.personRole != null && ctx.personRole in item.people) {
             score += PERSON
             reasons += "it's about who is on your mind"
@@ -90,6 +99,8 @@ class Matcher(private val random: Random = Random.Default) {
         const val STRESS_BOOST = 2.0
         const val PERSON = 1.0
         const val PROFILE = 1.5
+        /** Enough to lead the day after, unless it was asked lately or a focus area weighs more. */
+        const val DAY_SHAPE = 4.0
         const val JITTER = 0.5
         const val FRESH_DAYS = 21L
     }
