@@ -61,6 +61,7 @@ fun WeeklyReviewCard(onOpenPractice: (String) -> Unit) {
         CardTitle("Weekly review")
         Text(aiSummary ?: review.summary, color = Palette.Ink, fontSize = 14.sp, lineHeight = 21.sp)
         review.time?.let { Hint(it) }
+        review.bodyWeek?.let { Hint(it) }
         if (review.topEmotions.isNotEmpty()) Hint("Feelings that came up most: ${review.topEmotions.joinToString(", ")}")
         if (review.landed + review.missed > 0) Hint("Prompts that landed: ${review.landed} · not for you: ${review.missed}")
         if (review.newFacts.isNotEmpty()) {

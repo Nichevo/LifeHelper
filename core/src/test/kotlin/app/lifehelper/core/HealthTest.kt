@@ -137,6 +137,17 @@ class HealthTest {
         assertTrue(Health.gaps(usual(emptyList()), today).isEmpty())
     }
 
+    @Test fun `the weekly review gets a line for the ring's week`() {
+        val days = (0L..13L).map { i ->
+            HealthDay(today - i, stressMin = if (i < 7 && i % 3 == 0L) 200 else 40, hrv = if (i < 7) 36 else 41, readiness = 72)
+        }
+        val s = Health.merge(JournalState(), days)
+        assertEquals("Your body this week: 3 high-stress days, HRV 36 ms (down 5 on last week) and readiness 72.", Health.week(s, today))
+        assertEquals("Your body this week (1 day): no high-stress days.", Health.week(Health.merge(JournalState(), listOf(HealthDay(today - 1, stressMin = 10))), today))
+        assertNull(Health.week(JournalState(), today))
+        assertNotNull(WeeklyReview.build(s, emptyMap(), today).bodyWeek)
+    }
+
     @Test fun `when most days sit at the harder end, the middle counts as harder`() {
         var state = JournalState()
         val days = (1L..12L).map { i ->
