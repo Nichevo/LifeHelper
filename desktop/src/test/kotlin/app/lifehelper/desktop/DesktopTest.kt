@@ -341,5 +341,30 @@ class DesktopTest {
         }
         TimeFeed.stop(forgetDays = true)
         assertTrue(Repo.state.value.timeDays.isEmpty())
+
+        // The swap with HealthDashboard: its folder is found, its stress file read, and the mood file written only once sharing is on.
+        val swap = File(home, "Dropbox/Apps/HealthDashboard/lifehelper").apply { mkdirs() }
+        assertEquals(swap, HealthExchange.find(home, emptyMap()))
+        val stressDays = (1..8).joinToString(",") { i ->
+            """{"date":"${today.minusDays(i.toLong())}","stressHighMin":${if (i % 2 == 0) 140 else 25},"hrv":${30 + i},"restingHr":55,"readiness":${60 + i}}"""
+        }
+        File(swap, app.lifehelper.core.Health.STRESS_FILE).writeText("""{"from":"HealthDashboard","version":1,"days":[$stressDays]}""")
+        HealthExchange.choose(swap)
+        runBlocking { kotlinx.coroutines.withTimeout(10_000) { HealthExchange.view.first { !it.busy && it.stressDays != null } } }
+        assertEquals(8, Repo.state.value.healthDays.size)
+        val moodFile = File(swap, app.lifehelper.core.Health.MOOD_FILE)
+        assertTrue(!moodFile.exists(), "no mood leaves until sharing is on")
+        Repo.update { app.lifehelper.core.Journal.logMood(it, app.lifehelper.core.MoodLog(Repo.today() - 1, 1L, 4)) }
+        HealthExchange.share(true)
+        runBlocking { kotlinx.coroutines.withTimeout(10_000) { HealthExchange.view.first { it.wroteAt > 0 } } }
+        assertTrue(HealthExchange.view.value.moodDays > 0)
+        assertTrue(moodFile.readText().contains("\"checkins\""))
+        draw("pc-health", 600, 1500) {
+            Column(Modifier.background(Palette.Ground).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { platform.HealthCard() }
+        }
+        HealthExchange.share(false)
+        runBlocking { kotlinx.coroutines.withTimeout(10_000) { while (moodFile.exists()) kotlinx.coroutines.delay(50) } }
+        HealthExchange.stop(forgetDays = true)
+        assertTrue(Repo.state.value.healthDays.isEmpty())
     }
 }

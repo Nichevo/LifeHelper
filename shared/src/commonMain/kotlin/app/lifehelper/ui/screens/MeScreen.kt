@@ -230,6 +230,7 @@ internal fun MePageBody(page: MePage, lens: Lens?, onOpenPractice: (String) -> U
         MePage.PEOPLE -> PeopleCard()
         MePage.NOTES -> platform.NotesCard()
         MePage.TIME -> platform.TimeCard()
+        MePage.HEALTH -> platform.HealthCard()
         MePage.SETTINGS -> SettingsList(state, selected = null)
         MePage.REMINDERS -> platform.RemindersCard()
         MePage.WIDGETS -> platform.WidgetsCard()
@@ -300,6 +301,12 @@ private fun MeList(state: JournalState, selected: MePage?, wide: Boolean) {
         if (platform.hasNotes) PageRow("Journal notes", "Links from your own notes on ${thisDevice()}", selected == MePage.NOTES) { open(MePage.NOTES) }
         val timeDays = state.timeDays.size
         PageRow("Time from LifeData", if (timeDays == 0) "How you spent your days, from your location app" else "$timeDays days so far", selected == MePage.TIME) { open(MePage.TIME) }
+        val healthDays = state.healthDays.size
+        PageRow(
+            "Body stress from HealthDashboard",
+            if (healthDays == 0) "Your ring's stress signs by day, and your mood back" else "$healthDays days so far",
+            selected == MePage.HEALTH,
+        ) { open(MePage.HEALTH) }
     }
     if (wide) {
         GroupHeading("Settings")

@@ -4,6 +4,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
 import app.lifehelper.ui.JournalShelf
 import app.lifehelper.ui.NotePeek
+import app.lifehelper.ui.HealthDaysCard
 import app.lifehelper.ui.TimeSpentCard
 import app.lifehelper.core.ObsidianLinks
 import app.lifehelper.core.JournalLink
@@ -121,6 +122,7 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
     @Composable override fun NotesCard() = JournalNotesCard(this)
 
     @Composable override fun TimeCard() = TimeSpentCard(reader = { TimeFeedReader() })
+    @Composable override fun HealthCard() = HealthDaysCard(exchange = { HealthExchangeCard() })
 
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

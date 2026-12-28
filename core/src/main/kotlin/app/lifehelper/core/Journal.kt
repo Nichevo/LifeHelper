@@ -80,6 +80,8 @@ data class JournalState(
     val noteReadings: List<NoteReading> = emptyList(),
     /** Minutes by group for each finished day, from the person's location app, read on the PC. */
     val timeDays: List<TimeDay> = emptyList(),
+    /** The body's stress signs by day, from the person's health dashboard, read on the PC. */
+    val healthDays: List<HealthDay> = emptyList(),
 )
 
 @Serializable

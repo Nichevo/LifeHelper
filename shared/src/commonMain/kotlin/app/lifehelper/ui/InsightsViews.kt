@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import app.lifehelper.core.DayPart
 import app.lifehelper.core.FactorPatterns
 import app.lifehelper.core.Feelings
+import app.lifehelper.core.Health
 import app.lifehelper.core.JournalState
 import app.lifehelper.core.Quadrant
 import app.lifehelper.core.Reading
@@ -132,6 +133,7 @@ fun PatternsTab(state: JournalState) {
         }
     }
     TimeAndFeelings(state, today)
+    BodyAndFeelings(state, today)
 }
 
 /** Patterns: how days with more time in a place (from LifeData) line up with how they felt. */
@@ -157,6 +159,35 @@ private fun TimeAndFeelings(state: JournalState, today: Long) {
             Text(f.headline(), fontSize = 14.sp, color = if (f.helps) Palette.TealDeep else Palette.Tense, fontWeight = FontWeight.Bold)
             CompareBar(if (f.over == 0) "with" else "more", f.compare.with, if (f.helps) Palette.Teal else Palette.Tense)
             CompareBar(if (f.over == 0) "without" else "less", f.compare.without, Palette.Line)
+            Hint(f.detail())
+            Hint(f.amounts())
+        }
+    }
+}
+
+/** Patterns: how days when the body was under more stress (from HealthDashboard) line up with how they felt. */
+@Composable
+private fun BodyAndFeelings(state: JournalState, today: Long) {
+    val days = state.healthDays.count { it.day > today - FactorPatterns.WINDOW_DAYS }
+    if (days == 0) return
+    val factors = remember(state, today) { Health.find(state, today) }
+    CardTitle("Your body's stress and how you felt")
+    Hint("From $days days of your ring's readings in HealthDashboard over six weeks, set against your check-ins. Patterns, not proof.")
+    if (factors.isEmpty()) {
+        LhCard {
+            Hint("Nothing stands out yet. Once there are 6 or more days with both readings and a check-in, the signs that go with better or harder days show here.")
+        }
+        return
+    }
+    factors.forEach { f ->
+        LhCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                CardTitle(f.sign.title)
+                if (f.early) Hint("early, keep tracking")
+            }
+            Text(f.headline(), fontSize = 14.sp, color = if (f.helps) Palette.TealDeep else Palette.Tense, fontWeight = FontWeight.Bold)
+            CompareBar("harder", f.compare.with, if (f.helps) Palette.Teal else Palette.Tense)
+            CompareBar("the rest", f.compare.without, Palette.Line)
             Hint(f.detail())
             Hint(f.amounts())
         }
