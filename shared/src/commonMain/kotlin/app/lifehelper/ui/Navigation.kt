@@ -44,6 +44,9 @@ object Navigation {
     /** The bubble picked on the PC's map, by its id on the connection web, or null for whoever comes up most. */
     val mapNode = MutableStateFlow<String?>(null)
 
+    /** The note open on the PC's Journal, by its path, or null to follow the newest as it's saved. */
+    val journalNote = MutableStateFlow<String?>(null)
+
     /** Opens the map on one person or thing. A smaller window shows the connection web. */
     fun openMap(id: String) {
         mapNode.value = id

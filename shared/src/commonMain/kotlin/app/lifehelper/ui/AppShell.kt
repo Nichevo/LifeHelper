@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import app.lifehelper.ai.Assistant
 import app.lifehelper.core.Safety
+import app.lifehelper.ui.screens.JournalScreen
 import app.lifehelper.ui.screens.MapScreen
 import app.lifehelper.ui.screens.MeScreen
 import app.lifehelper.ui.screens.TimelineScreen
@@ -45,15 +46,24 @@ import app.lifehelper.ui.theme.Palette
 
 /**
  * The tabs: today's check-in, every tool by need, what the app has noticed, and you. The ones with
- * an [instead] need a big window: a smaller one shows that page in their place.
+ * an [instead] need more than that: a big window, or for the journal a device that can read the
+ * person's own notes. Anywhere else shows that page in their place.
  */
 enum class Tab(val label: String, val instead: MePage? = null) {
-    TODAY("Today"), TIMELINE("Timeline", MePage.PATTERNS), MAP("Map", MePage.WEB), TOOLS("Tools"), INSIGHTS("Insights"), ME("Me");
+    TODAY("Today"), JOURNAL("Journal", MePage.ENTRIES), TIMELINE("Timeline", MePage.PATTERNS), MAP("Map", MePage.WEB), TOOLS("Tools"), INSIGHTS("Insights"), ME("Me");
 
     companion object {
         /** The four that fit any screen. */
         val everywhere: List<Tab> = entries.filter { it.instead == null }
     }
+}
+
+/** The tabs there's room for here. The journal also fits a window half as wide, to sit beside the app the notes are written in. */
+@Composable
+internal fun tabsHere(): List<Tab> {
+    val big = isVeryWide()
+    val journal = isWide() && LocalPlatform.current.hasNotes
+    return Tab.entries.filter { t -> if (t == Tab.JOURNAL) journal else t.instead == null || big }
 }
 
 /** True when the phone is unfolded (or any window at least 600dp wide). */
@@ -77,8 +87,9 @@ fun AppShell() {
     val wide = isWide()
     // A big PC window gets the slim dark rail, and screens laid out to fill the rest.
     val big = isVeryWide()
-    // A tab that needs a big window comes back when the window is made big again.
-    val instead = picked.instead.takeIf { !big }
+    val tabs = tabsHere()
+    // A tab that needs a bigger window comes back when the window is made big again.
+    val instead = picked.instead.takeIf { picked !in tabs }
     LaunchedEffect(instead) { if (instead != null) Navigation.openMe(instead) }
     val tab = instead?.tab ?: picked
     val nav by Navigation.request.collectAsState()
@@ -113,6 +124,7 @@ fun AppShell() {
         kept.SaveableStateProvider(tab.name) {
             when (tab) {
                 Tab.TODAY -> TodayScreen(wide = wide, padding = padding, onOpenPractice = goToTool, onPanic = openPanic)
+                Tab.JOURNAL -> JournalScreen(padding, onOpenPractice = goToTool)
                 Tab.TIMELINE -> TimelineScreen(padding)
                 Tab.MAP -> MapScreen(padding, onOpenPractice = goToTool)
                 Tab.TOOLS -> key(toolVisit) { ToolsScreen(padding, openId = openTool, onOpen = { openTool = it }) }
@@ -147,8 +159,9 @@ fun AppShell() {
         },
     ) { padding ->
         Row(Modifier.fillMaxSize().background(Palette.Ground)) {
-            if (big) {
-                DarkRail(tab, pickTab, openPanic)
+            // The PC keeps its rail in a smaller window, so nothing moves when it's put beside another app.
+            if (big || (wide && platform.hasNotes)) {
+                DarkRail(tabs, tab, pickTab, openPanic)
             } else if (wide) {
                 NavigationRail(containerColor = Palette.Card, header = { platform.UpdateBadge(compact = true) }) {
                     Tab.everywhere.forEach { t ->

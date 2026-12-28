@@ -39,7 +39,7 @@ private data class Place(val title: String, val where: String, val target: Navig
 private fun places(): List<Place> {
     val platform = LocalPlatform.current
     val pc = platform.deviceName == "PC"
-    val tabs = (if (isVeryWide()) Tab.entries else Tab.everywhere).map { Place(it.label, "Tab", Navigation.GoTab(it)) }
+    val tabs = tabsHere().map { Place(it.label, "Tab", Navigation.GoTab(it)) }
     val me = MePage.entries.filter { page ->
         page != MePage.HOME && page != MePage.INSIGHTS &&
             (page != MePage.WIDGETS || platform.hasWidgets) &&

@@ -13,7 +13,7 @@ object Tagger {
         "anxious" to listOf("anxious", "worried", "nervous", "on edge", "panicky", "uneasy", "dread"),
         "sad" to listOf("sad", "down", "low", "upset", "tearful", "cried", "crying"),
         "tired" to listOf("tired", "exhausted", "drained", "wiped", "worn out", "shattered"),
-        "overwhelmed" to listOf("overwhelmed", "too much", "swamped", "overloaded", "shutdown", "meltdown"),
+        "overwhelmed" to listOf("overwhelmed", "too much", "swamped", "overloaded", "shutdown", "shutting down", "shut down", "meltdown"),
         "hurt" to listOf("hurt", "rejected", "left out", "ignored", "dismissed"),
         "lonely" to listOf("lonely", "alone", "isolated", "disconnected"),
         "ashamed" to listOf("ashamed", "embarrassed", "guilty", "humiliated"),
@@ -96,18 +96,44 @@ object Tagger {
      * In a sentence they only count after a feeling verb or a word like "so"; as a whole answer they always do.
      */
     private val commonWords = setOf("down", "low", "alone", "content", "cross")
+    /** Words that make "down" part of something else: "shutting down", "sat down", "calm down". */
+    private val downAfter = setOf(
+        "shut", "shutting", "sit", "sat", "sitting", "lie", "lay", "lying", "calm", "calmed", "calming", "slow", "slowed", "slowing",
+        "wind", "winding", "wound", "settle", "settled", "settling", "break", "broke", "breaking", "turn", "turned", "write", "wrote", "written", "put",
+    )
     private val feelVerbs = setOf("feel", "feels", "felt", "feeling")
     private val intensifiers = setOf("so", "really", "pretty", "quite", "bit", "i'm", "im", "all")
 
-    /** True if [cue] appears at least once without a negating word in the three words before it. */
-    private fun hasUnnegated(text: String, cue: String): Boolean =
-        regex(cue).findAll(text).any { m ->
+    /** Where [cue] appears without a negating word in the three words before it. */
+    private fun unnegated(text: String, cue: String): Sequence<MatchResult> =
+        regex(cue).findAll(text).filter { m ->
             // Only look back within the same clause: "I wasn't angry, just tired" still finds "tired".
             val clause = text.substring(0, m.range.first).substringAfterLast(',').substringAfterLast('.').substringAfterLast(';').substringAfterLast('!').substringAfterLast('?')
             val before = clause.split(Regex("[^\\p{L}']+")).filter { it.isNotEmpty() }.takeLast(3)
-            before.none { it in negators } &&
+            before.none { it in negators } && !(cue == "down" && before.lastOrNull() in downAfter) &&
                 (cue !in commonWords || text.trim() == cue || before.any { it in feelVerbs } || before.lastOrNull() in intensifiers)
         }
+
+    private fun hasUnnegated(text: String, cue: String): Boolean = unnegated(text, cue).any()
+
+    enum class CueKind { FEELING, TOPIC, HABIT }
+
+    /** Words in a piece of writing that were read as something: from [from] up to [to]. [label] is the feeling, theme or trap. */
+    data class Cue(val kind: CueKind, val label: String, val from: Int, val to: Int)
+
+    /** Every word the rules read something from, in order, for showing the person what was picked up and where. */
+    fun cues(text: String): List<Cue> {
+        val t = normalise(text)
+        // Some capitals change length in lower case, and then the places wouldn't match the person's own text.
+        if (t.length != text.length) return emptyList()
+        fun find(kind: CueKind, dict: Map<String, List<String>>, where: (String) -> Sequence<MatchResult>) =
+            dict.flatMap { (label, cues) -> cues.flatMap { cue -> where(cue).map { Cue(kind, label, it.range.first, it.range.last + 1) } } }
+        return (
+            find(CueKind.FEELING, emotions) { unnegated(t, it) } +
+                find(CueKind.HABIT, traps) { regex(it).findAll(t) } +
+                find(CueKind.TOPIC, themes) { regex(it).findAll(t) }
+            ).sortedWith(compareBy({ it.from }, { it.kind }))
+    }
 
     private fun match(text: String, dict: Map<String, List<String>>, kind: String, ignore: Set<String>, negatable: Boolean = false): List<String> =
         dict.filter { (label, cues) ->

@@ -13,12 +13,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The person's journal notes (an Obsidian vault in a folder on this PC), read for links to the
@@ -54,6 +56,8 @@ object Notes {
         val newReadings: Int = 0,
         /** Done and total while the model reads whole notes. */
         val checkingNotes: Pair<Int, Int>? = null,
+        /** Goes up each time a note is seen to be saved, made or deleted while the app follows along. */
+        val saves: Int = 0,
         val problem: String? = null,
     )
 
@@ -68,6 +72,7 @@ object Notes {
     private val triedNotes = ConcurrentHashMap.newKeySet<String>()
     private var readJob: Job? = null
     private var modelJob: Job? = null
+    private var settleJob: Job? = null
 
     /** Most notes read at once, and the largest note read, so a huge folder can't stall the app. */
     private const val MAX_NOTES = 5_000
@@ -135,6 +140,7 @@ object Notes {
         Prefs.set(FOLDER_KEY, null)
         readJob?.cancel()
         modelJob?.cancel()
+        settleJob?.cancel()
         notes = emptyList()
         refined.clear()
         _view.update { View(days = it.days, autoAdd = it.autoAdd, readAll = it.readAll) }
@@ -154,6 +160,9 @@ object Notes {
         return notes.filter { JournalNotes.dayOf(it) == day && JournalNotes.readingId(it.path) !in out && JournalNotes.peek(it).isNotEmpty() }.sortedBy { it.path }.take(MAX_ON_DAY)
     }
 
+    /** Every note already read, with its text. */
+    fun all(): List<JournalNotes.Note> = notes
+
     /** What the notes already read say about whoever each link is about, by link id. */
     fun excerpts(links: List<JournalLink>): Map<String, Pair<JournalNotes.Note, String>> = JournalNotes.excerpts(notes, links, Repo.state.value.profile.people)
 
@@ -161,6 +170,35 @@ object Notes {
     fun readIfStale() {
         val v = _view.value
         if (v.folder != null && !v.reading && System.currentTimeMillis() - v.readAt > REREAD_MS) read()
+    }
+
+    /**
+     * Keeps up with the notes while something on screen shows them, until cancelled: one saved in
+     * Obsidian is read again within a couple of seconds. What it's about isn't worked out and
+     * saved until it's been left alone for a while, so a half-written note adds no links and
+     * keeps the model off the graphics card.
+     */
+    suspend fun follow() {
+        val folder = _view.value.folder ?: return
+        val watch = NoteWatch(folder)
+        while (true) {
+            readIfStale()
+            delay(FOLLOW_MS)
+            if (_view.value.reading || _view.value.readAt == 0L) continue
+            val had = notes
+            val now = withContext(Dispatchers.IO) { runCatching { watch.look(had, Repo.today() - _view.value.days) }.getOrNull() } ?: continue
+            // A whole read that finished in the meantime is newer than this.
+            if (notes !== had) continue
+            notes = now
+            _view.update { it.copy(latest = JournalNotes.latest(now, Repo.today()), notesRead = now.size, saves = it.saves + 1) }
+            settle()
+        }
+    }
+
+    /** Works out what the notes are about once the newest has been left alone for a while. */
+    private fun settle() {
+        settleJob?.cancel()
+        settleJob = scope.launch { delay(SETTLE_MS + 1_000); refresh() }
     }
 
     /** Reads the folder again, then works out the suggestions. */
@@ -191,6 +229,12 @@ object Notes {
 
     /** Works the suggestions out again from the notes already read, after something was added or skipped. */
     fun refresh(): Job = scope.launch(work) {
+        val now = System.currentTimeMillis()
+        val (writing, notes) = notes.partition { it.savedAt in now - SETTLE_MS..now }
+        // One still being written waits its turn, whatever asked for this.
+        if (writing.isNotEmpty()) settle()
+        // A daily note grows through the day, and what it says about someone can change.
+        if (_view.value.autoAdd && JournalNotes.freshen(Repo.state.value, notes) != Repo.state.value) Repo.update { JournalNotes.freshen(it, notes) }
         var state = Repo.state.value
         val days = _view.value.days
         var all = JournalNotes.suggest(notes, state, Repo.today(), days).map { refined[it.link.id]?.takeIf { r -> r.excerpt == it.excerpt } ?: it }
@@ -282,19 +326,32 @@ object Notes {
     /** Markdown notes in [root] changed (or dated) after [sinceDay]. Skips hidden folders, templates and the trash. */
     fun readFolder(root: File, sinceDay: Long): List<JournalNotes.Note> =
         root.walkTopDown()
-            .onEnter { d -> d == root || !(d.name.startsWith(".") || d.name.equals("templates", ignoreCase = true) || d.name.equals("_templates", ignoreCase = true)) }
-            .filter { it.isFile && it.extension.equals("md", ignoreCase = true) && it.length() <= MAX_BYTES }
-            .mapNotNull { f ->
-                val modified = Instant.ofEpochMilli(f.lastModified()).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
-                val path = f.relativeTo(root).invariantSeparatorsPath
-                val named = JournalNotes.dayOf(JournalNotes.Note(path, "", modified))
-                if (named < sinceDay && modified < sinceDay) null
-                else runCatching { JournalNotes.Note(path, f.readText(), modified) }.getOrNull()
-            }
+            .onEnter { d -> d == root || holdsNotes(d) }
+            .filter { it.isFile && isNote(it) }
+            .mapNotNull { f -> readNote(root, f, sinceDay) }
             .take(MAX_NOTES)
             .toList()
 
+    /** Hidden folders (Obsidian's settings and trash) and templates aren't journal. */
+    internal fun holdsNotes(folder: File) = !(folder.name.startsWith(".") || folder.name.equals("templates", ignoreCase = true) || folder.name.equals("_templates", ignoreCase = true))
+
+    internal fun isNote(f: File) = f.extension.equals("md", ignoreCase = true) && f.length() <= MAX_BYTES
+
+    /** One note, or null when it's from before [sinceDay] or can't be read. */
+    internal fun readNote(root: File, f: File, sinceDay: Long): JournalNotes.Note? {
+        val saved = f.lastModified()
+        val modified = Instant.ofEpochMilli(saved).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
+        val path = f.relativeTo(root).invariantSeparatorsPath
+        val named = JournalNotes.dayOf(JournalNotes.Note(path, "", modified))
+        if (named < sinceDay && modified < sinceDay) return null
+        return runCatching { JournalNotes.Note(path, f.readText(), modified, saved) }.getOrNull()
+    }
+
     private const val REREAD_MS = 10 * 60_000L
+    /** How often to look for saved notes while following along. Obsidian saves about two seconds after the last key. */
+    private const val FOLLOW_MS = 1_500L
+    /** How long a note is left alone before what it's about is saved. */
+    private const val SETTLE_MS = 45_000L
     private const val FOLDER_KEY = "notes.folder"
     private const val DAYS_KEY = "notes.days"
     private const val IGNORE_KEY = "notes.ignoredNames"

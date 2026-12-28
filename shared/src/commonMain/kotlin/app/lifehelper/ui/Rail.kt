@@ -46,6 +46,7 @@ private object RailIcons {
     private fun circle(x: Float, y: Float, r: Float) = "M${x - r} ${y}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0"
 
     val today = icon(circle(12f, 12f, 4f), "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4")
+    val journal = icon("M4 20l1-4L16 5l3 3L8 19l-4 1z", "M14 7l3 3")
     val timeline = icon("M3 15c3 0 3-7 6-7s3 9 6 9 3-6 6-6")
     val map = icon(circle(12f, 12f, 3f), circle(5f, 5f, 2f), circle(19f, 6f, 2f), circle(18f, 19f, 2f), "M6.5 6.5l3.3 3.3M17.4 7.4l-3 2.6M16.7 17.5l-2.6-3.2")
     val tools = icon("M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z")
@@ -58,11 +59,11 @@ private object RailIcons {
 }
 
 /**
- * The big PC window's navigation: one slim dark strip, so the screens get the width. Every tool
+ * The PC's navigation: one slim dark strip, so the screens get the width. Every tool
  * is on Tools, and "Go to" (Ctrl+K) opens anything by name.
  */
 @Composable
-internal fun DarkRail(tab: Tab, onTab: (Tab) -> Unit, onPanic: () -> Unit) {
+internal fun DarkRail(tabs: List<Tab>, tab: Tab, onTab: (Tab) -> Unit, onPanic: () -> Unit) {
     val page by Navigation.mePage.collectAsState()
     val settingsOpen = inSettings(tab)
     Column(
@@ -70,11 +71,7 @@ internal fun DarkRail(tab: Tab, onTab: (Tab) -> Unit, onPanic: () -> Unit) {
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            RailButton(RailIcons.today, "Today", tab == Tab.TODAY) { onTab(Tab.TODAY) }
-            RailButton(RailIcons.timeline, "Timeline", tab == Tab.TIMELINE) { onTab(Tab.TIMELINE) }
-            RailButton(RailIcons.map, "Map", tab == Tab.MAP) { onTab(Tab.MAP) }
-            RailButton(RailIcons.tools, "Tools", tab == Tab.TOOLS) { onTab(Tab.TOOLS) }
-            RailButton(RailIcons.insights, "Insights", tab == Tab.INSIGHTS) { onTab(Tab.INSIGHTS) }
+            tabs.filter { it != Tab.ME }.forEach { t -> RailButton(railIcon(t), t.label, tab == t) { onTab(t) } }
             RailButton(RailIcons.find, "Go to", false) { Navigation.jumpOpen.value = true }
         }
         Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -85,6 +82,16 @@ internal fun DarkRail(tab: Tab, onTab: (Tab) -> Unit, onPanic: () -> Unit) {
             RailButton(RailIcons.sync, syncShort(), tab == Tab.ME && page == MePage.SYNC, onClick = ::openSync)
         }
     }
+}
+
+private fun railIcon(t: Tab): ImageVector = when (t) {
+    Tab.TODAY -> RailIcons.today
+    Tab.JOURNAL -> RailIcons.journal
+    Tab.TIMELINE -> RailIcons.timeline
+    Tab.MAP -> RailIcons.map
+    Tab.TOOLS -> RailIcons.tools
+    Tab.INSIGHTS -> RailIcons.insights
+    Tab.ME -> RailIcons.me
 }
 
 @Composable

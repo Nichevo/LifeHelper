@@ -56,6 +56,7 @@ fun resetPlaces() {
     Navigation.request.value = null
     Navigation.timelineDay.value = null
     Navigation.mapNode.value = null
+    Navigation.journalNote.value = null
     Navigation.openMe(MePage.INSIGHTS)
     Navigation.openMe(MePage.HOME)
 }

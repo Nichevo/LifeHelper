@@ -79,7 +79,8 @@ object ConnectionWeb {
         return f.text.substringAfter(": ").trim().ifEmpty { value }.replaceFirstChar { it.uppercase() }
     }
 
-    private val growthPractice = mapOf(
+    /** The skill that most often helps with each theme. */
+    internal val growthPractice = mapOf(
         "conflict" to "soft-startup",
         "feeling-unheard" to "clear-meaning",
         "communication" to "clear-meaning",
