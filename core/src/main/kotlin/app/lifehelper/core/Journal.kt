@@ -76,6 +76,8 @@ data class JournalState(
     val worry: WorryState = WorryState(),
     /** Links from the person's own journal notes, read on the PC. */
     val journalLinks: List<JournalLink> = emptyList(),
+    /** What each journal note on the PC is about, whether or not it mentions anyone. */
+    val noteReadings: List<NoteReading> = emptyList(),
 )
 
 @Serializable
@@ -187,7 +189,8 @@ object Journal {
         (
             state.entries.filter { it.day > today - days }
                 .flatMap { (library[it.promptId]?.themes ?: emptyList()) + (it.tags?.themes ?: emptyList()) } +
-                state.feelings.filter { it.day > today - days }.flatMap(::checkThemes)
+                state.feelings.filter { it.day > today - days }.flatMap(::checkThemes) +
+                JournalNotes.readingsIn(state, (today - days + 1)..today).flatMap { it.tags.themes }
             ).toSet()
 
     /** Themes a feeling check-in points to. */

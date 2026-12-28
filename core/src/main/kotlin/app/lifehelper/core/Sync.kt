@@ -116,6 +116,7 @@ object Sync {
         "worry.custom" to listOf("id"),
         "profile.settledTopics" to listOf("id"),
         "journalLinks" to listOf("id"),
+        "noteReadings" to listOf("id"),
     )
 
     /** Lists whose order is the point, such as a ranking: merged whole, never record by record. */

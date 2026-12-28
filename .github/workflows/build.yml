@@ -151,7 +151,10 @@ jobs:
           })
           ConvertTo-Json -InputObject $list -Depth 5 | Set-Content "$site\repos\$env:REPO\releases" -Encoding utf8NoBOM
           $server = Start-Process python -ArgumentList "-m", "http.server", "$port", "--bind", "127.0.0.1", "--directory", $site -PassThru -WindowStyle Hidden
-          Start-Sleep 3
+          # Wait for the stand-in server to answer: a fixed pause was sometimes too short on a busy runner.
+          $up = $false
+          foreach ($i in 1..30) { try { Invoke-WebRequest "$base/" -UseBasicParsing -TimeoutSec 2 | Out-Null; $up = $true; break } catch { Start-Sleep 1 } }
+          if (!$up) { "The stand-in update server didn't start"; exit 1 }
           (Invoke-RestMethod "$base/repos/$env:REPO/releases?per_page=50") | Select-Object tag_name
 
           $env:LIFEHELPER_UPDATES_URL = $base

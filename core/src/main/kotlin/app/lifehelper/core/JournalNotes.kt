@@ -26,6 +26,24 @@ data class JournalLink(
 )
 
 /**
+ * What one journal note is about, read on the PC: its topics, feelings, thinking habits and tone,
+ * whether or not it mentions anyone. Notes about how the person is handling things count as much as
+ * notes about other people. The note's text is never saved, only its title and a short fingerprint
+ * of it, so a note that changes is read again. A note the person takes out keeps only its id and
+ * day, with [off] set, so it isn't read again.
+ */
+@Serializable
+data class NoteReading(
+    val id: String,
+    val day: Long,
+    val noteTitle: String? = null,
+    val tags: EntryTags = EntryTags(),
+    /** Changes when the note's words change. */
+    val stamp: String? = null,
+    val off: Boolean = false,
+)
+
+/**
  * Reads journal notes (Markdown, as Obsidian keeps them) for the people they mention and
  * suggests links for the connection web. Everything here is rules; the PC can refine a
  * suggestion's themes and tone with its model.
@@ -275,5 +293,121 @@ object JournalNotes {
     fun skipAll(state: JournalState, links: List<JournalLink>): JournalState {
         val ids = links.map { it.id }.toSet()
         return state.copy(journalLinks = state.journalLinks.filterNot { it.id in ids } + links.map { JournalLink(it.id, it.day, approved = false) })
+    }
+
+    // ---- Whole notes: what the person is dealing with --------------------------------------
+
+    /** Notes shorter than this say too little to read anything from. */
+    private const val MIN_WORDS = 12
+    /** Most topics and feelings kept from one note, the ones that come up in the most paragraphs. */
+    private const val MAX_TOPICS = 4
+    /** Longest piece of a note the AI reads at once. A longer note is read in pieces, a few paragraphs at a time. */
+    const val PIECE_CHARS = 1500
+
+    fun readingId(path: String): String = linkId(path, "note")
+
+    fun stampOf(body: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(body.trim().toByteArray())
+        return digest.take(6).joinToString("") { "%02x".format(it) }
+    }
+
+    /** Paragraphs, or lines: in a daily note each bullet is often its own thought. */
+    private fun paragraphs(body: String): List<String> =
+        body.split(Regex("\\n+")).map { it.trim() }.filter { it.isNotEmpty() }
+
+    private fun tagText(text: String, people: List<Person>): EntryTags =
+        Tagger.tag(Entry(id = "", day = 0, createdAt = 0, promptId = "", mood = 3, stress = 3, text = text), null, people)
+
+    /** Keeps what comes up in the most paragraphs, so one passing word doesn't make a topic. */
+    private fun mostOften(lists: List<List<String>>, max: Int): List<String> =
+        lists.flatMap { it.distinct() }.groupingBy { it }.eachCount().entries
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+            .take(max).map { it.key }
+
+    /** The rules' reading of a whole note: topics and feelings by paragraph, tone and habits over all of it. */
+    fun readBody(body: String, people: List<Person>): EntryTags {
+        val paras = paragraphs(body).map { tagText(it, people) }
+        val all = tagText(body, people)
+        return all.copy(
+            themes = mostOften(paras.map { it.themes }, MAX_TOPICS).sorted(),
+            emotions = mostOften(paras.map { it.emotions }, MAX_TOPICS),
+        )
+    }
+
+    /**
+     * Readings of notes about days after [today] minus [days] that are new or have changed since
+     * they were last read, newest first. Notes the person took out, very short notes and notes
+     * nothing could be read from are left out.
+     */
+    fun readNotes(notes: List<Note>, state: JournalState, today: Long, days: Int = DEFAULT_DAYS): List<NoteReading> {
+        val have = state.noteReadings.associateBy { it.id }
+        return notes.mapNotNull { n -> (dayOf(n) to n).takeIf { (d, _) -> d in (today - days + 1)..today } }
+            .sortedWith(compareByDescending<Pair<Long, Note>> { it.first }.thenBy { it.second.path })
+            .mapNotNull { (day, note) ->
+                val id = readingId(note.path)
+                val old = have[id]
+                if (old?.off == true) return@mapNotNull null
+                val body = body(note.text)
+                val stamp = stampOf(body)
+                if (old != null && old.stamp == stamp && old.day == day) return@mapNotNull null
+                if (body.split(Regex("\\s+")).count { it.isNotBlank() } < MIN_WORDS) return@mapNotNull null
+                val tags = readBody(body, state.profile.people)
+                if (tags.themes.isEmpty() && tags.emotions.isEmpty() && tags.traps.isEmpty()) return@mapNotNull null
+                NoteReading(id, day, note.title, tags, stamp)
+            }
+    }
+
+    /** Saves new and changed readings in place of the old ones. */
+    fun saveReadings(state: JournalState, readings: List<NoteReading>): JournalState {
+        if (readings.isEmpty()) return state
+        val ids = readings.map { it.id }.toSet()
+        return state.copy(noteReadings = state.noteReadings.filterNot { it.id in ids } + readings)
+    }
+
+    /** Takes a note out of everything it fed. Only its id and day are kept, so it isn't read again. */
+    fun takeOutReading(state: JournalState, id: String): JournalState =
+        state.copy(noteReadings = state.noteReadings.map { if (it.id == id) NoteReading(it.id, it.day, off = true) else it })
+
+    /** Puts every note that was taken out back, to be read again. */
+    fun restoreReadings(state: JournalState): JournalState =
+        state.copy(noteReadings = state.noteReadings.filterNot { it.off })
+
+    /** Readings in use for days in [range]. */
+    fun readingsIn(state: JournalState, range: LongRange): List<NoteReading> =
+        state.noteReadings.filter { !it.off && it.day in range }
+
+    /** A note's text in pieces of at most [PIECE_CHARS], split between paragraphs where it can be. */
+    fun pieces(body: String, max: Int = PIECE_CHARS): List<String> {
+        val out = mutableListOf<String>()
+        val cur = StringBuilder()
+        paragraphs(body).flatMap { p -> if (p.length <= max) listOf(p) else p.chunked(max) }.forEach { p ->
+            if (cur.isNotEmpty() && cur.length + p.length + 1 > max) { out += cur.toString(); cur.clear() }
+            if (cur.isNotEmpty()) cur.append("\n")
+            cur.append(p)
+        }
+        if (cur.isNotEmpty()) out += cur.toString()
+        return out
+    }
+
+    /** What the AI is asked about one piece of a note. */
+    fun notePrompt(piece: String): String =
+        ModelText.tagPrompt("A note from my own journal, about what I'm dealing with or thinking about", null, piece)
+
+    /**
+     * The AI's reading of each piece of a note, put together. Where it read nothing usable, the
+     * rules' reading stays. People always come from the rules.
+     */
+    fun withModel(r: NoteReading, raws: List<String?>): NoteReading {
+        val parsed = raws.mapNotNull { ModelText.parseTags(it) }
+        if (parsed.isEmpty()) return r
+        val tone = parsed.mapNotNull { it.tone }.distinct().let { if (it.size > 1) Tone.MIXED else it.firstOrNull() }
+        val model = EntryTags(
+            emotions = mostOften(parsed.map { it.emotions }, MAX_TOPICS),
+            themes = mostOften(parsed.map { it.themes }, MAX_TOPICS).sorted(),
+            traps = parsed.flatMap { it.traps }.distinct(),
+            tone = tone,
+            byModel = true,
+        )
+        return r.copy(tags = ModelText.mergeTags(r.tags, model, emptyList()))
     }
 }

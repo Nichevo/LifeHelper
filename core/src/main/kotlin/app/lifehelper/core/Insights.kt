@@ -191,7 +191,8 @@ object Reading {
     private fun stuck(state: JournalState, today: Long): Line? {
         val from = today - WINDOW_DAYS
         val traps = state.thoughtRecords.filter { it.day > from }.flatMap { it.traps } +
-            state.entries.filter { it.day > from }.flatMap { it.tags?.traps.orEmpty() }
+            state.entries.filter { it.day > from }.flatMap { it.tags?.traps.orEmpty() } +
+            JournalNotes.readingsIn(state, (from + 1)..today).flatMap { it.tags.traps }
         val topTrap = traps.groupingBy { it }.eachCount().maxByOrNull { it.value }?.takeIf { it.value >= 2 }
         val urges = state.feelings.filter { it.day > from }.mapNotNull { Feelings.find(it.word) }
             .filter { it.pleasant < 0 }
@@ -202,10 +203,10 @@ object Reading {
             topUrge?.let { "The urge that comes up most: ${it.key.replaceFirstChar { c -> c.lowercase() }}." },
         )
         val sources = listOfNotNull(
-            topTrap?.let { "${ThinkingTraps.label(it.key)}: ${it.value} times in thought records and entries" },
+            topTrap?.let { "${ThinkingTraps.label(it.key)}: ${it.value} times in thought records, answers and journal notes" },
             topUrge?.let { u -> "Urge \"${u.key}\": from ${urges.filter { it.urge == u.key }.map { it.word }.distinct().joinToString(", ")}" },
         )
-        return Line("stuck", titles.getValue("stuck"), parts.joinToString(" "), sources, "From your check-ins, answers and thought records")
+        return Line("stuck", titles.getValue("stuck"), parts.joinToString(" "), sources, "From your check-ins, answers, journal notes and thought records")
     }
 
     private fun feelings(state: JournalState, today: Long): Line? {

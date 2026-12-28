@@ -407,6 +407,13 @@ object Lenses {
                 else if (tense * 2 > partner.size) out += Clue("b:partner:$m:att.worry.partner", "att.worry.partner", 65, lastDay, ClueSource.JOURNAL, "In $month, most answers about your partner were tense.", 0.5)
             }
         }
+        state.noteReadings.filter { !it.off }.groupBy { monthKey(it.day) }.forEach { (m, ns) ->
+            if (ns.size < 3) return@forEach
+            val lastDay = ns.maxOf { it.day }
+            val harsh = ns.count { "self-criticism" in it.tags.themes || "self-blame" in it.tags.traps }
+            val v = (60 - harsh.toDouble() / ns.size * 80).roundToInt().coerceIn(10, 70)
+            out += Clue("b:notetalk:$m:kind.kind", "kind.kind", v, lastDay, ClueSource.JOURNAL, "In ${monthName(lastDay)}, $harsh of ${ns.size} journal notes had harsh self-talk.", 0.6)
+        }
         state.thoughtRecords.groupBy { monthKey(it.day) }.forEach { (m, rs) ->
             val eased = rs.count { it.before != null && it.after != null && it.after < it.before }
             if (eased >= 2) {

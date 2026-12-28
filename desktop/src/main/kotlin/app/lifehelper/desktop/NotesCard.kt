@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lifehelper.core.JournalLink
 import app.lifehelper.core.JournalNotes
+import app.lifehelper.core.NoteReading
 import app.lifehelper.core.Person
 import app.lifehelper.core.PersonRole
 import app.lifehelper.core.ProfileLogic
@@ -101,10 +102,11 @@ fun JournalNotesCard(platform: DesktopPlatform) {
     LhCard {
         CardTitle("Notes from my journal")
         Hint(
-            "Reads the notes in your Obsidian vault on this PC and suggests links for your connection web: " +
-                "who a note is about, what came up and how it felt. When it's clear who a note means, the link is added for you " +
+            "Reads the notes in your Obsidian vault on this PC. Every note is read for what you're dealing with: topics, " +
+                "feelings and thinking habits, whether or not it mentions anyone, and these feed your patterns, weekly review and daily questions. " +
+                "Notes about people also suggest links for your connection web. When it's clear who a note means, the link is added for you " +
                 "and marked, so you can take it out. You're asked only about the ones that aren't clear. " +
-                "Notes are only read, never changed, and their text stays on this PC. Only the links you add are saved and synced.",
+                "Notes are only read, never changed, and their text stays on this PC. Only the topics, feelings and links are saved and synced.",
         )
         val folder = view.folder
         if (folder == null) {
@@ -117,7 +119,8 @@ fun JournalNotesCard(platform: DesktopPlatform) {
                 view.problem != null -> view.problem!!
                 view.reading -> "Reading your notes…"
                 else -> "${view.notesRead} notes from the last ${view.days} days." +
-                    (view.checking?.let { (done, total) -> " The AI on this PC is reading them: $done of $total." } ?: "")
+                    (view.checking?.let { (done, total) -> " The AI on this PC is reading them: $done of $total." } ?: "") +
+                    (view.checkingNotes?.let { (done, total) -> " The AI on this PC is reading whole notes: $done of $total." } ?: "")
             },
             if (view.problem != null) Palette.Tense else Palette.Muted,
         )
@@ -135,6 +138,8 @@ fun JournalNotesCard(platform: DesktopPlatform) {
             }
             Switch(checked = view.autoAdd, onCheckedChange = { Notes.setAutoAdd(it) }, colors = SwitchDefaults.colors(checkedTrackColor = Palette.Teal))
         }
+
+        NoteReadings(view, state.noteReadings, Repo.today())
 
         val justAdded = state.journalLinks.filter { it.approved && it.auto && it.id in view.justAdded }
         if (justAdded.isNotEmpty()) {
@@ -283,6 +288,73 @@ fun JournalNotesCard(platform: DesktopPlatform) {
             }
         }
     }
+}
+
+/** What each note was read as: topics, feelings and habits, with a way to take a note out. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NoteReadings(view: Notes.View, readings: List<NoteReading>, today: Long) {
+    var shown by remember { mutableStateOf(false) }
+    var page by remember { mutableIntStateOf(ADDED_PAGE) }
+    var confirmForget by remember { mutableStateOf(false) }
+    HorizontalDivider(color = Palette.Line)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Read every note for topics and feelings", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
+            Hint("Including notes that mention no one, since they're often what you're dealing with. Off: notes are only read for people.")
+        }
+        Switch(checked = view.readAll, onCheckedChange = { Notes.setReadAll(it) }, colors = SwitchDefaults.colors(checkedTrackColor = Palette.Teal))
+    }
+    val active = readings.filter { !it.off && it.day in (today - view.days + 1)..today }.sortedByDescending { it.day }
+    val off = readings.count { it.off }
+    if (!view.readAll) {
+        if (readings.any { !it.off }) {
+            if (!confirmForget) SecondaryButton("Forget what was read", { confirmForget = true }, Modifier.fillMaxWidth())
+            else {
+                Hint("Take every note's topics and feelings out of your patterns and reviews? They can be read again later.", Palette.Tense)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PrimaryButton("Forget them", { Notes.setReadAll(false, forget = true); confirmForget = false }, Modifier.weight(1f))
+                    SecondaryButton("Keep them", { confirmForget = false }, Modifier.weight(1f))
+                }
+            }
+        }
+        return
+    }
+    if (active.isEmpty()) {
+        if (!view.reading) Hint("Nothing read yet. Notes with a few sentences or more are read once, and again when they change.")
+    } else {
+        val top = active.flatMap { it.tags.themes }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(5)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                CardTitle("${plural(active.size, "note")} read")
+                if (top.isNotEmpty()) Hint("Comes up most: " + top.joinToString(", ") { "${Tagger.themeLabels[it.key] ?: it.key} ${it.value}" } + ".")
+                if (view.newReadings > 0) Hint("${plural(view.newReadings, "note")} read since the app opened.")
+            }
+            androidx.compose.material3.TextButton(onClick = { shown = !shown }) {
+                Text(if (shown) "Hide" else "Show", color = Palette.TealDeep)
+            }
+        }
+        if (shown) {
+            active.take(page).forEach { r ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            (r.tags.themes.map { Tagger.themeLabels[it] ?: it } + r.tags.emotions).joinToString(", ").ifBlank { "Thinking habits only" },
+                            color = Palette.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        )
+                        Hint(
+                            LocalDate.ofEpochDay(r.day).format(dayFormat) + (r.noteTitle?.let { " · $it" } ?: "") +
+                                (if (r.tags.traps.isNotEmpty()) " · " + r.tags.traps.joinToString(", ") { (Tagger.trapLabels[it] ?: it).lowercase() } else "") +
+                                (if (r.tags.byModel) " · read by AI" else ""),
+                        )
+                    }
+                    SecondaryButton("Take out", { Notes.takeOutReading(r.id) })
+                }
+            }
+            if (active.size > page) SecondaryButton("Show more (${active.size - page})", { page += ADDED_PAGE }, Modifier.fillMaxWidth())
+        }
+    }
+    if (off > 0) SecondaryButton("Read the ${plural(off, "note")} taken out again", { Notes.restoreReadings() }, Modifier.fillMaxWidth())
 }
 
 private fun plural(n: Int, one: String) = if (n == 1) "1 $one" else "$n ${one}s"

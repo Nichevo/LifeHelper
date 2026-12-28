@@ -19,6 +19,7 @@ object Patterns {
     fun find(state: JournalState, library: Map<String, LibraryItem>, today: Long): List<Found> {
         val recent = state.entries.filter { it.day > today - WINDOW_DAYS && it.day <= today }
         val checks = state.feelings.filter { it.day > today - WINDOW_DAYS && it.day <= today }
+        val notes = JournalNotes.readingsIn(state, (today - WINDOW_DAYS + 1)..today)
         val out = mutableListOf<Found>()
         if (recent.size >= MIN_ENTRIES) {
             // Follow-ups copy the day's stress, and some answers have none, so neither says anything here.
@@ -26,8 +27,10 @@ object Patterns {
             val avgStress = rated.map { it.stress }.average()
             out += themeStress(rated, avgStress)
             out += personTone(recent)
-            out += traps(recent)
         }
+        out += traps(recent, notes)
+        out += noteTopics(notes)
+        out += noteStress(state, notes)
         out += dayStress(state, today)
         out += underneath(checks)
         out += body(checks)
@@ -58,6 +61,7 @@ object Patterns {
     private fun slot(id: String): String = when {
         id.startsWith("pattern:tone:") -> id.substringBeforeLast(":")
         id.startsWith("pattern:theme-stress-") -> "pattern:theme-stress:" + id.substringAfterLast(":")
+        id.startsWith("pattern:note-stress-") -> "pattern:note-stress:" + id.substringAfterLast(":")
         id.startsWith("pattern:practice-") -> "pattern:practice:" + id.substringAfterLast(":")
         // One "depends on the setting" line per axis: a newer split takes the place of an older one.
         id.startsWith("pattern:setting:") -> id.split(":").take(3).joinToString(":")
@@ -126,12 +130,48 @@ object Patterns {
                 Found("pattern:tone:${who.lowercase()}:${tone.name.lowercase()}", "Check-ins about $label are mostly $word lately.")
             }
 
-    private fun traps(recent: List<Entry>): List<Found> =
-        recent.flatMap { it.tags?.traps ?: emptyList() }.groupingBy { it }.eachCount()
+    /** From written answers and journal notes together. */
+    private fun traps(recent: List<Entry>, notes: List<NoteReading>): List<Found> =
+        (recent.flatMap { it.tags?.traps ?: emptyList() } + notes.flatMap { it.tags.traps }).groupingBy { it }.eachCount()
             .filter { it.value >= MIN_ENTRIES }
             .map { (trap, _) ->
                 Found("pattern:trap:$trap", "A thinking habit that shows up often: ${Tagger.trapLabels[trap] ?: trap}.")
             }
+
+    /**
+     * What the person keeps writing about in their own journal, even when no one else is in it:
+     * the topics in at least [NOTE_TOPIC_MIN] notes and in at least a third of them, at most two.
+     */
+    private fun noteTopics(notes: List<NoteReading>): List<Found> {
+        if (notes.size < NOTE_TOPIC_MIN) return emptyList()
+        return notes.flatMap { it.tags.themes.distinct() }.groupingBy { it }.eachCount()
+            .filter { it.value >= NOTE_TOPIC_MIN && it.value * 3 >= notes.size }
+            .entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).take(2)
+            .map { (theme, _) -> Found("pattern:note-topic:$theme", "Something you keep writing about in your journal: ${Tagger.themeLabels[theme] ?: theme}.") }
+    }
+
+    private const val NOTE_TOPIC_MIN = 3
+
+    /**
+     * Topics in the journal that come on days that ran more or less stressed than usual, by the
+     * day's check-ins and answers. Notes carry no stress rating of their own.
+     */
+    private fun noteStress(state: JournalState, notes: List<NoteReading>): List<Found> {
+        val stress = notes.map { it.day }.distinct().mapNotNull { d -> Feelings.dayStress(state, d)?.let { d to it } }.toMap()
+        if (stress.size < NOTE_TOPIC_MIN * 2) return emptyList()
+        val avg = stress.values.average()
+        return notes.flatMap { it.tags.themes }.distinct().sorted().mapNotNull { theme ->
+            val days = notes.filter { theme in it.tags.themes }.map { it.day }.distinct().filter { it in stress }
+            if (days.size < NOTE_TOPIC_MIN || days.size == stress.size) return@mapNotNull null
+            val s = days.map { stress.getValue(it) }.average()
+            val label = Tagger.themeLabels[theme] ?: theme
+            when {
+                s >= avg + 0.8 -> Found("pattern:note-stress-high:$theme", "Stress tends to run higher on days you write about $label.")
+                s <= avg - 0.8 -> Found("pattern:note-stress-low:$theme", "Stress tends to be lower on days you write about $label.")
+                else -> null
+            }
+        }
+    }
 
     private fun practices(state: JournalState, library: Map<String, LibraryItem>, today: Long): List<Found> =
         state.practiceLogs.filter { it.day > today - WINDOW_DAYS * 2 && it.day <= today && it.helped != null }

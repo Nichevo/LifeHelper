@@ -21,8 +21,10 @@ import kotlinx.coroutines.launch
 
 /**
  * The person's journal notes (an Obsidian vault in a folder on this PC), read for links to the
- * people in their life. Notes are only read, never changed. Their text stays in memory on this
- * PC: only links the person adds are saved, and only the AI on this PC (Ollama) sees the text.
+ * people in their life and for what each note is about: topics, feelings and thinking habits,
+ * whether or not it mentions anyone. Notes are only read, never changed. Their text stays in
+ * memory on this PC: only links and readings are saved, and only the AI on this PC (Ollama) sees
+ * the text.
  */
 object Notes {
     data class View(
@@ -43,6 +45,12 @@ object Notes {
         val names: List<Pair<String, Int>> = emptyList(),
         /** Done and total while the model reads the suggestions. */
         val checking: Pair<Int, Int>? = null,
+        /** Whether every note is read for topics and feelings, not only for people. */
+        val readAll: Boolean = true,
+        /** Readings added or changed since the app opened. */
+        val newReadings: Int = 0,
+        /** Done and total while the model reads whole notes. */
+        val checkingNotes: Pair<Int, Int>? = null,
         val problem: String? = null,
     )
 
@@ -53,6 +61,8 @@ object Notes {
     @Volatile private var notes: List<JournalNotes.Note> = emptyList()
     /** The model's reading of each suggestion, for as long as the app is open. */
     private val refined = ConcurrentHashMap<String, JournalNotes.Suggestion>()
+    /** Note readings the model already tried, by id and fingerprint, so one it can't read isn't tried again and again. */
+    private val triedNotes = ConcurrentHashMap.newKeySet<String>()
     private var readJob: Job? = null
     private var modelJob: Job? = null
 
@@ -61,11 +71,28 @@ object Notes {
     private const val MAX_BYTES = 512_000L
     /** Suggestions the model reads per pass, newest first. */
     private const val MODEL_BATCH = 60
+    /** Whole notes the model reads per pass, newest first. Each may be a few pieces. */
+    private const val NOTE_BATCH = 30
 
     fun load() {
         val folder = Prefs.get(FOLDER_KEY)?.let(::File)
         val days = Prefs.get(DAYS_KEY)?.toIntOrNull() ?: JournalNotes.DEFAULT_DAYS
-        _view.update { it.copy(folder = folder, days = days, autoAdd = Prefs.get(AUTO_KEY) != "off") }
+        _view.update { it.copy(folder = folder, days = days, autoAdd = Prefs.get(AUTO_KEY) != "off", readAll = Prefs.get(READ_ALL_KEY) != "off") }
+    }
+
+    /** Turns reading whole notes on or off. Off keeps what was read; [forget] also takes it out. */
+    fun setReadAll(on: Boolean, forget: Boolean = false) {
+        Prefs.set(READ_ALL_KEY, if (on) "on" else "off")
+        _view.update { it.copy(readAll = on) }
+        if (forget) Repo.update { it.copy(noteReadings = emptyList()) }
+        refresh()
+    }
+
+    fun takeOutReading(id: String) = Repo.update { JournalNotes.takeOutReading(it, id) }
+
+    fun restoreReadings() {
+        Repo.update { JournalNotes.restoreReadings(it) }
+        refresh()
     }
 
     fun setAutoAdd(on: Boolean) {
@@ -89,7 +116,7 @@ object Notes {
     fun choose(folder: File) {
         Prefs.set(FOLDER_KEY, folder.path)
         refined.clear()
-        _view.update { View(folder = folder, days = it.days, autoAdd = it.autoAdd) }
+        _view.update { View(folder = folder, days = it.days, autoAdd = it.autoAdd, readAll = it.readAll) }
         read()
     }
 
@@ -105,7 +132,7 @@ object Notes {
         modelJob?.cancel()
         notes = emptyList()
         refined.clear()
-        _view.update { View(days = it.days, autoAdd = it.autoAdd) }
+        _view.update { View(days = it.days, autoAdd = it.autoAdd, readAll = it.readAll) }
     }
 
     fun ignoreName(name: String) {
@@ -163,8 +190,51 @@ object Notes {
                 names = JournalNotes.newNames(notes, state, Repo.today(), days, ignored()).take(12),
             )
         }
+        if (_view.value.readAll) {
+            // Every note, about anyone or no one: what the person is dealing with counts too.
+            val fresh = JournalNotes.readNotes(notes, state, Repo.today(), days)
+            if (fresh.isNotEmpty()) {
+                Repo.update { JournalNotes.saveReadings(it, fresh) }
+                state = Repo.state.value
+                _view.update { it.copy(newReadings = it.newReadings + fresh.size) }
+            }
+        }
+        if (!Assistant.modelOn() || modelJob?.isActive == true) return@launch
         val toCheck = all.filter { !refined.containsKey(it.link.id) }.take(MODEL_BATCH)
-        if (toCheck.isNotEmpty() && Assistant.modelOn() && modelJob?.isActive != true) checkWithModel(toCheck)
+        if (toCheck.isNotEmpty()) { checkWithModel(toCheck); return@launch }
+        if (_view.value.readAll) {
+            val byId = notes.associateBy { JournalNotes.readingId(it.path) }
+            val notesToCheck = state.noteReadings
+                .filter { !it.off && !it.tags.byModel && it.id in byId && "${it.id}:${it.stamp}" !in triedNotes }
+                .sortedByDescending { it.day }
+                .mapNotNull { r -> byId[r.id]?.let { n -> r to JournalNotes.body(n.text) }?.takeIf { (_, b) -> JournalNotes.stampOf(b) == r.stamp } }
+                .take(NOTE_BATCH)
+            if (notesToCheck.isNotEmpty()) checkNotesWithModel(notesToCheck)
+        }
+    }
+
+    /** Lets the AI on this PC read whole notes, a few paragraphs at a time, for topics, feelings and habits. */
+    private fun checkNotesWithModel(list: List<Pair<app.lifehelper.core.NoteReading, String>>) {
+        modelJob = scope.launch {
+            try {
+                list.forEachIndexed { i, (r, body) ->
+                    if (!isActive || !Assistant.modelOn()) return@launch
+                    _view.update { it.copy(checkingNotes = i to list.size) }
+                    val raws = JournalNotes.pieces(body).map { piece ->
+                        Assistant.generate(JournalNotes.notePrompt(piece), maxTokens = 160, temperature = 0.1f)
+                    }
+                    triedNotes += "${r.id}:${r.stamp}"
+                    val read = JournalNotes.withModel(r, raws)
+                    // Only if the note wasn't taken out or changed while the model was reading it.
+                    if (read != r) Repo.update { st ->
+                        if (st.noteReadings.any { it.id == r.id && it.stamp == r.stamp && !it.off }) JournalNotes.saveReadings(st, listOf(read)) else st
+                    }
+                }
+            } finally {
+                _view.update { it.copy(checkingNotes = null) }
+            }
+            refresh()
+        }
     }
 
     /** Lets the AI on this PC read each suggestion's excerpt for themes and tone. */
@@ -204,4 +274,5 @@ object Notes {
     private const val DAYS_KEY = "notes.days"
     private const val IGNORE_KEY = "notes.ignoredNames"
     private const val AUTO_KEY = "notes.autoAdd"
+    private const val READ_ALL_KEY = "notes.readAll"
 }
