@@ -100,7 +100,10 @@ enum class Setting(val phrase: String) {
     @SerialName("special") SPECIAL("on a special occasion"),
 }
 
-/** What yesterday looked like, from the time the person's location app (LifeData) summed up. */
+/**
+ * What yesterday looked like, from the time the person's location app (LifeData) summed up, or
+ * from their ring's readings (HealthDashboard).
+ */
 @Serializable
 enum class DayShape {
     /** A lot more time with people than usual. */
@@ -115,6 +118,10 @@ enum class DayShape {
     @SerialName("quiet-days") QUIET_DAYS,
     /** Some time exercising. */
     @SerialName("moved") MOVED,
+    /** The ring counted more high stress than most of the person's days. */
+    @SerialName("body-stress") BODY_STRESS,
+    /** The ring's last night looked run down: readiness or HRV in the person's lowest quarter. */
+    @SerialName("run-down") RUN_DOWN,
 }
 
 /** How a prompt or question is answered. Null means free writing (prompts) or pick one (questions). */

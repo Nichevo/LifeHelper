@@ -245,7 +245,7 @@ object Journal {
             personRole = personRole,
             maxDepth = Variety.maxDepth(state, byId),
             hour = hour,
-            dayShapes = TimeSpent.shapes(state, today),
+            dayShapes = TimeSpent.shapes(state, today) + Health.shapes(state, today),
         )
     }
 }

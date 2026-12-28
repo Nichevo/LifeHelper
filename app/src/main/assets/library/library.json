@@ -14965,5 +14965,145 @@
       "Worse"
     ],
     "afterDay": "moved"
+  },
+  {
+    "id": "day-body-1",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "sensory-awareness",
+    "text": "Your ring thinks yesterday ran hot. If your body could leave you one sticky note about it, what would it say?",
+    "themes": [
+      "body",
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Slow down",
+      "Eat something",
+      "You did fine",
+      "We need to talk"
+    ],
+    "practice": "arrival-pause",
+    "afterDay": "body-stress"
+  },
+  {
+    "id": "day-body-2",
+    "type": "prompt",
+    "track": "stress",
+    "approach": "problem-solving",
+    "text": "Yesterday had a lot of high stress on the ring. Was it one big thing, or a pile of small ones?",
+    "themes": [
+      "body",
+      "work-stress"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "One big thing",
+      "A pile of small ones",
+      "Nothing I noticed",
+      "Not sure"
+    ],
+    "practice": "control-circle",
+    "afterDay": "body-stress"
+  },
+  {
+    "id": "day-body-3",
+    "type": "prompt",
+    "track": "relationships",
+    "approach": "gottman",
+    "text": "Stressful days leak into how we are with people. Did anyone catch some of yesterday's stress off you?",
+    "themes": [
+      "body",
+      "communication"
+    ],
+    "people": [
+      "partner",
+      "family",
+      "friend"
+    ],
+    "depth": 1,
+    "choices": [
+      "Yes, someone close",
+      "A bit",
+      "No, I kept it in",
+      "No one was around"
+    ],
+    "practice": "repair-script",
+    "afterDay": "body-stress"
+  },
+  {
+    "id": "day-body-4",
+    "type": "prompt",
+    "track": "self",
+    "approach": "compassion-focused",
+    "text": "The ring saw a stressful day, but it can't see what you were carrying. What were you carrying yesterday?",
+    "themes": [
+      "body",
+      "self-criticism"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "Worry about someone",
+      "Too much to do",
+      "Something unsaid",
+      "I'm not sure"
+    ],
+    "practice": "self-compassion-break",
+    "afterDay": "body-stress"
+  },
+  {
+    "id": "day-rundown-1",
+    "type": "prompt",
+    "track": "neurodiversity",
+    "approach": "energy-accounting",
+    "text": "Your ring says you're running lower than usual today. What's one thing you could take off today's plate?",
+    "themes": [
+      "energy",
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "A chore",
+      "A plan with someone",
+      "Something at work",
+      "Nothing, it all has to happen"
+    ],
+    "practice": "one-small-thing",
+    "afterDay": "run-down"
+  },
+  {
+    "id": "day-rundown-2",
+    "type": "prompt",
+    "track": "self",
+    "approach": "behavioural-activation",
+    "text": "Low-battery day by the ring's count. Pretend it's a lazy Sunday in disguise: what will you sneak in?",
+    "themes": [
+      "energy",
+      "body"
+    ],
+    "people": [
+      "self"
+    ],
+    "depth": 1,
+    "choices": [
+      "A nap",
+      "A walk",
+      "Something tasty",
+      "An early night"
+    ],
+    "practice": "plan-b",
+    "afterDay": "run-down"
   }
 ]

@@ -96,6 +96,29 @@ class HealthTest {
         assertNull(Health.dayLine(s, today, 220))
     }
 
+    private val library = Library.parse(java.io.File("../app/src/main/assets/library/library.json").readText())
+
+    private fun usual(extra: List<HealthDay>): JournalState =
+        Health.merge(JournalState(), (2L..30L).map { HealthDay(today - it, stressMin = 30 + (it % 5).toInt() * 10, hrv = 40 + (it % 4).toInt(), readiness = 75 + (it % 6).toInt()) } + extra)
+
+    @Test fun `a high-stress day or a run-down night leads the next day's prompt`() {
+        val hot = usual(listOf(HealthDay(today - 1, stressMin = 190, hrv = 43, readiness = 80)))
+        assertEquals(setOf(DayShape.BODY_STRESS), Health.shapes(hot, today).keys)
+        val pick = assertNotNull(WidgetSummary.todaysPrompt(hot, library, today))
+        assertEquals(DayShape.BODY_STRESS, pick.afterDay)
+        val ranked = Matcher(kotlin.random.Random(1)).rank(library, Journal.matchContext(hot, library, today, null, null))
+        assertTrue("your ring counted 3 h 10 of high stress yesterday" in ranked.first().reasons)
+
+        val low = usual(listOf(HealthDay(today, hrv = 44, readiness = 61)))
+        assertEquals(mapOf(DayShape.RUN_DOWN to "your ring's readiness is 61, low for you"), Health.shapes(low, today))
+        val lowHrv = usual(listOf(HealthDay(today - 1, stressMin = 40, hrv = 30, readiness = 80)))
+        assertEquals(mapOf(DayShape.RUN_DOWN to "your HRV was 30 ms last night, low for you"), Health.shapes(lowHrv, today))
+
+        val plain = usual(listOf(HealthDay(today - 1, stressMin = 40, hrv = 43, readiness = 80)))
+        assertTrue(Health.shapes(plain, today).isEmpty())
+        assertTrue(Health.shapes(Health.merge(JournalState(), listOf(HealthDay(today - 1, hrv = 20, readiness = 30))), today).isEmpty(), "no usual yet")
+    }
+
     @Test fun `when most days sit at the harder end, the middle counts as harder`() {
         var state = JournalState()
         val days = (1L..12L).map { i ->
