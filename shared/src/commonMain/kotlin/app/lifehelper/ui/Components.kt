@@ -21,6 +21,7 @@ import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,7 +31,8 @@ import app.lifehelper.ui.theme.Palette
 @Composable
 fun LhCard(modifier: Modifier = Modifier, dark: Boolean = false, color: androidx.compose.ui.graphics.Color? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth()
+        // Marked, so a big PC window can set cards side by side (see CardFlow).
+        Modifier.layoutId(FlowCard).then(modifier).fillMaxWidth()
             .background(color ?: if (dark) Palette.Night else Palette.Card, RoundedCornerShape(18.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),

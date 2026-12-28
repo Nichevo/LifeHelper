@@ -2,6 +2,7 @@ package app.lifehelper.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -61,6 +62,7 @@ import app.lifehelper.ui.Toolbox
 import app.lifehelper.ui.WorryMapScreen
 import app.lifehelper.ui.isVeryWide
 import app.lifehelper.ui.isWide
+import app.lifehelper.ui.windowWidth
 import app.lifehelper.ui.tappable
 import app.lifehelper.ui.theme.Palette
 
@@ -86,18 +88,30 @@ fun ToolsScreen(padding: PaddingValues, openId: String?, onOpen: (String?) -> Un
     when {
         // A big PC window: the sidebar already names every tool, so the room goes to the tool,
         // with what goes well with it on the right.
-        isVeryWide() -> Row(Modifier.fillMaxSize().padding(padding)) {
+        isVeryWide() -> if (openId == null) {
+            // Three groups to a row once the window has room for them, so the catalogue fills it.
             ScrollPane(
-                Modifier.weight(1f).fillMaxHeight(),
-                state = if (openId == null) listScroll else openScroll,
+                Modifier.fillMaxSize().padding(padding),
+                state = listScroll,
                 padding = PaddingValues(24.dp),
-                maxWidth = if (openId == null) 1100.dp else app.lifehelper.ui.ReadableWidth,
-            ) { if (openId == null) ToolCatalog(items, openId, columns = 4) else opened() }
-            if (open != null) {
+                maxWidth = 1700.dp,
+            ) { ToolCatalog(items, null, columns = if (windowWidth() >= 1700.dp) 6 else 4) }
+        } else {
+            // The tool at a comfortable width with what goes well with it right beside it, the
+            // two together in the middle of the window rather than at opposite edges.
+            Row(Modifier.fillMaxSize().padding(padding), horizontalArrangement = Arrangement.Center) {
                 ScrollPane(
-                    Modifier.width(300.dp).fillMaxHeight().background(Palette.Card.copy(alpha = 0.45f)),
-                    padding = PaddingValues(20.dp), spacing = 10.dp,
-                ) { GoesWellWith(open, items) }
+                    Modifier.weight(1f, fill = false).widthIn(max = 880.dp).fillMaxHeight(),
+                    state = openScroll,
+                    padding = PaddingValues(24.dp),
+                    maxWidth = 832.dp,
+                ) { opened() }
+                if (open != null) {
+                    ScrollPane(
+                        Modifier.width(300.dp).fillMaxHeight().background(Palette.Card.copy(alpha = 0.45f)),
+                        padding = PaddingValues(20.dp), spacing = 10.dp,
+                    ) { GoesWellWith(open, items) }
+                }
             }
         }
         // Unfolded or a smaller PC window: the groups on the left, the open tool beside them.
@@ -198,8 +212,12 @@ fun ToolCatalog(items: List<ToolItem>, openId: String?, columns: Int) {
         }
     }
     val blocks = Need.entries.map { n -> n to items.filter { it.need == n } }.filter { it.second.isNotEmpty() }
-    // Two blocks side by side on a big window, one above the other elsewhere.
-    val perRow = if (columns >= 4) 2 else 1
+    // Two or three blocks side by side on a big window, one above the other elsewhere.
+    val perRow = when {
+        columns >= 6 -> 3
+        columns >= 4 -> 2
+        else -> 1
+    }
     blocks.chunked(perRow).forEach { row ->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             row.forEach { (n, inNeed) -> NeedBlock(n, inNeed, openId, if (perRow == 2) 3 else columns.coerceAtMost(3), Modifier.weight(1f).fillMaxHeight()) }
