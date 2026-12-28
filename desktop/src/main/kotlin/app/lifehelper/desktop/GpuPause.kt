@@ -49,7 +49,7 @@ class GpuPause(val dir: File = defaultDir(), private val clock: () -> Long = Sys
         val since: Long,
     )
 
-    /** What the app is doing with models, for the state file. */
+    /** What the app is doing with models, for the state file. [calls] is how many are going now, as Forge reads it. */
     data class Use(val busy: Boolean = false, val busySince: Long? = null, val model: String? = null, val models: List<String> = emptyList(), val calls: Int = 0)
 
     private val pauseFile get() = File(dir, "gpu-pause.json")

@@ -81,7 +81,6 @@ class Ollama(
 
     /** Models this app has used since it opened, so a pause unloads only those. */
     private val used = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-    @Volatile private var calls = 0
 
     init {
         gpu?.onPause = { p ->
@@ -121,8 +120,8 @@ class Ollama(
                 // A pause may have come while this call waited its turn.
                 if (gpu?.paused == true) return@withContext null
                 used += m
-                calls++
-                gpu?.report(GpuPause.Use(busy = true, busySince = System.currentTimeMillis(), model = m, models = listOf(m), calls = calls))
+                // Calls are one at a time here, so one is going now.
+                gpu?.report(GpuPause.Use(busy = true, busySince = System.currentTimeMillis(), model = m, models = listOf(m), calls = 1))
                 try {
                     val request = buildJsonObject {
                         put("model", m)
@@ -142,7 +141,7 @@ class Ollama(
                     if (gpu?.paused != true) Logs.w("Ollama generate failed", e)
                     null
                 } finally {
-                    gpu?.report(GpuPause.Use(calls = calls))
+                    gpu?.report(GpuPause.Use())
                 }
             }
         }
