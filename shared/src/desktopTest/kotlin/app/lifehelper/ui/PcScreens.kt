@@ -3,7 +3,11 @@ package app.lifehelper.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
@@ -57,6 +61,7 @@ fun resetPlaces() {
     Navigation.timelineDay.value = null
     Navigation.mapNode.value = null
     Navigation.journalNote.value = null
+    Navigation.toolsNeed.value = null
     Navigation.openMe(MePage.INSIGHTS)
     Navigation.openMe(MePage.HOME)
 }
@@ -84,3 +89,18 @@ fun ImageComposeScene.click(x: Float, y: Float) {
     render(1_000_000_000)
     render(1_500_000_000)
 }
+
+/** Types into whatever has the cursor. */
+fun ImageComposeScene.type(text: String) {
+    text.forEach { c -> sendKeyEvent(typed(c)) }
+    render(1_600_000_000)
+    render(1_800_000_000)
+}
+
+private val keyboard = object : java.awt.Component() {}
+
+@OptIn(InternalComposeUiApi::class)
+private fun typed(c: Char) = KeyEvent(
+    Key.Unknown, KeyEventType.Unknown, codePoint = c.code,
+    nativeEvent = java.awt.event.KeyEvent(keyboard, java.awt.event.KeyEvent.KEY_TYPED, 0, 0, java.awt.event.KeyEvent.VK_UNDEFINED, c),
+)

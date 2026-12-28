@@ -365,7 +365,7 @@ object JournalPage {
     // ---- Beside it: when you've finished ----
 
     private val trapSkill = mapOf("mind-reading" to "thought-check", "catastrophising" to "thought-check", "all-or-nothing" to "thought-check", "should-statements" to "self-compassion-break", "self-blame" to "self-compassion-break")
-    private val feelingSkill = mapOf("angry" to "time-out", "anxious" to "worry-window", "overwhelmed" to "sensory-break", "tired" to "wind-down", "sad" to "one-small-thing", "hurt" to "clear-meaning", "lonely" to "one-small-thing", "ashamed" to "self-compassion-break", "loved" to "appreciation-note", "happy" to "appreciation-note")
+    internal val feelingSkill = mapOf("angry" to "time-out", "anxious" to "worry-window", "overwhelmed" to "sensory-break", "tired" to "wind-down", "sad" to "one-small-thing", "hurt" to "clear-meaning", "lonely" to "one-small-thing", "ashamed" to "self-compassion-break", "loved" to "appreciation-note", "happy" to "appreciation-note")
 
     /** One skill that goes with the note. [helped] is how it went before, on average, when they've said. */
     data class Next(val item: LibraryItem, val why: String, val helped: Double?)

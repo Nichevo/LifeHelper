@@ -38,6 +38,12 @@ data class ToolItem(
 
     /** Opens in the Tools tab, so it can be pinned there. */
     val opensHere: Boolean get() = goes == null
+
+    /** The page of another tab this is, when the PC's Tools screen can show it without leaving. Pages that lead on to others aren't. */
+    val page: MePage? get() = (goes as? Navigation.Me)?.page?.takeIf { it in setOf(MePage.READING, MePage.PATTERNS, MePage.FEELINGS, MePage.CHANGES, MePage.WEEK, MePage.PEOPLE) }
+
+    /** Opens beside the list on the PC's Tools screen. */
+    val opensOnBench: Boolean get() = opensHere || page != null
 }
 
 object Toolbox {
@@ -87,12 +93,28 @@ object Toolbox {
         return (tools + skills + learn).sortedBy { it.need.ordinal }
     }
 
+    /** The tool an id opens. Unpacking a feeling adds the check-in it's for to the end of its id. */
+    fun find(items: List<ToolItem>, id: String): ToolItem? = items.firstOrNull { it.id == id } ?: items.firstOrNull { id.startsWith(it.id) }
+
+    /** One need's tools on the PC: pinned ones first, and ones that open on another screen last. Panic help is always first. */
+    fun shelf(items: List<ToolItem>, pinned: List<String>): List<ToolItem> = items.sortedBy { i ->
+        when {
+            i.goes == Navigation.Panic -> -1
+            i.id in pinned && i.opensOnBench -> pinned.indexOf(i.id)
+            i.opensOnBench -> pinned.size
+            else -> pinned.size + 1
+        }
+    }
+
+    /** Puts a tool under "Recently used". */
+    fun remember(item: ToolItem) = Repo.update { s ->
+        val recent = (listOf(item.id) + s.settings.recentTools.filterNot { it == item.id }).take(RECENT_KEPT)
+        s.copy(settings = s.settings.copy(recentTools = recent))
+    }
+
     /** Opens a tool where it lives, and remembers it under "Recently used". */
     fun open(item: ToolItem) {
-        Repo.update { s ->
-            val recent = (listOf(item.id) + s.settings.recentTools.filterNot { it == item.id }).take(RECENT_KEPT)
-            s.copy(settings = s.settings.copy(recentTools = recent))
-        }
+        remember(item)
         when (val goes = item.goes) {
             null -> Navigation.request.value = Navigation.Practice(item.id)
             Navigation.Panic -> Navigation.panic.value = "app"

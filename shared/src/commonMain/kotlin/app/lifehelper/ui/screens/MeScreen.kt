@@ -189,7 +189,7 @@ private fun goBack(page: MePage, lens: Lens?) {
 
 /** What one Me page holds. Each is short on its own; together they used to be one long scroll. */
 @Composable
-private fun MePageBody(page: MePage, lens: Lens?, onOpenPractice: (String) -> Unit) {
+internal fun MePageBody(page: MePage, lens: Lens?, onOpenPractice: (String) -> Unit) {
     val state by Repo.state.collectAsState()
     val platform = LocalPlatform.current
     when (page) {

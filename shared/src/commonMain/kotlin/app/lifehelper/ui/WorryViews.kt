@@ -42,6 +42,7 @@ import app.lifehelper.core.JournalState
 import app.lifehelper.core.Risk
 import app.lifehelper.core.RiskArea
 import app.lifehelper.core.Safety
+import app.lifehelper.core.Toolkit
 import app.lifehelper.core.Wording
 import app.lifehelper.core.WorryMap
 import app.lifehelper.core.WorryRating
@@ -140,7 +141,7 @@ fun WorryQuestionBody(q: WorryMap.Question, today: Long, onSafety: (Safety.Level
 }
 
 /** Opens the worry map in Practices. */
-const val TOOL_WORRY_MAP = "tool:worry"
+const val TOOL_WORRY_MAP = Toolkit.WORRY
 
 /** Worry up the side, likelihood and impact along the bottom. On the line, worry fits the risk. */
 @Composable

@@ -19,7 +19,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,15 +34,14 @@ import app.lifehelper.core.ConversationCards
 import app.lifehelper.core.Feelings
 import app.lifehelper.core.Safety
 import app.lifehelper.core.ThinkingTraps
-import app.lifehelper.core.ThoughtRecord
 import app.lifehelper.core.Tools
-import app.lifehelper.core.Unpack
 import app.lifehelper.core.Wording
 import app.lifehelper.data.Repo
 import app.lifehelper.ui.CardTitle
 import app.lifehelper.ui.Hint
 import app.lifehelper.ui.InfoRow
 import app.lifehelper.ui.LhCard
+import app.lifehelper.ui.LocalToolPanel
 import app.lifehelper.ui.PrimaryButton
 import app.lifehelper.ui.SafetyDialog
 import app.lifehelper.ui.ScreenTitle
@@ -54,7 +52,6 @@ import app.lifehelper.ui.rememberMovable
 import app.lifehelper.ui.theme.Palette
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.UUID
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
@@ -85,16 +82,8 @@ private val stepTitles = listOf(
 @Composable
 fun ThoughtRecordScreen(onBack: () -> Unit) {
     var step by rememberSaveable { mutableIntStateOf(0) }
-    var situation by rememberSaveable { mutableStateOf("") }
-    var feeling by rememberSaveable { mutableStateOf<String?>(null) }
-    var before by rememberSaveable { mutableFloatStateOf(6f) }
-    var thought by rememberSaveable { mutableStateOf("") }
-    var traps by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val draft = rememberThought()
     var showAllTraps by rememberSaveable { mutableStateOf(false) }
-    var evFor by rememberSaveable { mutableStateOf("") }
-    var evAgainst by rememberSaveable { mutableStateOf("") }
-    var fairer by rememberSaveable { mutableStateOf("") }
-    var after by rememberSaveable { mutableFloatStateOf(6f) }
     var saved by rememberSaveable { mutableStateOf<String?>(null) }
     var safety by remember { mutableStateOf(Safety.Level.NONE) }
 
@@ -116,12 +105,12 @@ fun ThoughtRecordScreen(onBack: () -> Unit) {
                 Text("${i + 1} · $title", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (done) Palette.Ink else Palette.Muted)
                 if (done) {
                     val summary = when (i) {
-                        0 -> situation
-                        1 -> listOfNotNull(feeling, "${before.roundToInt()} of 10").joinToString(" · ")
-                        2 -> thought.takeIf { it.isNotBlank() }?.let { "\"$it\"" } ?: ""
-                        3 -> traps.joinToString(", ") { ThinkingTraps.label(it) }
-                        4 -> listOf(evFor, evAgainst).filter { it.isNotBlank() }.joinToString(" / ")
-                        else -> fairer
+                        0 -> draft.situation
+                        1 -> listOfNotNull(draft.feeling, "${draft.before.roundToInt()} of 10").joinToString(" · ")
+                        2 -> draft.thought.takeIf { it.isNotBlank() }?.let { "\"$it\"" } ?: ""
+                        3 -> draft.traps.joinToString(", ") { ThinkingTraps.label(it) }
+                        4 -> listOf(draft.evFor, draft.evAgainst).filter { it.isNotBlank() }.joinToString(" / ")
+                        else -> draft.fairer
                     }
                     if (summary.isNotBlank()) Hint(summary)
                 }
@@ -131,28 +120,28 @@ fun ThoughtRecordScreen(onBack: () -> Unit) {
         LhCard {
             Text("${i + 1} · $title", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
             when (i) {
-                0 -> Field("Where, when, who?", situation, { situation = it }, "Just the facts, like a camera would see it.")
+                0 -> Field("Where, when, who?", draft.situation, { draft.situation = it }, "Just the facts, like a camera would see it.")
                 1 -> {
                     Hint("Pick the closest, then how strong it is.")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Feelings.words.filter { it.pleasant < 0 }.forEach { f ->
-                            SelectChip(f.word, feeling == f.word, { feeling = if (feeling == f.word) null else f.word })
+                            SelectChip(f.word, draft.feeling == f.word, { draft.pickFeeling(f.word) })
                         }
                     }
-                    StrengthSlider("How strong?", before) { before = it }
+                    StrengthSlider("How strong?", draft.before) { draft.before = it }
                 }
-                2 -> Field("What went through your mind?", thought, { thought = it }, "Write it the way it sounded in your head.")
+                2 -> Field("What went through your mind?", draft.thought, { draft.thought = it }, "Write it the way it sounded in your head.")
                 3 -> {
-                    if (thought.isNotBlank()) InfoRow("The thought", "\"$thought\"")
+                    if (draft.thought.isNotBlank()) InfoRow("The thought", "\"${draft.thought}\"")
                     Hint("Pick any that fit. There is no wrong answer.")
-                    val suggested = ThinkingTraps.suggest(thought)
+                    val suggested = ThinkingTraps.suggest(draft.thought)
                     val shown = if (showAllTraps) ThinkingTraps.all else ThinkingTraps.all.sortedByDescending { it.id in suggested }.take(4)
                     shown.forEach { t ->
-                        val on = t.id in traps
+                        val on = t.id in draft.traps
                         Column(
                             Modifier.fillMaxWidth()
                                 .background(if (on) Palette.TealSoft else Palette.Ground, RoundedCornerShape(12.dp))
-                                .clickable { traps = if (on) traps - t.id else traps + t.id }
+                                .clickable { draft.toggleTrap(t.id) }
                                 .padding(12.dp),
                         ) {
                             Text(t.label, fontWeight = FontWeight.Bold, color = if (on) Palette.TealDeep else Palette.Ink)
@@ -162,12 +151,12 @@ fun ThoughtRecordScreen(onBack: () -> Unit) {
                     if (!showAllTraps) TextButton(onClick = { showAllTraps = true }) { Text("See all ${ThinkingTraps.all.size} thinking traps", color = Palette.TealDeep) }
                 }
                 4 -> {
-                    Field("What supports the thought?", evFor, { evFor = it }, "Facts only.")
-                    Field("What doesn't fit it?", evAgainst, { evAgainst = it }, "Anything that points the other way.")
+                    Field("What supports the thought?", draft.evFor, { draft.evFor = it }, "Facts only.")
+                    Field("What doesn't fit it?", draft.evAgainst, { draft.evAgainst = it }, "Anything that points the other way.")
                 }
                 else -> {
-                    Field("A fairer, kinder way to see it", fairer, { fairer = it }, "What would you say to a friend thinking this?")
-                    StrengthSlider("How strong is the feeling now?", after) { after = it }
+                    Field("A fairer, kinder way to see it", draft.fairer, { draft.fairer = it }, "What would you say to a friend thinking this?")
+                    StrengthSlider("How strong is the feeling now?", draft.after) { draft.after = it }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,24 +165,9 @@ fun ThoughtRecordScreen(onBack: () -> Unit) {
                     PrimaryButton("Next", { step = i + 1 }, Modifier.weight(1f))
                 } else {
                     PrimaryButton("Save", {
-                        val r = ThoughtRecord(
-                            id = UUID.randomUUID().toString(),
-                            day = Repo.today(),
-                            createdAt = System.currentTimeMillis(),
-                            situation = situation.trim(),
-                            feeling = feeling,
-                            before = before.roundToInt(),
-                            thought = thought.trim(),
-                            traps = traps,
-                            evidenceFor = evFor.trim(),
-                            evidenceAgainst = evAgainst.trim(),
-                            fairer = fairer.trim(),
-                            after = after.roundToInt(),
-                        )
-                        Repo.update { Tools.saveThoughtRecord(it, r) }
-                        safety = Safety.check(listOf(r.situation, r.thought, r.evidenceFor, r.evidenceAgainst, r.fairer).joinToString(" "))
-                        saved = "${feeling ?: "The feeling"} went from ${r.before} to ${r.after} of 10."
-                    }, Modifier.weight(1f), enabled = thought.isNotBlank())
+                        safety = draft.save()
+                        saved = draft.result()
+                    }, Modifier.weight(1f), enabled = draft.ready)
                 }
             }
         }
@@ -218,24 +192,23 @@ private fun PastThoughtRecords() {
 
 // ---------------- Unpack a feeling ----------------
 
+internal fun needBehind(draft: UnpackDraft): String =
+    "It fits. Act on the need behind it: ${draft.found?.need?.let(Wording::midSentence) ?: "what matters here"}."
+
+internal fun tryTheOpposite(draft: UnpackDraft): String =
+    "Try the opposite action. The urge is to ${draft.urge.ifBlank { "act on it" }.replaceFirstChar { it.lowercase() }}. " +
+        "Doing the opposite, gently, often turns the feeling down."
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun UnpackScreen(checkId: String?, onBack: () -> Unit) {
     val state by Repo.state.collectAsState()
     val check = checkId?.let { id -> state.feelings.firstOrNull { it.id == id } }
-    val key = checkId ?: "new"
-    var feeling by rememberSaveable(key) { mutableStateOf(check?.word) }
-    var happened by rememberSaveable(key) { mutableStateOf("") }
-    var told by rememberSaveable(key) { mutableStateOf("") }
-    var body by rememberSaveable(key) { mutableStateOf(check?.body ?: emptyList()) }
-    var urge by rememberSaveable(key) { mutableStateOf(Feelings.find(check?.word)?.urge ?: "") }
-    var fits by rememberSaveable(key) { mutableStateOf<String?>(null) }
-    var opposite by rememberSaveable(key) { mutableStateOf("") }
-    var saved by rememberSaveable(key) { mutableStateOf(false) }
+    val draft = rememberUnpack(check)
+    var saved by rememberSaveable(checkId ?: "new") { mutableStateOf(false) }
     var safety by remember { mutableStateOf(Safety.Level.NONE) }
-    val f = Feelings.find(feeling)
 
-    ScreenTitle("Unpack a feeling", listOfNotNull(feeling, check?.intensity?.let { "$it of 10" }).joinToString(" · ").ifEmpty { "A DBT skill: check the facts" })
+    ScreenTitle("Unpack a feeling", listOfNotNull(draft.feeling, check?.intensity?.let { "$it of 10" }).joinToString(" · ").ifEmpty { "A DBT skill: check the facts" })
     if (saved) {
         LhCard(dark = true) {
             CardTitle("Saved.", Palette.NightText)
@@ -251,70 +224,40 @@ fun UnpackScreen(checkId: String?, onBack: () -> Unit) {
             Text("The feeling", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Feelings.words.filter { it.pleasant < 0 }.forEach { w ->
-                    SelectChip(w.word, feeling == w.word, {
-                        // Swap the suggested urge along with the feeling, but keep one the person typed.
-                        val suggested = urge.isBlank() || urge == f?.urge
-                        feeling = if (feeling == w.word) null else w.word
-                        if (suggested) urge = Feelings.find(feeling)?.urge ?: ""
-                    })
+                    SelectChip(w.word, draft.feeling == w.word, { draft.pickFeeling(w.word) })
                 }
             }
         }
-        Field("What happened", happened, { happened = it }, "Just the facts.")
-        Field("What I told myself", told, { told = it }, "The story in your head, in quotes.")
+        Field("What happened", draft.happened, { draft.happened = it }, "Just the facts.")
+        Field("What I told myself", draft.told, { draft.told = it }, "The story in your head, in quotes.")
         Text("In my body", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Feelings.bodySensations.forEach { b -> SelectChip(b, b in body, { body = if (b in body) body - b else body + b }) }
+            Feelings.bodySensations.forEach { b -> SelectChip(b, b in draft.body, { draft.toggleBody(b) }) }
         }
-        Field("The urge", urge, { urge = it }, "What the feeling makes you want to do.", minHeight = 56)
+        Field("The urge", draft.urge, { draft.urge = it }, "What the feeling makes you want to do.", minHeight = 56)
     }
     LhCard {
         CardTitle("Does the feeling fit the facts?")
         Hint("Feelings make sense. The story we tell about them sometimes goes further than the facts.")
-        if (told.isNotBlank()) InfoRow("Check the story", "\"$told\": is that what happened, or one way to read it?")
+        if (draft.told.isNotBlank()) InfoRow("Check the story", "\"${draft.told}\": is that what happened, or one way to read it?")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("fits" to "Fits", "partly" to "Partly", "doesn't" to "Doesn't").forEach { (k, label) ->
-                SelectChip(label, fits == k, {
-                    fits = if (fits == k) null else k
-                    // "What I'll do" and "the opposite action" need different suggestions; keep one the person typed.
-                    if (opposite.isBlank() || opposite == f?.helps || opposite == f?.opposite) {
-                        opposite = when (fits) { null -> ""; "fits" -> f?.helps ?: ""; else -> f?.opposite ?: "" }
-                    }
-                }, Modifier.weight(1f), pill = false)
+                SelectChip(label, draft.fits == k, { draft.pickFits(k) }, Modifier.weight(1f), pill = false)
             }
         }
-        if (fits != null) {
-            if (fits == "fits") {
-                Hint("It fits. Act on the need behind it: ${f?.need?.let(Wording::midSentence) ?: "what matters here"}.", Palette.TealDeep)
-                Field("What I'll do", opposite, { opposite = it }, "One clear, kind step.", minHeight = 56)
+        if (draft.fits != null) {
+            if (draft.fits == "fits") {
+                Hint(needBehind(draft), Palette.TealDeep)
+                Field("What I'll do", draft.opposite, { draft.opposite = it }, "One clear, kind step.", minHeight = 56)
             } else {
-                Hint(
-                    "Try the opposite action. The urge is to ${urge.ifBlank { "act on it" }.replaceFirstChar { it.lowercase() }}. " +
-                        "Doing the opposite, gently, often turns the feeling down.",
-                    Palette.TealDeep,
-                )
-                Field("The opposite action", opposite, { opposite = it }, "For example: stay in the room and say one true sentence.", minHeight = 56)
+                Hint(tryTheOpposite(draft), Palette.TealDeep)
+                Field("The opposite action", draft.opposite, { draft.opposite = it }, "For example: stay in the room and say one true sentence.", minHeight = 56)
             }
         }
         PrimaryButton("Save", {
-            val u = Unpack(
-                id = UUID.randomUUID().toString(),
-                day = Repo.today(),
-                createdAt = System.currentTimeMillis(),
-                feeling = feeling,
-                intensity = check?.intensity,
-                happened = happened.trim(),
-                toldMyself = told.trim(),
-                body = body,
-                urge = urge.trim(),
-                fits = fits,
-                opposite = opposite.trim(),
-                checkId = checkId,
-            )
-            Repo.update { Tools.saveUnpack(it, u) }
-            safety = Safety.check(listOf(u.happened, u.toldMyself, u.urge, u.opposite).joinToString(" "))
+            safety = draft.save()
             saved = true
-        }, enabled = happened.isNotBlank() || told.isNotBlank())
+        }, enabled = draft.ready)
     }
     PastUnpacks()
 }
@@ -354,12 +297,15 @@ fun ConversationCardsScreen(onBack: () -> Unit) {
         if (cards.isEmpty()) null else CardDeck("saved", "My saved cards", "Cards you starred.", cards)
     }
     val decks = Repo.decks + listOfNotNull(saved)
-    val deck = decks.firstOrNull { it.id == deckId }
+    // On the PC it has part of the window, not all of it, and starts with a deck open beside the list.
+    val panel = LocalToolPanel.current
+    val wide = if (panel != null) panel >= 640.dp else isWide()
+    val deck = decks.firstOrNull { it.id == deckId } ?: decks.first().takeIf { panel != null && wide }
     val list: @Composable () -> Unit = {
         decks.forEach { d ->
             LhCard(Modifier.clickable { deckId = d.id }) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CardTitle(d.title, if (d.id == deckId) Palette.TealDeep else Palette.Ink, Modifier.weight(1f))
+                    CardTitle(d.title, if (d.id == deck?.id) Palette.TealDeep else Palette.Ink, Modifier.weight(1f))
                     Hint("${d.cards.size} cards")
                 }
                 Hint(d.blurb)
@@ -372,7 +318,7 @@ fun ConversationCardsScreen(onBack: () -> Unit) {
     // Movable, so folding the phone stays on the same card.
     val cardView = rememberMovable { if (deck != null) CardView(deck, state.savedCards) }
     ScreenTitle("Conversation cards", "For talking together. Nothing is saved unless you star a card.")
-    if (isWide()) {
+    if (wide) {
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             Column(Modifier.weight(0.4f), verticalArrangement = Arrangement.spacedBy(12.dp)) { list() }
             Column(Modifier.weight(0.6f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
