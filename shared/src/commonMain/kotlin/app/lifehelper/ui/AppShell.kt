@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import app.lifehelper.ai.Assistant
 import app.lifehelper.core.Safety
+import app.lifehelper.ui.screens.MapScreen
 import app.lifehelper.ui.screens.MeScreen
 import app.lifehelper.ui.screens.TimelineScreen
 import app.lifehelper.ui.screens.TodayScreen
@@ -47,7 +48,7 @@ import app.lifehelper.ui.theme.Palette
  * an [instead] need a big window: a smaller one shows that page in their place.
  */
 enum class Tab(val label: String, val instead: MePage? = null) {
-    TODAY("Today"), TIMELINE("Timeline", MePage.PATTERNS), TOOLS("Tools"), INSIGHTS("Insights"), ME("Me");
+    TODAY("Today"), TIMELINE("Timeline", MePage.PATTERNS), MAP("Map", MePage.WEB), TOOLS("Tools"), INSIGHTS("Insights"), ME("Me");
 
     companion object {
         /** The four that fit any screen. */
@@ -89,7 +90,8 @@ fun AppShell() {
             Navigation.ToolsHome -> { openTool = null; picked = Tab.TOOLS }
             Navigation.Lean -> { Navigation.openMe(MePage.PROFILES); picked = Tab.INSIGHTS }
             is Navigation.GoTab -> picked = n.tab
-            is Navigation.Me -> { Navigation.openMe(n.page); picked = n.page.tab }
+            // A big window has the whole map instead of the web's page.
+            is Navigation.Me -> if (big && n.page == MePage.WEB) picked = Tab.MAP else { Navigation.openMe(n.page); picked = n.page.tab }
             Navigation.Panic -> if (Navigation.panic.value == null) Navigation.panic.value = "widget"
             null -> {}
         }
@@ -112,6 +114,7 @@ fun AppShell() {
             when (tab) {
                 Tab.TODAY -> TodayScreen(wide = wide, padding = padding, onOpenPractice = goToTool, onPanic = openPanic)
                 Tab.TIMELINE -> TimelineScreen(padding)
+                Tab.MAP -> MapScreen(padding, onOpenPractice = goToTool)
                 Tab.TOOLS -> key(toolVisit) { ToolsScreen(padding, openId = openTool, onOpen = { openTool = it }) }
                 Tab.INSIGHTS -> MeScreen(padding, onOpenPractice = goToTool, section = Tab.INSIGHTS)
                 Tab.ME -> MeScreen(padding, onOpenPractice = goToTool, section = Tab.ME)

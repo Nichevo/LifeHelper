@@ -33,6 +33,15 @@ class JournalNotesTest {
         modifiedDay = day("2026-12-21"),
     )
 
+    @Test fun aLinkFindsItsWordsInTheNoteAgain() {
+        val links = JournalNotes.suggest(listOf(daily), state, today).map { it.link }
+        val said = JournalNotes.excerpts(listOf(daily), links, state.profile.people)
+        val partners = links.single { it.personName == "Partner" }
+        assertEquals("Had an argument with Partner about the dishes. I felt hurt and ignored.", said.getValue(partners.id).second)
+        assertEquals(daily, said.getValue(partners.id).first)
+        assertTrue(JournalNotes.excerpts(emptyList(), links, state.profile.people).isEmpty())
+    }
+
     @Test fun aNoteIsAboutTheDayInItsNameThenItsFrontMatterThenWhenItChanged() {
         assertEquals(day("2026-12-20"), JournalNotes.dayOf(daily))
         assertEquals(day("2026-11-03"), JournalNotes.dayOf(JournalNotes.Note("Thoughts.md", "---\ndate: 2026-11-03\n---\nText", 5)))

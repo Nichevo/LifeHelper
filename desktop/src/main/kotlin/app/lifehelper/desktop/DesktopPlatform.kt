@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import app.lifehelper.ui.NotePeek
 import app.lifehelper.ui.TimeSpentCard
 import app.lifehelper.core.ObsidianLinks
+import app.lifehelper.core.JournalLink
 import app.lifehelper.core.JournalNotes
 import androidx.compose.runtime.produceState
 import androidx.compose.foundation.background
@@ -158,8 +159,19 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
         return remember(folder, day, view.readAt, state.noteReadings) { Notes.on(day).map { peek(folder, it) } }
     }
 
+    @Composable override fun notesAbout(links: List<JournalLink>): List<NotePeek> {
+        val view by Notes.view.collectAsState()
+        val state by Repo.state.collectAsState()
+        LaunchedEffect(view.folder) { Notes.readIfStale() }
+        val folder = view.folder ?: return emptyList()
+        return remember(folder, links, view.readAt, state.profile.people) {
+            val said = Notes.excerpts(links)
+            links.mapNotNull { l -> said[l.id]?.let { (note, text) -> peek(folder, note, text) } }
+        }
+    }
+
     /** The start of a note, and a way to open the whole of it. */
-    private fun peek(folder: File, note: JournalNotes.Note) = NotePeek(JournalNotes.dayOf(note), JournalNotes.peek(note, max = 400), note.title) {
+    private fun peek(folder: File, note: JournalNotes.Note, text: String = JournalNotes.peek(note, max = 400)) = NotePeek(JournalNotes.dayOf(note), text, note.title) {
         openInObsidian(ObsidianLinks.open(File(folder, note.path).absolutePath))
     }
 

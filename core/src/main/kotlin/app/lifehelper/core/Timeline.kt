@@ -286,6 +286,9 @@ object Timeline {
 
     // ---- One day ----
 
+    /** Someone who came up on a day. [id] is theirs on the connection web. */
+    data class Met(val id: String, val label: String, val tone: Tone?)
+
     data class Story(
         val day: Long,
         /** How the day felt overall, for its colour. */
@@ -295,7 +298,7 @@ object Timeline {
         /** "Checked in twice. Stress 4 of 5." */
         val detail: String?,
         val tags: List<String>,
-        val who: List<Pair<String, Tone?>>,
+        val who: List<Met>,
         /** Answers typed in the app that day. */
         val wrote: List<Entry>,
         /** Titles of that day's journal notes. */
@@ -316,7 +319,7 @@ object Timeline {
         val mood = Feelings.dayMood(state, day)
         val stress = Feelings.dayStress(state, day)
         val moments = moments(state, library)
-        val who = moments.filter { it.day == day }.groupBy { it.who!!.id }.values.map { ss -> ss.first().who!!.label to ConnectionWeb.toneOf(ss.mapNotNull { it.tone }) }
+        val who = moments.filter { it.day == day }.groupBy { it.who!!.id }.values.map { ss -> Met(ss[0].who!!.id, ss[0].who!!.label, ConnectionWeb.toneOf(ss.mapNotNull { it.tone })) }
         val wrote = state.entries.filter { it.day == day && (it.text.isNotBlank() || it.choice != null) }.sortedBy { it.createdAt }
         val notes = noteTitles(state).filter { it.first == day }.map { it.second }
         val used = tried(state, library, Range(day, day))
@@ -438,10 +441,10 @@ object Timeline {
     )
 
     /** Something to write about that day. The same day always asks the same thing. */
-    private fun question(day: Long, today: Long, mood: Double?, who: List<Pair<String, Tone?>>): String {
+    private fun question(day: Long, today: Long, mood: Double?, who: List<Met>): String {
         val near = when (day) { today -> "today"; today - 1 -> "yesterday"; else -> null }
         val that = near ?: ("that " + LocalDate.ofEpochDay(day).dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH))
-        val tense = who.firstOrNull { it.second == Tone.TENSE }?.first
+        val tense = who.firstOrNull { it.tone == Tone.TENSE }?.label
         val from = when {
             tense != null && day % 2 == 0L -> listOf("If $tense told the story of {day}, how would it go?")
             mood == null -> plainQuestions

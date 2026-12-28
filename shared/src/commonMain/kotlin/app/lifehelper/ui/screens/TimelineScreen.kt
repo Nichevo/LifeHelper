@@ -357,7 +357,7 @@ private val ChipRow = 32.dp
 private val ChipShape = RoundedCornerShape(9.dp)
 
 /** A shape as well as a colour for each tone, so neither has to do it alone. */
-private fun DrawScope.toneMark(at: Offset, r: Float, tone: Tone?) {
+internal fun DrawScope.toneMark(at: Offset, r: Float, tone: Tone?) {
     val ring = 1.5.dp.toPx()
     when (tone) {
         Tone.WARM -> { drawCircle(Palette.Card, r + ring, at); drawCircle(Palette.SettledDot, r, at) }
@@ -506,8 +506,8 @@ private fun DayPanel(lanes: Timeline.Lanes, day: Long, today: Long, onPick: (Lon
                 }
                 if (story.who.isNotEmpty()) Part("Who came up") {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        story.who.forEach { (name, tone) ->
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        story.who.forEach { (id, name, tone) ->
+                            Row(Modifier.clip(RoundedCornerShape(6.dp)).tappable { Navigation.openMap(id) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Canvas(Modifier.size(14.dp)) { toneMark(center, 5.dp.toPx(), tone) }
                                 Text(name, color = Palette.Ink, fontSize = 14.5.sp, lineHeight = 20.sp)
                             }
@@ -543,7 +543,7 @@ private fun DayStep(sign: String, what: String, to: Long?, onPick: (Long) -> Uni
 }
 
 @Composable
-private fun Part(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun Part(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(title, color = Palette.Teal, fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold)
         content()
@@ -551,4 +551,4 @@ private fun Part(title: String, content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun Said(text: String) = Text(text, color = Palette.Ink, fontSize = 14.5.sp, lineHeight = 21.sp)
+internal fun Said(text: String, modifier: Modifier = Modifier) = Text(text, color = Palette.Ink, fontSize = 14.5.sp, lineHeight = 21.sp, modifier = modifier)

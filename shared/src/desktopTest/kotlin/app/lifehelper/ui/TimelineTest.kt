@@ -1,7 +1,6 @@
 package app.lifehelper.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
@@ -9,8 +8,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.use
 import app.lifehelper.core.Entry
 import app.lifehelper.core.EntryTags
 import app.lifehelper.core.FeelingCheck
@@ -22,9 +19,6 @@ import app.lifehelper.core.PracticeLog
 import app.lifehelper.core.Profile
 import app.lifehelper.core.Unpack
 import app.lifehelper.data.Repo
-import app.lifehelper.data.TextStore
-import app.lifehelper.ui.theme.LifeHelperTheme
-import java.io.File
 import kotlin.math.sin
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -33,52 +27,19 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.jetbrains.skia.EncodedImageFormat
 
 /** The PC's Timeline screen: drawn at several window sizes, and used with a mouse and keys. Pictures go to build/screens. */
 class TimelineTest {
-    private class MemoryStore : TextStore {
-        var text: String? = null
-        override fun read() = text
-        override fun write(text: String) { this.text = text }
-        override fun delete() { text = null }
-    }
-
-    private val asked = mutableListOf<String>()
-
-    private inner class Pc : Platform {
-        override val deviceName = "PC"
-        override fun countryCode() = "NZ"
-        override val canCall = false
-        override fun call(number: String) = Unit
-        override fun text(number: String) = Unit
-        override fun share(text: String, title: String) = Unit
-        override fun copy(text: String, confirmation: String) = Unit
-        override fun toast(text: String) = Unit
-        override val hasNotes = true
-        @Composable override fun RemindersCard() = Unit
-        @Composable override fun WidgetsCard() = Unit
-        @Composable override fun AiCard() = Unit
-        @Composable override fun DataCard() = Unit
-        @Composable override fun noteWriter(): (String) -> Unit = { q -> asked += q }
+    private val pc = object : TestPc() {
         @Composable override fun notesOn(day: Long): List<NotePeek> =
             Repo.state.value.noteReadings.filter { it.day == day }.map { NotePeek(day, "Snapped over the dishes. It was never about the dishes. I'd been awake since four.", it.noteTitle!!) {} }
     }
 
-    private val out = File("build/screens").apply { mkdirs() }
-
-    @BeforeTest fun data() {
-        val assets = File("../app/src/main/assets/library")
-        Repo.init(MemoryStore(), File(assets, "library.json").readText(), File(assets, "cards.json").readText())
-        Repo.update { sample() }
-        Navigation.timelineDay.value = null
-    }
+    @BeforeTest fun data() = startWith { sample() }
 
     @AfterTest fun clear() {
         Repo.update { JournalState() }
-        Navigation.request.value = null
-        Navigation.timelineDay.value = null
-        Navigation.openMe(MePage.INSIGHTS)
+        resetPlaces()
     }
 
     /** [weeks] weeks with two hard patches, each after bad nights, and better days outside. */
@@ -114,27 +75,7 @@ class TimelineTest {
         )
     }
 
-    private fun timeline(name: String, width: Int, height: Int, use: (ImageComposeScene) -> Unit = {}) {
-        Navigation.request.value = Navigation.GoTab(Tab.TIMELINE)
-        ImageComposeScene(width, height, Density(1f)) {
-            CompositionLocalProvider(LocalPlatform provides Pc()) { LifeHelperTheme { AppShell() } }
-        }.use { scene ->
-            scene.render(0)
-            scene.render(500_000_000)
-            use(scene)
-            val png = scene.render(2_000_000_000).encodeToData(EncodedImageFormat.PNG)!!.bytes
-            File(out, "$name.png").writeBytes(png)
-            assertTrue(png.size > 1000, "$name drew nothing")
-        }
-    }
-
-    private fun ImageComposeScene.click(x: Float, y: Float) {
-        sendPointerEvent(PointerEventType.Move, Offset(x, y))
-        sendPointerEvent(PointerEventType.Press, Offset(x, y))
-        sendPointerEvent(PointerEventType.Release, Offset(x, y))
-        render(1_000_000_000)
-        render(1_500_000_000)
-    }
+    private fun timeline(name: String, width: Int, height: Int, use: (ImageComposeScene) -> Unit = {}) = drawApp(name, Tab.TIMELINE, width, height, pc, use)
 
     @Test fun drawsAtEachWindowSize() {
         Navigation.timelineDay.value = Repo.today() - 13
@@ -188,6 +129,6 @@ class TimelineTest {
     @Test fun theDaysQuestionCanBeWrittenAboutInObsidian() {
         Navigation.timelineDay.value = Repo.today() - 13
         timeline("timeline-asked", 1920, 1040) { it.click(1600f, 980f) }
-        assertEquals(1, asked.size)
+        assertEquals(1, pc.asked.size)
     }
 }

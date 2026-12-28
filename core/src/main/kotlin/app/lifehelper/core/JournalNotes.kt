@@ -226,6 +226,25 @@ object JournalNotes {
 
     private const val EXCERPT_MAX = 700
 
+    /** The sentences that name them and the one after each in the same paragraph, which often says how it went. */
+    private fun excerpt(lines: List<Pair<Int, String>>, found: Found): String =
+        found.at.flatMap { i -> listOf(i, i + 1).filter { it < lines.size && lines[it].first == lines[i].first } }
+            .distinct().sorted().joinToString(" ") { lines[it].second }
+            .let { if (it.length <= EXCERPT_MAX) it else it.take(EXCERPT_MAX) + "…" }
+
+    /** What the note behind each link says about that person, by link id. Links whose note isn't in [notes] are left out. */
+    fun excerpts(notes: List<Note>, links: List<JournalLink>, people: List<Person>): Map<String, Pair<Note, String>> {
+        val wanted = links.map { it.id }.toSet()
+        val titles = links.mapNotNull { it.noteTitle }.toSet()
+        return notes.filter { it.title in titles }.flatMap { note ->
+            val body = body(note.text)
+            val lines = sentences(body)
+            mentions(body, people).mapNotNull { (who, found) ->
+                linkId(note.path, who.first).takeIf { it in wanted }?.let { it to (note to excerpt(lines, found)) }
+            }
+        }.toMap()
+    }
+
     /**
      * Suggestions from notes about days after [today] minus [days], newest first. Leaves out
      * links already added or skipped.
@@ -238,14 +257,9 @@ object JournalNotes {
                 val body = body(note.text)
                 val lines = sentences(body)
                 mentions(body, state.profile.people).mapNotNull { (who, found) ->
-                    val at = found.at.toList()
                     val id = linkId(note.path, who.first)
                     if (id in decided) return@mapNotNull null
-                    // The sentence that names them and the one after it in the same paragraph, which often says how it went.
-                    val excerpt = at.flatMap { i -> listOf(i, i + 1).filter { it < lines.size && lines[it].first == lines[i].first } }
-                        .distinct().sorted().joinToString(" ") { lines[it].second }.let {
-                        if (it.length <= EXCERPT_MAX) it else it.take(EXCERPT_MAX) + "…"
-                    }
+                    val excerpt = excerpt(lines, found)
                     val (themes, tone) = Tagger.read(excerpt)
                     Suggestion(
                         JournalLink(id, day, who.second, who.third, themes, tone, approved = true, noteTitle = note.title),

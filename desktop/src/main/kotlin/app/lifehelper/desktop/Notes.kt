@@ -1,6 +1,7 @@
 package app.lifehelper.desktop
 
 import app.lifehelper.ai.Assistant
+import app.lifehelper.core.JournalLink
 import app.lifehelper.core.JournalNotes
 import app.lifehelper.data.Logs
 import app.lifehelper.data.Repo
@@ -152,6 +153,9 @@ object Notes {
         val out = Repo.state.value.noteReadings.filter { it.off }.map { it.id }.toSet()
         return notes.filter { JournalNotes.dayOf(it) == day && JournalNotes.readingId(it.path) !in out && JournalNotes.peek(it).isNotEmpty() }.sortedBy { it.path }.take(MAX_ON_DAY)
     }
+
+    /** What the notes already read say about whoever each link is about, by link id. */
+    fun excerpts(links: List<JournalLink>): Map<String, Pair<JournalNotes.Note, String>> = JournalNotes.excerpts(notes, links, Repo.state.value.profile.people)
 
     /** Reads the folder if it hasn't been read for a while. */
     fun readIfStale() {

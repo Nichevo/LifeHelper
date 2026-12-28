@@ -122,8 +122,11 @@ fun fieldColors(): TextFieldColors = if (!LocalOnDark.current) OutlinedTextField
 
 @Composable
 fun sliderColors(): SliderColors {
-    val c = if (LocalOnDark.current) Palette.Mint else Palette.Teal
-    return SliderDefaults.colors(thumbColor = c, activeTrackColor = c)
+    if (!LocalOnDark.current) return SliderDefaults.colors(thumbColor = Palette.Teal, activeTrackColor = Palette.Teal)
+    return SliderDefaults.colors(
+        thumbColor = Palette.Mint, activeTrackColor = Palette.Mint, activeTickColor = Palette.Night.copy(alpha = 0.35f),
+        inactiveTrackColor = Palette.NightRaised, inactiveTickColor = Palette.NightMuted.copy(alpha = 0.6f),
+    )
 }
 
 @Composable

@@ -41,6 +41,15 @@ object Navigation {
     /** The day picked on the PC's timeline, or null for the latest with something in it. */
     val timelineDay = MutableStateFlow<Long?>(null)
 
+    /** The bubble picked on the PC's map, by its id on the connection web, or null for whoever comes up most. */
+    val mapNode = MutableStateFlow<String?>(null)
+
+    /** Opens the map on one person or thing. A smaller window shows the connection web. */
+    fun openMap(id: String) {
+        mapNode.value = id
+        request.value = GoTab(Tab.MAP)
+    }
+
     /** One need on the Tools tab shown in full, or null for all of them. */
     val toolsNeed = MutableStateFlow<Need?>(null)
 
