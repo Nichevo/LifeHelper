@@ -31,6 +31,9 @@ data class JournalLink(
  * notes about other people. The note's text is never saved, only its title and a short fingerprint
  * of it, so a note that changes is read again. A note the person takes out keeps only its id and
  * day, with [off] set, so it isn't read again.
+ *
+ * [added] and [removed] are the person's own corrections, as "emotion:tired", "theme:energy" or
+ * "trap:mind-reading". They hold when the note is read again.
  */
 @Serializable
 data class NoteReading(
@@ -41,7 +44,16 @@ data class NoteReading(
     /** Changes when the note's words change. */
     val stamp: String? = null,
     val off: Boolean = false,
-)
+    val added: List<String> = emptyList(),
+    val removed: List<String> = emptyList(),
+    /** A closer word for the feeling in the note, picked by the person from [Feelings.words]. */
+    val word: String? = null,
+    /** Lines from their profiles the person said fit this note, or didn't: the spectrum's id to where it puts them, 0 to 100. */
+    val fits: Map<String, Int> = emptyMap(),
+) {
+    /** True when the person has said something about this reading themselves. */
+    val theirs: Boolean get() = added.isNotEmpty() || removed.isNotEmpty() || word != null || fits.isNotEmpty()
+}
 
 /**
  * Reads journal notes (Markdown, as Obsidian keeps them) for the people they mention and
@@ -49,8 +61,11 @@ data class NoteReading(
  * suggestion's themes and tone with its model.
  */
 object JournalNotes {
-    /** One note: its path inside the vault (with / between folders), its text, and the day it was last changed. */
-    data class Note(val path: String, val text: String, val modifiedDay: Long) {
+    /**
+     * One note: its path inside the vault (with / between folders), its text, and the day it was
+     * last changed. [savedAt] is the moment it was, in milliseconds, or 0 when that isn't known.
+     */
+    data class Note(val path: String, val text: String, val modifiedDay: Long, val savedAt: Long = 0) {
         val title: String get() = path.substringAfterLast('/').removeSuffix(".md")
     }
 
@@ -87,8 +102,8 @@ object JournalNotes {
      */
     fun latest(notes: List<Note>, today: Long): Note? {
         val written = notes.filter { dayOf(it) <= today && peek(it).isNotEmpty() }
-        return written.filter { datedDay(it) != null }.maxWithOrNull(compareBy({ dayOf(it) }, { it.modifiedDay }))
-            ?: written.maxByOrNull { it.modifiedDay }
+        return written.filter { datedDay(it) != null }.maxWithOrNull(compareBy({ dayOf(it) }, { it.modifiedDay }, { it.savedAt }))
+            ?: written.maxWithOrNull(compareBy({ it.modifiedDay }, { it.savedAt }))
     }
 
     private val heading = Regex("(?m)^ {0,3}#{1,6}[ \\t].*$")
@@ -99,7 +114,7 @@ object JournalNotes {
         return if (t.length <= max) t else t.take(max).substringBeforeLast(' ').trimEnd(',', ';', ':') + "…"
     }
 
-    private fun frontMatter(text: String): String? {
+    internal fun frontMatter(text: String): String? {
         if (!text.startsWith("---")) return null
         val end = text.indexOf("\n---", 3)
         return if (end < 0) null else text.substring(3, end)
@@ -108,17 +123,21 @@ object JournalNotes {
     private val wikiLink = Regex("!?\\[\\[([^\\]|#]+)(?:#[^\\]|]*)?(?:\\|([^\\]]+))?]]")
     private val mdLink = Regex("\\[([^\\]]+)]\\([^)]*\\)")
 
-    /** The note's own words: no front matter, code, comments or link syntax. */
-    fun body(text: String): String {
+    /** The note without its front matter, code, comments and link syntax, with its headings and lists still marked. */
+    internal fun words(text: String, embeds: Boolean = true): String {
         var t = text.replace("\r\n", "\n")
         frontMatter(t)?.let { t = t.substring(it.length + 3).removePrefix("\n---").trimStart('-') }
         t = t.replace(Regex("```.*?```", RegexOption.DOT_MATCHES_ALL), " ")
             .replace(Regex("%%.*?%%", RegexOption.DOT_MATCHES_ALL), " ")
             .replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), " ")
+        if (!embeds) t = t.replace(Regex("!\\[\\[[^\\]]*]]|!\\[[^\\]]*]\\([^)]*\\)"), "")
         t = wikiLink.replace(t) { m -> m.groupValues[2].ifBlank { m.groupValues[1].substringAfterLast('/') } }
-        t = mdLink.replace(t) { it.groupValues[1] }
-        return t.replace(Regex("(?m)^\\s*(#+|[-*+]|\\d+\\.)\\s+(\\[[ xX]]\\s+)?"), "").replace(Regex("[*_`>]"), "")
+        return mdLink.replace(t) { it.groupValues[1] }
     }
+
+    /** The note's own words: no front matter, code, comments or link syntax. */
+    fun body(text: String): String =
+        words(text).replace(Regex("(?m)^\\s*(#+|[-*+]|\\d+\\.)\\s+(\\[[ xX]]\\s+)?"), "").replace(Regex("[*_`>]"), "")
 
     /** Names in [[links]], for spotting people the app doesn't know yet. */
     fun linkTargets(text: String): List<String> =
@@ -135,10 +154,10 @@ object JournalNotes {
         PersonRole.WORK to listOf("my boss", "my manager", "my coworker", "my co-worker", "my colleague", "my colleagues", "my team", "a colleague", "a coworker"),
     )
 
-    private fun words(cue: String) = Regex("(?<![\\p{L}'])" + Regex.escape(cue) + "(?![\\p{L}'])", RegexOption.IGNORE_CASE)
+    private fun cue(cue: String) = Regex("(?<![\\p{L}'])" + Regex.escape(cue) + "(?![\\p{L}'])", RegexOption.IGNORE_CASE)
 
     /** Sentences, each with the number of the paragraph (or line) it is in. */
-    private fun sentences(text: String): List<Pair<Int, String>> =
+    internal fun sentences(text: String): List<Pair<Int, String>> =
         text.split(Regex("\\n+")).flatMapIndexed { p, para ->
             para.split(Regex("(?<=[.!?])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }.map { p to it }
         }
@@ -175,7 +194,7 @@ object JournalNotes {
         val sameName = named.groupingBy { it.name.trim().lowercase() }.eachCount().filterValues { it > 1 }.keys
         named.forEach { p ->
             val name = p.name.trim()
-            val cue = words(name)
+            val cue = cue(name)
             val asWritten = Regex("(?<![\\p{L}'])" + Regex.escape(name) + "(?![\\p{L}'])")
             lines.forEachIndexed { i, (_, s) ->
                 if (!cue.containsMatchIn(s)) return@forEachIndexed
@@ -195,7 +214,7 @@ object JournalNotes {
         roleWords.forEach { (role, cues) ->
             val only = named.filter { it.role == role }.singleOrNull()
             val key = if (only != null) Triple("p:${only.name.lowercase()}", only.name, role) else Triple("r:${role.name.lowercase()}", null, role)
-            val regexes = cues.map(::words)
+            val regexes = cues.map(::cue)
             lines.forEachIndexed { i, (_, s) ->
                 if (regexes.none { it.containsMatchIn(s) }) return@forEachIndexed
                 val f = out.getOrPut(key) { Found() }
@@ -211,10 +230,32 @@ object JournalNotes {
         return out
     }
 
+    /** Someone named in a piece of writing, from [from] up to [to]. [id] is their place on the connection web. */
+    data class Named(val id: String, val label: String, val from: Int, val to: Int)
+
+    /** Where a piece of writing clearly names someone saved, or points at one by role ("my partner"). */
+    fun named(text: String, people: List<Person>): List<Named> {
+        val saved = people.filter { it.role != PersonRole.SELF && it.name.isNotBlank() }
+        val byName = saved.filter { p -> p.name.trim().length >= 3 && p.name.trim().substringBefore(' ').lowercase() !in everydayNames }.flatMap { p ->
+            Regex("(?<![\\p{L}'])" + Regex.escape(p.name.trim()) + "(?![\\p{L}'])").findAll(text).map { Named(ConnectionWeb.personId(p.name), p.name.trim(), it.range.first, it.range.last + 1) }
+        }
+        val byRole = roleWords.flatMap { (role, cues) ->
+            val only = saved.singleOrNull { it.role == role }?.takeIf { role == PersonRole.PARTNER }
+            cues.flatMap { c ->
+                cue(c).findAll(text).map {
+                    if (only != null) Named(ConnectionWeb.personId(only.name), only.name.trim(), it.range.first, it.range.last + 1)
+                    else Named("role:${role.name.lowercase()}", roleNoun(role).replaceFirstChar { ch -> ch.uppercase() }, it.range.first, it.range.last + 1)
+                }
+            }
+        }
+        return (byName + byRole).sortedBy { it.from }
+    }
+
     private fun roleNoun(role: PersonRole) = when (role) {
         PersonRole.FAMILY -> "family member"
         PersonRole.FRIEND -> "friend"
         PersonRole.WORK -> "work person"
+        PersonRole.PARTNER -> "partner"
         else -> "person"
     }
 
@@ -314,6 +355,21 @@ object JournalNotes {
         return (if (links.isEmpty()) state else addAll(state, links)) to links
     }
 
+    /**
+     * Reads the links the app added again from their notes as they are now, since a note can be
+     * added to all day. Ones the person added, and ones the model read, stay as they are.
+     */
+    fun freshen(state: JournalState, notes: List<Note>): JournalState {
+        val mine = state.journalLinks.filter { it.approved && it.auto && !it.byModel }
+        if (mine.isEmpty()) return state
+        val said = excerpts(notes, mine, state.profile.people)
+        val new = mine.mapNotNull { l ->
+            val (themes, tone) = Tagger.read(said[l.id]?.second ?: return@mapNotNull null)
+            l.copy(themes = themes, tone = tone).takeIf { it != l && (themes.isNotEmpty() || tone != null) }
+        }.associateBy { it.id }
+        return if (new.isEmpty()) state else state.copy(journalLinks = state.journalLinks.map { new[it.id] ?: it })
+    }
+
     /** Takes out links the app added: those in [ids], or every one when [ids] is null. */
     fun takeOutAuto(state: JournalState, ids: Set<String>? = null): JournalState =
         skipAll(state, state.journalLinks.filter { it.approved && it.auto && (ids == null || it.id in ids) })
@@ -386,9 +442,53 @@ object JournalNotes {
                 if (old != null && old.stamp == stamp && old.day == day) return@mapNotNull null
                 if (body.split(Regex("\\s+")).count { it.isNotBlank() } < MIN_WORDS) return@mapNotNull null
                 val tags = readBody(body, state.profile.people)
-                if (tags.themes.isEmpty() && tags.emotions.isEmpty() && tags.traps.isEmpty()) return@mapNotNull null
-                NoteReading(id, day, note.title, tags, stamp)
+                if (tags.themes.isEmpty() && tags.emotions.isEmpty() && tags.traps.isEmpty() && old?.theirs != true) return@mapNotNull null
+                corrected((old ?: NoteReading(id, day)).copy(day = day, noteTitle = note.title, tags = tags, stamp = stamp))
             }
+    }
+
+    /**
+     * How a note reads right now, whether or not that has been saved: the saved reading while the
+     * note's words are the same, or else the rules' own.
+     */
+    fun readingNow(note: Note, state: JournalState): NoteReading {
+        val id = readingId(note.path)
+        val saved = state.noteReadings.firstOrNull { it.id == id }
+        if (saved?.off == true) return saved
+        val body = body(note.text)
+        val stamp = stampOf(body)
+        if (saved != null && saved.stamp == stamp) return saved
+        return corrected((saved ?: NoteReading(id, 0)).copy(day = dayOf(note), noteTitle = note.title, tags = readBody(body, state.profile.people), stamp = stamp))
+    }
+
+    /** The person's own corrections, put over whatever was read from the note. */
+    private fun corrected(r: NoteReading): NoteReading {
+        if (r.added.isEmpty() && r.removed.isEmpty()) return r
+        fun fix(kind: String, read: List<String>) = (read + r.added.filter { it.startsWith("$kind:") }.map { it.substringAfter(':') }).distinct().filter { "$kind:$it" !in r.removed }
+        val emotions = fix(FEELING, r.tags.emotions)
+        val tone = if (emotions == r.tags.emotions) r.tags.tone else Tagger.toneOf(emotions, Entry(id = "", day = 0, createdAt = 0, promptId = "", mood = 3, stress = 3))
+        return r.copy(tags = r.tags.copy(emotions = emotions, themes = fix(TOPIC, r.tags.themes), traps = fix(HABIT, r.tags.traps), tone = tone, confirmed = true))
+    }
+
+    const val FEELING = "emotion"
+    const val TOPIC = "theme"
+    const val HABIT = "trap"
+
+    /** Saves what the person says about a note: [reading] is how it reads now, and [change] their correction. */
+    fun correct(state: JournalState, reading: NoteReading, change: (NoteReading) -> NoteReading): JournalState {
+        val new = change(reading)
+        // One they added and then thought better of goes again.
+        val gone = reading.added - new.added.toSet()
+        fun left(kind: String, tags: List<String>) = tags.filter { "$kind:$it" !in gone }
+        val tags = new.tags.copy(emotions = left(FEELING, new.tags.emotions), themes = left(TOPIC, new.tags.themes), traps = left(HABIT, new.tags.traps))
+        return saveReadings(state, listOf(corrected(new.copy(tags = tags))))
+    }
+
+    /** One thing the note is, or isn't, about: [kind] is [FEELING], [TOPIC] or [HABIT]. */
+    fun setTag(reading: NoteReading, kind: String, label: String, on: Boolean): NoteReading {
+        val tag = "$kind:$label"
+        val read = label in when (kind) { FEELING -> reading.tags.emotions; TOPIC -> reading.tags.themes; else -> reading.tags.traps }
+        return if (on) reading.copy(added = if (read || tag in reading.added) reading.added else reading.added + tag, removed = reading.removed - tag) else reading.copy(added = reading.added - tag, removed = (reading.removed - tag) + tag)
     }
 
     /** Saves new and changed readings in place of the old ones. */
@@ -401,6 +501,13 @@ object JournalNotes {
     /** Takes a note out of everything it fed. Only its id and day are kept, so it isn't read again. */
     fun takeOutReading(state: JournalState, id: String): JournalState =
         state.copy(noteReadings = state.noteReadings.map { if (it.id == id) NoteReading(it.id, it.day, off = true) else it })
+
+    /** Puts one note that was taken out back, to be read again. */
+    fun restoreReading(state: JournalState, id: String): JournalState =
+        state.copy(noteReadings = state.noteReadings.filterNot { it.id == id && it.off })
+
+    /** Leaves a note out before anything was saved about it. */
+    fun leaveOut(state: JournalState, reading: NoteReading): JournalState = saveReadings(state, listOf(NoteReading(reading.id, reading.day, off = true)))
 
     /** Puts every note that was taken out back, to be read again. */
     fun restoreReadings(state: JournalState): JournalState =
@@ -442,6 +549,6 @@ object JournalNotes {
             tone = tone,
             byModel = true,
         )
-        return r.copy(tags = ModelText.mergeTags(r.tags, model, emptyList()))
+        return corrected(r.copy(tags = ModelText.mergeTags(r.tags, model, emptyList())))
     }
 }

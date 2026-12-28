@@ -1,8 +1,8 @@
 package app.lifehelper.desktop
 
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
+import app.lifehelper.ui.JournalShelf
 import app.lifehelper.ui.NotePeek
 import app.lifehelper.ui.TimeSpentCard
 import app.lifehelper.core.ObsidianLinks
@@ -139,13 +139,7 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
 
     @Composable override fun lastNote(): NotePeek? {
         val view by Notes.view.collectAsState()
-        // Looks again now and then while it's on show, so a note written since turns up.
-        LaunchedEffect(view.folder) {
-            while (true) {
-                Notes.readIfStale()
-                delay(60_000)
-            }
-        }
+        LaunchedEffect(view.folder) { Notes.follow() }
         val folder = view.folder ?: return null
         val note = view.latest ?: return null
         return remember(folder, note) { peek(folder, note) }
@@ -156,7 +150,7 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
         val state by Repo.state.collectAsState()
         LaunchedEffect(view.folder) { Notes.readIfStale() }
         val folder = view.folder ?: return emptyList()
-        return remember(folder, day, view.readAt, state.noteReadings) { Notes.on(day).map { peek(folder, it) } }
+        return remember(folder, day, view.readAt, view.saves, state.noteReadings) { Notes.on(day).map { peek(folder, it) } }
     }
 
     @Composable override fun notesAbout(links: List<JournalLink>): List<NotePeek> {
@@ -164,9 +158,18 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
         val state by Repo.state.collectAsState()
         LaunchedEffect(view.folder) { Notes.readIfStale() }
         val folder = view.folder ?: return emptyList()
-        return remember(folder, links, view.readAt, state.profile.people) {
+        return remember(folder, links, view.readAt, view.saves, state.profile.people) {
             val said = Notes.excerpts(links)
             links.mapNotNull { l -> said[l.id]?.let { (note, text) -> peek(folder, note, text) } }
+        }
+    }
+
+    @Composable override fun journal(): JournalShelf? {
+        val view by Notes.view.collectAsState()
+        LaunchedEffect(view.folder) { Notes.follow() }
+        val folder = view.folder ?: return null
+        return remember(folder, view.readAt, view.saves, view.reading, view.problem) {
+            JournalShelf(Notes.all(), view.reading, view.problem) { note -> openInObsidian(ObsidianLinks.open(File(folder, note.path).absolutePath)) }
         }
     }
 

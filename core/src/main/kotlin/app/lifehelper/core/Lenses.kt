@@ -179,6 +179,9 @@ object Lenses {
     const val RECENT = 10
     private const val YOU_WEIGHT = 5.0
 
+    /** The middle of a spectrum: where a note puts someone when they say a line from their profile didn't fit it. */
+    const val NO_LEAN = 50
+
     private fun d(id: String, lens: Lens, left: String, right: String, name: String? = null, letters: Pair<Char, Char>? = null, role: PersonRole? = null, giving: Boolean = false) =
         Dim(id, lens, left, right, name, letters, role, giving)
 
@@ -413,6 +416,14 @@ object Lenses {
             val harsh = ns.count { "self-criticism" in it.tags.themes || "self-blame" in it.tags.traps }
             val v = (60 - harsh.toDouble() / ns.size * 80).roundToInt().coerceIn(10, 70)
             out += Clue("b:notetalk:$m:kind.kind", "kind.kind", v, lastDay, ClueSource.JOURNAL, "In ${monthName(lastDay)}, $harsh of ${ns.size} journal notes had harsh self-talk.", 0.6)
+        }
+        // Beside a note, the person can say whether a line from a profile fitted what happened.
+        state.noteReadings.filter { !it.off }.forEach { r ->
+            r.fits.forEach { (dim, value) ->
+                val on = LocalDate.ofEpochDay(r.day).let { "${it.dayOfMonth} ${monthName(r.day)}" }
+                val text = "You said this ${if (value == NO_LEAN) "didn't fit" else "fitted"} your journal note on $on."
+                targets(dim).forEach { out += Clue("n:${r.id}:$it", it, value, r.day, ClueSource.JOURNAL, text, 0.8, origin = "n:${r.id}") }
+            }
         }
         state.thoughtRecords.groupBy { monthKey(it.day) }.forEach { (m, rs) ->
             val eased = rs.count { it.before != null && it.after != null && it.after < it.before }

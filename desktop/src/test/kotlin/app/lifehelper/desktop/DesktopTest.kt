@@ -32,6 +32,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 
@@ -243,6 +244,8 @@ class DesktopTest {
         File(vault, "Templates/Daily.md").writeText("My partner and I argued.")
         File(vault, ".obsidian").mkdirs()
         File(vault, ".obsidian/notes.md").writeText("My partner and I argued.")
+        // Written a while ago, so they aren't taken for notes still being written.
+        listOf(1L, 2L).forEach { File(vault, "Daily/${today.minusDays(it)}.md").setLastModified(System.currentTimeMillis() - it * 3_600_000) }
         assertEquals(2, Notes.readFolder(vault, Repo.today() - 60).size)
 
         Repo.update { app.lifehelper.core.ProfileLogic.addPerson(it, app.lifehelper.core.Person("p1", "Partner", app.lifehelper.core.PersonRole.PARTNER)) }
@@ -268,6 +271,23 @@ class DesktopTest {
         Notes.takeOutReading(app.lifehelper.core.JournalNotes.readingId("Daily/${today.minusDays(1)}.md"))
         assertTrue(Notes.on(noteDay).isEmpty())
         Notes.restoreReadings()
+        // The Journal follows along: a note saved in Obsidian is there again within a few seconds,
+        // but nothing is saved about it while it may still be half written.
+        runBlocking {
+            val following = launch(kotlinx.coroutines.Dispatchers.Default) { Notes.follow() }
+            val before = Notes.view.value.saves
+            val mine = File(vault, "Daily/$today.md")
+            mine.writeText("# Quiet evening\nPartner cooked and I felt cared for. So tired after work that I hardly spoke, and nobody minded.")
+            kotlinx.coroutines.withTimeout(10_000) { Notes.view.first { it.saves > before } }
+            following.cancel()
+            assertEquals("Daily/$today.md", Notes.view.value.latest?.path)
+            assertTrue(Notes.all().any { it.text == mine.readText() })
+            Notes.refresh().join()
+            assertTrue(Repo.state.value.noteReadings.none { it.day == Repo.today() })
+            assertTrue(Repo.state.value.journalLinks.none { it.day == Repo.today() })
+        }
+        app.lifehelper.ui.Navigation.request.value = app.lifehelper.ui.Navigation.GoTab(app.lifehelper.ui.Tab.JOURNAL)
+        draw("pc-journal", 1600, 900) { AppShell() }
         draw("pc-notes", 600, 1700) {
             Column(Modifier.background(Palette.Ground).padding(16.dp)) { platform.NotesCard() }
         }

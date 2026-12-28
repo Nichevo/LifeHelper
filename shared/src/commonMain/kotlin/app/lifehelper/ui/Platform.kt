@@ -3,6 +3,7 @@ package app.lifehelper.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.lifehelper.core.JournalLink
+import app.lifehelper.core.JournalNotes
 
 /**
  * What the shared screens need from the device they run on: the phone or the PC. Anything here
@@ -60,6 +61,12 @@ interface Platform {
     /** What the notes behind these links say about whoever each link is about, where this device can read them. */
     @Composable fun notesAbout(links: List<JournalLink>): List<NotePeek> = emptyList()
 
+    /**
+     * The person's own journal on this device, to read beside what the app knows. It keeps up
+     * with notes as they're saved. Null where it can't be read, or before a folder is chosen.
+     */
+    @Composable fun journal(): JournalShelf? = null
+
     /** Installing new builds from inside the app. The PC has it; the phone updates from its APK. */
     @Composable fun UpdatesCard() {}
     val hasUpdates: Boolean get() = false
@@ -76,6 +83,9 @@ interface Platform {
 
 /** The start of a journal note. [open] shows the whole note in the app it was written in. */
 class NotePeek(val day: Long, val text: String, val title: String = "", val open: () -> Unit)
+
+/** The journal notes this device can read, in no order. Nothing here changes a note: [open] shows it in the app it was written in. */
+class JournalShelf(val notes: List<JournalNotes.Note>, val reading: Boolean, val problem: String? = null, val open: (JournalNotes.Note) -> Unit)
 
 val LocalPlatform = staticCompositionLocalOf<Platform> { error("No Platform provided") }
 

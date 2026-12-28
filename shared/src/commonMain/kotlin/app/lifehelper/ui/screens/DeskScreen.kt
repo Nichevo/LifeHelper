@@ -61,6 +61,7 @@ import app.lifehelper.ui.Navigation
 import app.lifehelper.ui.PaneScrollbar
 import app.lifehelper.ui.QuestionText
 import app.lifehelper.ui.ScrollPane
+import app.lifehelper.ui.Tab
 import app.lifehelper.ui.Toolbox
 import app.lifehelper.ui.tappable
 import app.lifehelper.ui.theme.Palette
@@ -453,7 +454,10 @@ private fun JournalCard(state: JournalState, today: Long, modifier: Modifier) {
         Text(text, color = Palette.Ink, fontSize = 14.5.sp, lineHeight = 21.sp, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Hint(from!!, modifier = Modifier.weight(1f))
-            DeskLink("Open it") { if (note != null) note.open() else Navigation.request.value = Navigation.Me(MePage.ENTRIES) }
+            DeskLink("Open it") {
+                Navigation.journalNote.value = null
+                Navigation.request.value = if (note != null) Navigation.GoTab(Tab.JOURNAL) else Navigation.Me(MePage.ENTRIES)
+            }
         }
     }
 }
