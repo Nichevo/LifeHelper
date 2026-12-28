@@ -4,6 +4,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
 import app.lifehelper.ui.NotePeek
+import app.lifehelper.ui.TimeSpentCard
 import app.lifehelper.core.ObsidianLinks
 import app.lifehelper.core.JournalNotes
 import androidx.compose.runtime.produceState
@@ -117,6 +118,8 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
     }
 
     @Composable override fun NotesCard() = JournalNotesCard(this)
+
+    @Composable override fun TimeCard() = TimeSpentCard(reader = { TimeFeedReader() })
 
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

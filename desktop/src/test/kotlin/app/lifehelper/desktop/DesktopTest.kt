@@ -285,5 +285,31 @@ class DesktopTest {
         PcLock.start()
         draw("pc-locked", 900, 600) { androidx.compose.foundation.layout.Box { AppShell(); PcLockScreen() } }
         PcLock.clear()
+
+        // LifeData's feed folder in a stand-in Dropbox: only the day files there are read, and only their minutes kept.
+        val home = tempDir()
+        val feed = File(home, "Dropbox/Apps/LifeData/feed").apply { mkdirs() }
+        File(home, "Dropbox/Apps/LifeData/exports").mkdirs()
+        File(home, "Dropbox/Apps/LifeData/exports/all.geojson").writeText("{}")
+        (1..9).forEach { i ->
+            val d = today.minusDays(i.toLong())
+            File(feed, "$d.json").writeText(
+                """{"date":"$d","minutes":{"Home":${600 + i * 10},"Work":${if (i % 7 < 5) 480 else 0},"Social":${if (i % 2 == 0) 200 else 30}},"visits":[{"place":"Somewhere","from":"09:00","to":"17:00"}]}""",
+            )
+        }
+        File(feed, "notes.txt").writeText("not a day")
+        assertEquals(feed, TimeFeed.find(home, emptyMap()))
+        val firstRead = TimeFeed.readFolder(feed)
+        assertEquals(9, firstRead.days.size)
+        assertEquals(setOf("Home", "Work", "Social"), firstRead.days.flatMap { it.minutes.keys }.toSet())
+        assertTrue(TimeFeed.readFolder(feed).days.isEmpty(), "unchanged files aren't read again")
+        TimeFeed.choose(feed)
+        runBlocking { kotlinx.coroutines.withTimeout(10_000) { TimeFeed.view.first { !it.reading && it.files > 0 } } }
+        assertEquals(9, Repo.state.value.timeDays.size)
+        draw("pc-time", 600, 1500) {
+            Column(Modifier.background(Palette.Ground).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { platform.TimeCard() }
+        }
+        TimeFeed.stop(forgetDays = true)
+        assertTrue(Repo.state.value.timeDays.isEmpty())
     }
 }

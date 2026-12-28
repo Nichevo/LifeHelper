@@ -36,6 +36,7 @@ import app.lifehelper.core.Feelings
 import app.lifehelper.core.JournalState
 import app.lifehelper.core.Quadrant
 import app.lifehelper.core.Reading
+import app.lifehelper.core.TimeSpent
 import app.lifehelper.core.Trends
 import app.lifehelper.core.Wording
 import app.lifehelper.data.Repo
@@ -113,7 +114,6 @@ fun PatternsTab(state: JournalState) {
                     "Once a tag has come up on 3 days, and 3 days without it, a comparison shows here.",
             )
         }
-        return
     }
     factors.forEach { f ->
         LhCard {
@@ -129,6 +129,36 @@ fun PatternsTab(state: JournalState) {
             TagWeeks(t.perWeek)
             t.often?.let { Hint(it) }
             t.thenNow(f)?.let { Hint(it, Palette.TealDeep) }
+        }
+    }
+    TimeAndFeelings(state, today)
+}
+
+/** Patterns: how days with more time in a place (from LifeData) line up with how they felt. */
+@Composable
+private fun TimeAndFeelings(state: JournalState, today: Long) {
+    if (state.timeDays.none { it.day > today - FactorPatterns.WINDOW_DAYS }) return
+    val factors = remember(state, today) { TimeSpent.find(state, today) }
+    CardTitle("Your time and how you felt")
+    val days = state.timeDays.count { it.day > today - FactorPatterns.WINDOW_DAYS }
+    Hint("From $days days of time in LifeData over six weeks, set against your check-ins. Patterns, not proof.")
+    if (factors.isEmpty()) {
+        LhCard {
+            Hint("Nothing stands out yet. Once there are 6 or more days with both time from LifeData and a check-in, the groups that go with better or harder days show here.")
+        }
+        return
+    }
+    factors.forEach { f ->
+        LhCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                CardTitle(f.title)
+                if (f.early) Hint("early, keep tracking")
+            }
+            Text(f.headline(), fontSize = 14.sp, color = if (f.helps) Palette.TealDeep else Palette.Tense, fontWeight = FontWeight.Bold)
+            CompareBar(if (f.over == 0) "with" else "more", f.compare.with, if (f.helps) Palette.Teal else Palette.Tense)
+            CompareBar(if (f.over == 0) "without" else "less", f.compare.without, Palette.Line)
+            Hint(f.detail())
+            Hint(f.amounts())
         }
     }
 }

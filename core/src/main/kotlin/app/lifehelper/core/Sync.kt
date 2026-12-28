@@ -117,6 +117,7 @@ object Sync {
         "profile.settledTopics" to listOf("id"),
         "journalLinks" to listOf("id"),
         "noteReadings" to listOf("id"),
+        "timeDays" to listOf("day"),
     )
 
     /** Lists whose order is the point, such as a ranking: merged whole, never record by record. */

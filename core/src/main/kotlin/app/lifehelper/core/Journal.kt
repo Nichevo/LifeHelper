@@ -78,6 +78,8 @@ data class JournalState(
     val journalLinks: List<JournalLink> = emptyList(),
     /** What each journal note on the PC is about, whether or not it mentions anyone. */
     val noteReadings: List<NoteReading> = emptyList(),
+    /** Minutes by group for each finished day, from the person's location app, read on the PC. */
+    val timeDays: List<TimeDay> = emptyList(),
 )
 
 @Serializable
