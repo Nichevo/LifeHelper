@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -65,12 +64,12 @@ fun worryColor(kind: WorryMap.Kind): Color = when (kind) {
 @Composable
 private fun TenSlider(label: String, low: String, high: String, value: Int, onChange: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
-        Text("$value", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Palette.TealDeep)
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = surfaceInk)
+        Text("$value", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = surfaceAccent)
     }
     Slider(
         value = value.toFloat(), onValueChange = { onChange(it.roundToInt()) }, valueRange = 0f..10f, steps = 9,
-        colors = SliderDefaults.colors(thumbColor = Palette.Teal, activeTrackColor = Palette.Teal),
+        colors = sliderColors(),
     )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Hint(low)
@@ -87,7 +86,7 @@ fun WorryRater(risk: Risk, last: WorryRating?, today: Long, onSaved: () -> Unit 
     // Three untouched sliders would save as a real 5, 5 and 5.
     var touched by rememberSaveable(risk.id) { mutableStateOf(last != null) }
     last?.let {
-        Hint("Last time, in ${monthOf(it.day)}: worry ${it.worry}, likely ${it.likelihood}, impact ${it.impact}. Has it moved?", Palette.TealDeep)
+        Hint("Last time, in ${monthOf(it.day)}: worry ${it.worry}, likely ${it.likelihood}, impact ${it.impact}. Has it moved?", surfaceAccent)
     }
     TenSlider("How much it worries you", "Not at all", "A lot", worry) { worry = it; touched = true }
     Hint("Now leave the feeling aside for these two.")
@@ -108,15 +107,11 @@ fun WorryWhyBody(point: WorryMap.Point, today: Long, onSafety: (Safety.Level) ->
     var meaning by rememberSaveable(point.risk.id) { mutableStateOf("") }
     Hint("You rated it worry ${point.rating.worry}, likely ${point.rating.likelihood}, impact ${point.rating.impact}.")
     Hint("Pick any that fit.")
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        WorryMap.reasonsFor(point.kind).forEach { c ->
-            SelectChip(c, c in picked, { picked = if (c in picked) picked - c else picked + c }, pill = false)
-        }
-    }
+    Choices(WorryMap.reasonsFor(point.kind), { it in picked }) { c -> picked = if (c in picked) picked - c else picked + c }
     if (point.kind == WorryMap.Kind.OVER) {
-        Text(WorryMap.MEANING_QUESTION, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
+        Text(WorryMap.MEANING_QUESTION, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = surfaceInk)
         Hint("Keep asking it of each answer. It often ends at a value or an old fear.")
-        OutlinedTextField(meaning, { meaning = it }, Modifier.fillMaxWidth(), placeholder = { Text("Optional") })
+        OutlinedTextField(meaning, { meaning = it }, Modifier.fillMaxWidth(), placeholder = { Text("Optional") }, colors = fieldColors())
     }
     PrimaryButton("Save", {
         Repo.update { WorryMap.answerWhy(it, point.risk.id, point.kind, picked, meaning, today) }
@@ -130,17 +125,17 @@ fun WorryWhyBody(point: WorryMap.Point, today: Long, onSafety: (Safety.Level) ->
 fun WorryQuestionBody(q: WorryMap.Question, today: Long, onSafety: (Safety.Level) -> Unit) {
     when (q) {
         is WorryMap.Question.Rate -> {
-            Text(q.risk.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink, lineHeight = 25.sp)
+            QuestionText(q.risk.text)
             Hint(q.risk.area.label)
             WorryRater(q.risk, q.last, today)
         }
         is WorryMap.Question.Why -> {
-            Text(WorryMap.whyQuestion(q.point), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink, lineHeight = 25.sp)
+            QuestionText(WorryMap.whyQuestion(q.point))
             WorryWhyBody(q.point, today, onSafety)
         }
     }
     TextButton(onClick = { Navigation.request.value = Navigation.Practice(TOOL_WORRY_MAP) }) {
-        Text("See your worry map", color = Palette.TealDeep)
+        Text("See your worry map", color = surfaceAccent)
     }
 }
 

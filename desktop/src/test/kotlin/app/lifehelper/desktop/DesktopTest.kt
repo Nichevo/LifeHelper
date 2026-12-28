@@ -190,6 +190,21 @@ class DesktopTest {
         assertNull(ollama.generate("x", 10, 0f))
     }
 
+    @Test fun aNewNoteGoesToTheVaultTheNotesAreIn() {
+        val vault = File(DataDir.dir, "vault-links/My vault").apply { mkdirs() }
+        val journal = File(vault, "Life/Journal").apply { mkdirs() }
+        assertEquals(null, Obsidian.vaultOf(journal), "a plain folder isn't a vault")
+        File(vault, ".obsidian").mkdirs()
+        assertEquals(vault.absoluteFile, Obsidian.vaultOf(journal))
+        assertEquals(vault.absoluteFile, Obsidian.vaultOf(vault))
+        val top = Obsidian.newNoteLink(vault.absoluteFile, vault, "How was it?", 20_000)
+        assertTrue(top.startsWith("obsidian://new?vault=My%20vault&name=2024-10-04%20How%20was%20it&content="), top)
+        val inside = Obsidian.newNoteLink(vault.absoluteFile, journal, "How was it?", 20_000)
+        assertTrue("&file=Life%2FJournal%2F2024-10-04%20How%20was%20it&" in inside, inside)
+        java.net.URI(top)
+        java.net.URI(inside)
+    }
+
     @Test fun theAppStartsAndDrawsWithThePcCards() {
         // Uses the test data folder (lifehelper.home); no Ollama is running here.
         val ollama = startData(KeyFileProtector(DataDir.dir))
@@ -241,6 +256,8 @@ class DesktopTest {
         assertEquals(2, Repo.state.value.journalLinks.count { it.approved && it.auto })
         assertEquals(2, v.justAdded.size)
         assertEquals(listOf("Friend B" to 2), v.names)
+        assertEquals("Daily/${today.minusDays(1)}.md", v.latest?.path)
+        draw("pc-desk", 1600, 900) { AppShell() }
         draw("pc-notes", 600, 1700) {
             Column(Modifier.background(Palette.Ground).padding(16.dp)) { platform.NotesCard() }
         }

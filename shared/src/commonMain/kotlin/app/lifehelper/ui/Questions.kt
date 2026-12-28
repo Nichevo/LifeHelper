@@ -9,12 +9,11 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -127,8 +126,8 @@ fun SpectrumSlider(
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(left, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Palette.Ink)
-            Text(right, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Palette.Ink)
+            Text(left, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = surfaceInk)
+            Text(right, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = surfaceInk)
         }
     }
 }
@@ -137,8 +136,9 @@ fun SpectrumSlider(
 @Composable
 fun GridPicker(labels: List<String>, x: Int?, y: Int?, onChange: (Int, Int) -> Unit) {
     val change by rememberUpdatedState(onChange)
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(labels[3], fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Palette.Ink, modifier = Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally))
+    // Kept to a card's width, so a wide panel doesn't make it taller than the window.
+    Column(Modifier.widthIn(max = 460.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(labels[3], fontSize = 12.sp, fontWeight = FontWeight.Bold, color = surfaceInk, modifier = Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally))
         Box(
             Modifier.fillMaxWidth().aspectRatio(1.4f).clip(RoundedCornerShape(16.dp))
                 .background(Palette.TealSoft).border(1.dp, Palette.Line, RoundedCornerShape(16.dp))
@@ -170,9 +170,9 @@ fun GridPicker(labels: List<String>, x: Int?, y: Int?, onChange: (Int, Int) -> U
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(labels[0], fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Palette.Ink)
-            Text(labels[2], fontSize = 12.sp, color = Palette.Muted)
-            Text(labels[1], fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Palette.Ink)
+            Text(labels[0], fontSize = 12.sp, fontWeight = FontWeight.Bold, color = surfaceInk)
+            Text(labels[2], fontSize = 12.sp, color = surfaceMuted)
+            Text(labels[1], fontSize = 12.sp, fontWeight = FontWeight.Bold, color = surfaceInk)
         }
     }
 }
@@ -202,7 +202,7 @@ fun ScaledQuestionBody(item: LibraryItem, today: Long) {
                 p - usual >= 15 -> "Your answer in $date was further right."
                 else -> "About where you were in $date."
             }
-            Hint(moved, Palette.TealDeep)
+            Hint(moved, surfaceAccent)
         }
         PrimaryButton("Save", { Repo.update { Scenes.afterAnswer(ProfileLogic.answerSpectrum(it, item, usual, low, high, today), Repo.byId, today) } })
     } else {
@@ -219,28 +219,19 @@ fun ScaledQuestionBody(item: LibraryItem, today: Long) {
 }
 
 /** A question about you: tap to answer where one tap is enough. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QuickQuestionBody(item: LibraryItem, today: Long) {
     val picked = remember(item.id) { mutableStateListOf<String>() }
-    Text(item.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink, lineHeight = 25.sp)
+    QuestionText(item.text)
     when (item.format) {
         Format.SPECTRUM, Format.GRID -> ScaledQuestionBody(item, today)
         Format.THIS_OR_THAT, Format.PICK_ONE -> {
             Hint("Tap the closest.")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                item.choices.forEach { c ->
-                    SelectChip(c, false, { Repo.update { Scenes.afterAnswer(ProfileLogic.answerQuickQuestion(it, item, listOf(c), today), Repo.byId, today) } }, pill = false)
-                }
-            }
+            Choices(item.choices) { c -> Repo.update { Scenes.afterAnswer(ProfileLogic.answerQuickQuestion(it, item, listOf(c), today), Repo.byId, today) } }
         }
         else -> {
             Hint("Pick any that fit.")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                item.choices.forEach { c ->
-                    SelectChip(c, c in picked, { if (c in picked) picked.remove(c) else picked.add(c) }, pill = false)
-                }
-            }
+            Choices(item.choices, { it in picked }) { c -> if (c in picked) picked.remove(c) else picked.add(c) }
             PrimaryButton("Save", {
                 Repo.update { Scenes.afterAnswer(ProfileLogic.answerQuickQuestion(it, item, picked.toList(), today), Repo.byId, today) }
             }, enabled = picked.isNotEmpty())

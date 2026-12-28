@@ -41,6 +41,15 @@ interface Platform {
     /** Whether [NotesCard] shows anything here, so Me lists it only where it does. */
     val hasNotes: Boolean get() = false
 
+    /**
+     * Starts a new note about a question in the person's own notes app, for someone who keeps
+     * their journal there. Null when there's no notes app to write in, so writing happens here.
+     */
+    @Composable fun noteWriter(): ((question: String) -> Unit)? = null
+
+    /** The newest journal note on this device, to show again. Its text is never saved by the app. */
+    @Composable fun lastNote(): NotePeek? = null
+
     /** Installing new builds from inside the app. The PC has it; the phone updates from its APK. */
     @Composable fun UpdatesCard() {}
     val hasUpdates: Boolean get() = false
@@ -54,6 +63,9 @@ interface Platform {
      */
     @Composable fun UpdateBadge(compact: Boolean) {}
 }
+
+/** The start of a journal note. [open] shows the whole note in the app it was written in. */
+class NotePeek(val day: Long, val text: String, val open: () -> Unit)
 
 val LocalPlatform = staticCompositionLocalOf<Platform> { error("No Platform provided") }
 

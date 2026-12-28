@@ -86,9 +86,7 @@ fun JournalNotesCard(platform: DesktopPlatform) {
     val ai by platform.ollama.state.collectAsState()
     // Changes from the phone, or a person added here, change what the notes suggest. So does the AI starting.
     LaunchedEffect(state.profile.people, state.journalLinks, state.settings.useOnDeviceModel, ai) { Notes.refresh() }
-    LaunchedEffect(view.folder) {
-        if (view.folder != null && !view.reading && System.currentTimeMillis() - view.readAt > REREAD_MS) Notes.read()
-    }
+    LaunchedEffect(view.folder) { Notes.readIfStale() }
     var groupsShown by remember { mutableIntStateOf(GROUPS) }
     // Changes the person made to a suggestion before adding it.
     val edits = remember { mutableStateMapOf<String, JournalLink>() }
@@ -398,4 +396,3 @@ private fun SuggestionBody(s: JournalNotes.Suggestion, link: JournalLink, showWh
 private const val PAGE = 6
 private const val GROUPS = 8
 private const val ADDED_PAGE = 50
-private const val REREAD_MS = 10 * 60_000L

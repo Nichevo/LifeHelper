@@ -94,7 +94,7 @@ data class Settings(
     val reminders: ReminderSettings = ReminderSettings(),
     /** An answer in one profile also leaves a lighter clue in the profiles related to it. */
     val answersTravel: Boolean = true,
-    /** Tools pinned to the top of the Tools tab and the PC's sidebar, in the order pinned. */
+    /** Tools pinned to the top of the Tools tab and kept within reach on the PC's Today screen, in the order pinned. */
     val pinnedTools: List<String> = emptyList(),
     /** Tools opened most recently, newest first, for "Recently used". */
     val recentTools: List<String> = emptyList(),
