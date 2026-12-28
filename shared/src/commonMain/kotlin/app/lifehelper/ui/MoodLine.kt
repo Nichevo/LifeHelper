@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,7 +53,8 @@ private fun describe(d: Desk.MoodDay): String {
 
 /**
  * Your mood over the last eight weeks as one line, smoothed over a few days, with a dot on the
- * day that stood out in each week. Moving the mouse along it reads out each day.
+ * day that stood out in each week. Moving the mouse along it reads out each day, and a click opens
+ * that day on the timeline.
  */
 @Composable
 fun ColumnScope.MoodLine(state: JournalState, today: Long, modifier: Modifier) {
@@ -66,8 +69,8 @@ fun ColumnScope.MoodLine(state: JournalState, today: Long, modifier: Modifier) {
             modifier = Modifier.weight(1f).padding(horizontal = 14.dp),
         )
         Text(
-            "See your patterns", color = Palette.TealDeep, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.tappable { Navigation.request.value = Navigation.Me(MePage.PATTERNS) }.padding(vertical = 2.dp),
+            "Open the timeline", color = Palette.TealDeep, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.tappable { Navigation.request.value = Navigation.GoTab(Tab.TIMELINE) }.padding(vertical = 2.dp),
         )
     }
     if (line.size < 3) {
@@ -84,7 +87,7 @@ fun ColumnScope.MoodLine(state: JournalState, today: Long, modifier: Modifier) {
         }
         Column(Modifier.weight(1f)) {
             Canvas(
-                Modifier.weight(1f).fillMaxWidth()
+                Modifier.weight(1f).fillMaxWidth().pointerHoverIcon(PointerIcon.Hand)
                     .semantics { contentDescription = "Your mood over the last eight weeks. " + (drift ?: "") }
                     .pointerInput(line, first) {
                         awaitPointerEventScope {
@@ -95,10 +98,14 @@ fun ColumnScope.MoodLine(state: JournalState, today: Long, modifier: Modifier) {
                                     // The nearest day with a mood, unless there's nothing near.
                                     line.minBy { abs(it.day + 0.5f - day) }.takeIf { abs(it.day + 0.5f - day) <= 4 }
                                 }
+                                if (e.type == PointerEventType.Release) over?.let {
+                                    Navigation.timelineDay.value = it.day
+                                    Navigation.request.value = Navigation.GoTab(Tab.TIMELINE)
+                                }
                             }
                         }
                     },
-            ) { drawMood(line, marks, over, first) }
+            ) { drawMood(line, marks, over, first, Desk.LINE_DAYS) }
             Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 (0 until Desk.LINE_DAYS / 7).forEach { w ->
                     Text(
@@ -111,9 +118,13 @@ fun ColumnScope.MoodLine(state: JournalState, today: Long, modifier: Modifier) {
     }
 }
 
-private fun DrawScope.drawMood(line: List<Desk.MoodDay>, marks: List<Desk.MoodDay>, over: Desk.MoodDay?, first: Long) {
+/**
+ * The mood line across [days] days from [first], with a dot on each of [marks] and a bigger one on
+ * [over], which also gets a line down from top to bottom when [cursor] is set.
+ */
+internal fun DrawScope.drawMood(line: List<Desk.MoodDay>, marks: List<Desk.MoodDay>, over: Desk.MoodDay?, first: Long, days: Int, cursor: Boolean = true) {
     val room = 7.dp.toPx()
-    fun x(day: Long) = (day - first + 0.5f) / Desk.LINE_DAYS * size.width
+    fun x(day: Long) = (day - first + 0.5f) / days * size.width
     fun y(mood: Double) = room + (1 - ((mood - 1) / 4).toFloat()) * (size.height - 2 * room)
     fun dot(d: Desk.MoodDay, radius: Float) {
         drawCircle(Palette.Card, radius + 2.dp.toPx(), Offset(x(d.day), y(d.line)))
@@ -150,7 +161,7 @@ private fun DrawScope.drawMood(line: List<Desk.MoodDay>, marks: List<Desk.MoodDa
     }
     marks.forEach { dot(it, 4.5.dp.toPx()) }
     over?.let {
-        drawLine(Palette.NightMuted, Offset(x(it.day), 0f), Offset(x(it.day), size.height), 1.dp.toPx())
+        if (cursor) drawLine(Palette.NightMuted, Offset(x(it.day), 0f), Offset(x(it.day), size.height), 1.dp.toPx())
         dot(it, 5.5.dp.toPx())
     }
 }

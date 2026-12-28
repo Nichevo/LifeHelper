@@ -144,9 +144,20 @@ class DesktopPlatform(val ollama: Ollama) : Platform {
         }
         val folder = view.folder ?: return null
         val note = view.latest ?: return null
-        return remember(folder, note) {
-            NotePeek(JournalNotes.dayOf(note), JournalNotes.peek(note, max = 400)) { openInObsidian(ObsidianLinks.open(File(folder, note.path).absolutePath)) }
-        }
+        return remember(folder, note) { peek(folder, note) }
+    }
+
+    @Composable override fun notesOn(day: Long): List<NotePeek> {
+        val view by Notes.view.collectAsState()
+        val state by Repo.state.collectAsState()
+        LaunchedEffect(view.folder) { Notes.readIfStale() }
+        val folder = view.folder ?: return emptyList()
+        return remember(folder, day, view.readAt, state.noteReadings) { Notes.on(day).map { peek(folder, it) } }
+    }
+
+    /** The start of a note, and a way to open the whole of it. */
+    private fun peek(folder: File, note: JournalNotes.Note) = NotePeek(JournalNotes.dayOf(note), JournalNotes.peek(note, max = 400), note.title) {
+        openInObsidian(ObsidianLinks.open(File(folder, note.path).absolutePath))
     }
 
     /** Saves, syncs and closes the app. Set by the window. */

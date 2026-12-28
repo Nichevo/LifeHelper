@@ -50,6 +50,9 @@ interface Platform {
     /** The newest journal note on this device, to show again. Its text is never saved by the app. */
     @Composable fun lastNote(): NotePeek? = null
 
+    /** The journal notes written on a day, where this device can read them. */
+    @Composable fun notesOn(day: Long): List<NotePeek> = emptyList()
+
     /** Installing new builds from inside the app. The PC has it; the phone updates from its APK. */
     @Composable fun UpdatesCard() {}
     val hasUpdates: Boolean get() = false
@@ -65,7 +68,7 @@ interface Platform {
 }
 
 /** The start of a journal note. [open] shows the whole note in the app it was written in. */
-class NotePeek(val day: Long, val text: String, val open: () -> Unit)
+class NotePeek(val day: Long, val text: String, val title: String = "", val open: () -> Unit)
 
 val LocalPlatform = staticCompositionLocalOf<Platform> { error("No Platform provided") }
 

@@ -16,7 +16,7 @@ object Navigation {
     data object Lean : Target
     /** The Tools tab with nothing open, showing [toolsNeed] if one is set. */
     data object ToolsHome : Target
-    /** One of the four tabs. */
+    /** One of the tabs. */
     data class GoTab(val tab: Tab) : Target
     /** A page on the Insights or Me tab. */
     data class Me(val page: MePage) : Target
@@ -37,6 +37,9 @@ object Navigation {
 
     /** The one profile open on Insights > Profiles, or null for the overview of them all. */
     val meLens = MutableStateFlow<Lens?>(null)
+
+    /** The day picked on the PC's timeline, or null for the latest with something in it. */
+    val timelineDay = MutableStateFlow<Long?>(null)
 
     /** One need on the Tools tab shown in full, or null for all of them. */
     val toolsNeed = MutableStateFlow<Need?>(null)

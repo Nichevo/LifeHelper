@@ -37,12 +37,23 @@ import androidx.compose.ui.unit.dp
 import app.lifehelper.ai.Assistant
 import app.lifehelper.core.Safety
 import app.lifehelper.ui.screens.MeScreen
+import app.lifehelper.ui.screens.TimelineScreen
 import app.lifehelper.ui.screens.TodayScreen
 import app.lifehelper.ui.screens.ToolsScreen
 import app.lifehelper.ui.theme.Palette
 
-/** The four tabs: today's check-in, every tool by need, what the app has noticed, and you. */
-enum class Tab(val label: String) { TODAY("Today"), TOOLS("Tools"), INSIGHTS("Insights"), ME("Me") }
+/**
+ * The tabs: today's check-in, every tool by need, what the app has noticed, and you. The ones with
+ * an [instead] need a big window: a smaller one shows that page in their place.
+ */
+enum class Tab(val label: String, val instead: MePage? = null) {
+    TODAY("Today"), TIMELINE("Timeline", MePage.PATTERNS), TOOLS("Tools"), INSIGHTS("Insights"), ME("Me");
+
+    companion object {
+        /** The four that fit any screen. */
+        val everywhere: List<Tab> = entries.filter { it.instead == null }
+    }
+}
 
 /** True when the phone is unfolded (or any window at least 600dp wide). */
 @Composable
@@ -50,7 +61,7 @@ fun isWide(): Boolean = with(LocalDensity.current) { LocalWindowInfo.current.con
 
 @Composable
 fun AppShell() {
-    var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
+    var picked by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var openTool by rememberSaveable { mutableStateOf<String?>(null) }
     // Goes up each time something opens a tool from elsewhere, so it starts fresh rather than
     // showing the finished state from last time.
@@ -58,23 +69,27 @@ fun AppShell() {
     val goToTool = { id: String ->
         openTool = id
         toolVisit++
-        tab = Tab.TOOLS
+        picked = Tab.TOOLS
     }
     // Keeps what each tab was showing, such as a half-written answer, while another tab or Panic help is open.
     val kept = rememberSaveableStateHolder()
     val wide = isWide()
     // A big PC window gets the slim dark rail, and screens laid out to fill the rest.
     val big = isVeryWide()
+    // A tab that needs a big window comes back when the window is made big again.
+    val instead = picked.instead.takeIf { !big }
+    LaunchedEffect(instead) { if (instead != null) Navigation.openMe(instead) }
+    val tab = instead?.tab ?: picked
     val nav by Navigation.request.collectAsState()
     LaunchedEffect(nav) {
         when (val n = nav) {
-            Navigation.CheckIn -> tab = Tab.TODAY
-            Navigation.Week -> { Navigation.openMe(MePage.WEEK); tab = Tab.INSIGHTS }
+            Navigation.CheckIn -> picked = Tab.TODAY
+            Navigation.Week -> { Navigation.openMe(MePage.WEEK); picked = Tab.INSIGHTS }
             is Navigation.Practice -> goToTool(n.id)
-            Navigation.ToolsHome -> { openTool = null; tab = Tab.TOOLS }
-            Navigation.Lean -> { Navigation.openMe(MePage.PROFILES); tab = Tab.INSIGHTS }
-            is Navigation.GoTab -> tab = n.tab
-            is Navigation.Me -> { Navigation.openMe(n.page); tab = n.page.tab }
+            Navigation.ToolsHome -> { openTool = null; picked = Tab.TOOLS }
+            Navigation.Lean -> { Navigation.openMe(MePage.PROFILES); picked = Tab.INSIGHTS }
+            is Navigation.GoTab -> picked = n.tab
+            is Navigation.Me -> { Navigation.openMe(n.page); picked = n.page.tab }
             Navigation.Panic -> if (Navigation.panic.value == null) Navigation.panic.value = "widget"
             null -> {}
         }
@@ -96,6 +111,7 @@ fun AppShell() {
         kept.SaveableStateProvider(tab.name) {
             when (tab) {
                 Tab.TODAY -> TodayScreen(wide = wide, padding = padding, onOpenPractice = goToTool, onPanic = openPanic)
+                Tab.TIMELINE -> TimelineScreen(padding)
                 Tab.TOOLS -> key(toolVisit) { ToolsScreen(padding, openId = openTool, onOpen = { openTool = it }) }
                 Tab.INSIGHTS -> MeScreen(padding, onOpenPractice = goToTool, section = Tab.INSIGHTS)
                 Tab.ME -> MeScreen(padding, onOpenPractice = goToTool, section = Tab.ME)
@@ -104,7 +120,7 @@ fun AppShell() {
     }
     val pickTab = { t: Tab ->
         if (t == Tab.TOOLS && tab == Tab.TOOLS) { openTool = null; Navigation.toolsNeed.value = null }
-        tab = t
+        picked = t
     }
 
     // One layout for both screens of the foldable, so opening or closing the phone keeps the content
@@ -115,7 +131,7 @@ fun AppShell() {
             if (!wide) Column {
                 platform.UpdateBadge(compact = false)
                 NavigationBar(containerColor = Palette.Card) {
-                    Tab.entries.forEach { t ->
+                    Tab.everywhere.forEach { t ->
                         NavigationBarItem(
                             selected = tab == t,
                             onClick = { pickTab(t) },
@@ -132,7 +148,7 @@ fun AppShell() {
                 DarkRail(tab, pickTab, openPanic)
             } else if (wide) {
                 NavigationRail(containerColor = Palette.Card, header = { platform.UpdateBadge(compact = true) }) {
-                    Tab.entries.forEach { t ->
+                    Tab.everywhere.forEach { t ->
                         NavigationRailItem(
                             selected = tab == t,
                             onClick = { pickTab(t) },

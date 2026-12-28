@@ -258,6 +258,16 @@ class DesktopTest {
         assertEquals(listOf("Friend B" to 2), v.names)
         assertEquals("Daily/${today.minusDays(1)}.md", v.latest?.path)
         draw("pc-desk", 1600, 900) { AppShell() }
+        // The timeline shows the picked day's own note, until it's taken out.
+        val noteDay = Repo.today() - 1
+        assertEquals(listOf("Daily/${today.minusDays(1)}.md"), Notes.on(noteDay).map { it.path })
+        assertTrue(Notes.on(Repo.today()).isEmpty())
+        app.lifehelper.ui.Navigation.timelineDay.value = noteDay
+        app.lifehelper.ui.Navigation.request.value = app.lifehelper.ui.Navigation.GoTab(app.lifehelper.ui.Tab.TIMELINE)
+        draw("pc-timeline", 1600, 900) { AppShell() }
+        Notes.takeOutReading(app.lifehelper.core.JournalNotes.readingId("Daily/${today.minusDays(1)}.md"))
+        assertTrue(Notes.on(noteDay).isEmpty())
+        Notes.restoreReadings()
         draw("pc-notes", 600, 1700) {
             Column(Modifier.background(Palette.Ground).padding(16.dp)) { platform.NotesCard() }
         }
