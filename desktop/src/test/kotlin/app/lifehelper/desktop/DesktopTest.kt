@@ -155,7 +155,7 @@ class DesktopTest {
 
     @Test fun ollamaPicksAModelAndAnswers() = runBlocking {
         val http = FakeOllama(200 to """{"models":[{"name":"llama3.1:latest","size":1},{"name":"qwen3:8b"}]}""")
-        val ollama = Ollama("http://fake", http)
+        val ollama = Ollama("http://fake", http = http)
         ollama.refresh()
         assertEquals(Ollama.State.READY, ollama.state.value)
         assertEquals(listOf("llama3.1:latest", "qwen3:8b"), ollama.models.value)
@@ -166,12 +166,12 @@ class DesktopTest {
         assertEquals("http://fake/api/generate", url)
         assertTrue(body!!.contains("\"model\":\"qwen3:8b\"") && body.contains("\"stream\":false") && body.contains("\"num_predict\":50"), body)
         // The choice is kept for next time.
-        assertEquals("qwen3:8b", Ollama("http://fake", http).model.value)
+        assertEquals("qwen3:8b", Ollama("http://fake", http = http).model.value)
     }
 
     @Test fun ollamaNotRunningOrEmptyMeansTheRulesCarryOn() = runBlocking {
         val http = FakeOllama(tags = null)
-        val ollama = Ollama("http://fake", http)
+        val ollama = Ollama("http://fake", http = http)
         ollama.refresh()
         assertEquals(Ollama.State.NOT_RUNNING, ollama.state.value)
         assertFalse(ollama.ready())

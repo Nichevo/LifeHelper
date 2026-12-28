@@ -179,6 +179,7 @@ private fun OllamaCard(ollama: Ollama) {
                 "When it's off or Ollama isn't running, the app uses its built-in rules.",
         )
         Hint("Status: ${status.label}" + (model?.takeIf { status == Ollama.State.READY }?.let { ", using $it" } ?: ""), if (status == Ollama.State.READY) Palette.TealDeep else Palette.Muted)
+        ollama.gpu?.let { GpuPauseRows(it) }
         if (models.size > 1) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 models.forEach { m -> SelectChip(m, selected = m == model, onClick = { ollama.choose(m) }) }
@@ -192,6 +193,24 @@ private fun OllamaCard(ollama: Ollama) {
         if (status != Ollama.State.READY) {
             SecondaryButton("Check again", { scope.launch { ollama.refresh() } }, Modifier.fillMaxWidth())
         }
+    }
+}
+
+/** Whether Forge and other programs can pause the AI here, and the pause now, if any. */
+@Composable
+private fun GpuPauseRows(gpu: GpuPause) {
+    val pause by gpu.pause.collectAsState()
+    val obey by gpu.obey.collectAsState()
+    pause?.let { p ->
+        val until = p.until?.let { " until " + java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalTime().withNano(0).withSecond(0) } ?: ""
+        Hint("Paused by ${p.by}$until" + (p.reason?.let { ": $it" } ?: "") + ". The built-in rules are used meanwhile, and the AI carries on by itself after.", Palette.Tense)
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Let other programs pause the AI", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
+            Hint("Forge, for example, while a game or a big job needs the graphics card. It stops the AI's work and frees its memory.")
+        }
+        Switch(checked = obey, onCheckedChange = { gpu.setObey(it) }, colors = SwitchDefaults.colors(checkedTrackColor = Palette.Teal))
     }
 }
 

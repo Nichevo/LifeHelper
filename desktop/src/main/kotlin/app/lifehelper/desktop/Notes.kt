@@ -223,6 +223,7 @@ object Notes {
                     val raws = JournalNotes.pieces(body).map { piece ->
                         Assistant.generate(JournalNotes.notePrompt(piece), maxTokens = 160, temperature = 0.1f)
                     }
+                    if (!Assistant.modelOn()) return@launch
                     triedNotes += "${r.id}:${r.stamp}"
                     val read = JournalNotes.withModel(r, raws)
                     // Only if the note wasn't taken out or changed while the model was reading it.
@@ -245,6 +246,8 @@ object Notes {
                     if (!isActive || !Assistant.modelOn()) return@launch
                     _view.update { it.copy(checking = i to list.size) }
                     val raw = Assistant.generate(JournalNotes.modelPrompt(s), maxTokens = 160, temperature = 0.1f)
+                    // Paused (by Forge, say) or turned off mid-call: leave it to be read later.
+                    if (!Assistant.modelOn()) return@launch
                     // Without an answer, keep the rules' reading rather than asking again.
                     refined[s.link.id] = if (raw == null) s else JournalNotes.withModel(s, raw)
                 }
