@@ -36,6 +36,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +50,9 @@ import app.lifehelper.ui.theme.Palette
 
 /** Cards stop growing past this, so lines stay easy to read in a big PC window. */
 val ReadableWidth = 720.dp
+
+/** How wide a page of cards may grow on a big PC window: three columns of cards at most. */
+val PageFlowWidth = 1500.dp
 
 /** From this width (a big PC window) screens use three columns instead of two. */
 val VeryWideFrom = 1100.dp
@@ -86,6 +93,66 @@ fun ScrollPane(
             content = content,
         )
         PaneScrollbar(state, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
+    }
+}
+
+/** What [LhCard] marks itself with, so [CardFlow] knows which children are cards. */
+const val FlowCard = "lh-card"
+
+/** Narrowest a card gets when [CardFlow] puts cards side by side. */
+val FlowColumnMin = 460.dp
+
+/**
+ * A page's cards, side by side in two or three columns when there's room, as on a big PC
+ * window, and one above the other otherwise. Cards in a run go to whichever column is
+ * shortest, so the columns stay even. Anything that isn't a card (a title, a hint, a button)
+ * runs across the full width and starts a new run below it.
+ */
+@Composable
+fun CardFlow(
+    modifier: Modifier = Modifier,
+    spacing: Dp = 14.dp,
+    minColumn: Dp = FlowColumnMin,
+    maxColumns: Int = 3,
+    content: @Composable () -> Unit,
+) {
+    Layout(content, modifier) { measurables, constraints ->
+        val gap = spacing.roundToPx()
+        val width = constraints.maxWidth
+        val columns = ((width + gap) / (minColumn.roundToPx() + gap)).coerceIn(1, maxColumns)
+        val colWidth = (width - gap * (columns - 1)) / columns
+        val full = Constraints(maxWidth = width)
+        val narrow = Constraints(minWidth = colWidth, maxWidth = colWidth)
+        class Spot(val p: Placeable, val x: Int, val y: Int)
+        val spots = ArrayList<Spot>(measurables.size)
+        var top = 0
+        val tops = IntArray(columns)
+        var inRun = false
+        fun endRun() {
+            if (inRun) top = tops.max()
+            inRun = false
+        }
+        measurables.forEach { m ->
+            if (columns > 1 && m.layoutId == FlowCard) {
+                if (!inRun) {
+                    tops.fill(top)
+                    inRun = true
+                }
+                val c = tops.indices.minBy { tops[it] }
+                val p = m.measure(narrow)
+                spots += Spot(p, c * (colWidth + gap), tops[c])
+                tops[c] += p.height + gap
+            } else {
+                endRun()
+                val p = m.measure(full)
+                if (p.height == 0) return@forEach
+                spots += Spot(p, 0, top)
+                top += p.height + gap
+            }
+        }
+        endRun()
+        val height = (top - gap).coerceAtLeast(0)
+        layout(width, height) { spots.forEach { it.p.place(it.x, it.y) } }
     }
 }
 

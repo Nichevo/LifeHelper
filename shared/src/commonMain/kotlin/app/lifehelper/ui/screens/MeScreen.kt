@@ -70,6 +70,8 @@ import app.lifehelper.core.Journal
 import app.lifehelper.ui.PlatformBackHandler
 import app.lifehelper.ui.ScrollPane
 import app.lifehelper.ui.ReadableWidth
+import app.lifehelper.ui.CardFlow
+import app.lifehelper.ui.PageFlowWidth
 import app.lifehelper.ui.isVeryWide
 import app.lifehelper.ui.thisDevice
 import app.lifehelper.ui.tappable
@@ -147,12 +149,19 @@ fun MeScreen(padding: PaddingValues, onOpenPractice: (String) -> Unit, section: 
                 if (insights) ScreenTitle("Insights", "What the app has noticed") else ScreenTitle("Me", "Stays on ${thisDevice()}")
                 list(if (shown == MePage.TOGETHER) MePage.PROFILES else shown, true)
             }
+            // On a big PC window the page's cards sit side by side instead of leaving half the
+            // window empty. The connection web is one big picture, so it just takes the room.
+            val flows = isVeryWide() && shown != MePage.WEB
             ScrollPane(
                 Modifier.weight(1f).fillMaxHeight(),
                 state = scroll,
                 padding = PaddingValues(24.dp),
-                maxWidth = if (shown == MePage.WEB) 1000.dp else ReadableWidth,
-            ) { body() }
+                maxWidth = when {
+                    shown == MePage.WEB -> if (isVeryWide()) 1600.dp else 1000.dp
+                    flows -> PageFlowWidth
+                    else -> ReadableWidth
+                },
+            ) { if (flows) CardFlow { body() } else body() }
         }
         return
     }
