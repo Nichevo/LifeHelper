@@ -146,6 +146,13 @@ class DeskTest {
             it.render(1_000_000_000)
         }
 
+    @Test fun aClickOnTheLineOpensThatDayOnTheTimeline() {
+        Navigation.timelineDay.value = null
+        desk("desk-to-timeline", 1920, 1040) { it.click(700f, 900f) }
+        assertTrue(Navigation.timelineDay.value!! in Repo.today() - 40..Repo.today() - 25, "${Navigation.timelineDay.value}")
+        Navigation.timelineDay.value = null
+    }
+
     @Test fun aQuestionCanBeWrittenAboutInObsidian() {
         val slot = QuickStack.build(Repo.state.value, Repo.library, Repo.byId, Repo.today()).current!!
         desk("desk-asked", 1920, 1040) { it.click(240f, 712f) }

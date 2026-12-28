@@ -71,6 +71,8 @@ object Notes {
     /** Most notes read at once, and the largest note read, so a huge folder can't stall the app. */
     private const val MAX_NOTES = 5_000
     private const val MAX_BYTES = 512_000L
+    /** Most notes shown for one day. A folder copied in one go gives them all the same day. */
+    private const val MAX_ON_DAY = 5
     /** Suggestions the model reads per pass, newest first. */
     private const val MODEL_BATCH = 60
     /** Whole notes the model reads per pass, newest first. Each may be a few pieces. */
@@ -144,6 +146,12 @@ object Notes {
 
 
     private fun ignored(): Set<String> = Prefs.get(IGNORE_KEY)?.split('\n')?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
+
+    /** A day's notes from the ones already read, without any the person took out. */
+    fun on(day: Long): List<JournalNotes.Note> {
+        val out = Repo.state.value.noteReadings.filter { it.off }.map { it.id }.toSet()
+        return notes.filter { JournalNotes.dayOf(it) == day && JournalNotes.readingId(it.path) !in out && JournalNotes.peek(it).isNotEmpty() }.sortedBy { it.path }.take(MAX_ON_DAY)
+    }
 
     /** Reads the folder if it hasn't been read for a while. */
     fun readIfStale() {

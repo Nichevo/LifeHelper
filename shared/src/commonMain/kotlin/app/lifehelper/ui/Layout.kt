@@ -219,7 +219,7 @@ object BackKeys {
     }
 }
 
-/** Keyboard shortcuts for a PC: Ctrl+1 to 4 for the tabs, Ctrl+K for "Go to", Esc for back. */
+/** Keyboard shortcuts for a PC: Ctrl+1 to 4 for the tabs, Ctrl+5 for the timeline, Ctrl+K for "Go to", Esc for back. */
 object AppKeys {
     fun handle(event: KeyEvent): Boolean {
         if (event.type != KeyEventType.KeyDown) return false
@@ -230,6 +230,7 @@ object AppKeys {
                 Key.Two -> Tab.TOOLS
                 Key.Three -> Tab.INSIGHTS
                 Key.Four -> Tab.ME
+                Key.Five -> Tab.TIMELINE
                 else -> null
             }
             if (tab != null) {
