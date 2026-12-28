@@ -98,6 +98,26 @@ class LensesTest {
         assertNotNull(Lenses.shift(dim, s, byId, today))
     }
 
+    @Test fun aNewProfileShowsMovementWithinWeeks() {
+        var s = JournalState()
+        val start = 1000L
+        val dim = Lenses.byId.getValue("kind.kind")
+        repeat(3) { i -> s = spectrum(s, "qq-lens-kind-voice", 20, start + i) }
+        // Too soon after the first reading to say anything.
+        assertNull(Lenses.move(dim, Lenses.clues(s, byId), s.profile.lensEdits, start + 4))
+        repeat(6) { i -> s = spectrum(s, "qq-lens-kind-friend", 80, start + 14 + i) }
+        val today = start + 21
+        val m = assertNotNull(Lenses.move(dim, Lenses.clues(s, byId), s.profile.lensEdits, today))
+        assertTrue(m.fromStart && m.moved && m.now > m.then, m.toString())
+        assertTrue(m.line().contains("first took shape"), m.line())
+        assertTrue(Lenses.moves(s, byId, today).any { it.dim == dim })
+        val weeks = Lenses.weekly(dim, Lenses.clues(s, byId), s.profile.lensEdits, today)
+        assertEquals(8, weeks.size)
+        assertTrue(weeks.last().second!! > weeks.first { it.second != null }.second!!)
+        // Hidden profiles are left out.
+        assertTrue(Lenses.moves(Lenses.setLensOff(s, dim.lens, true), byId, today).none { it.dim == dim })
+    }
+
     @Test fun nextQuestionAimsAtTheLeastKnownSpectrum() {
         var s = JournalState()
         // Fill in everything except the sensory spectrum.
