@@ -104,6 +104,24 @@ class TimelineTest {
         timeline("timeline-time-1110", 1110, 720)
     }
 
+    @Test fun bodyStressFromHealthDashboardGetsItsOwnLane() {
+        val today = Repo.today()
+        // The ring's readings: a busier stretch now and then, as most weeks have.
+        val days = (today - 55..today - 1).map { d ->
+            val busy = Math.floorMod(d, 9) < 2
+            app.lifehelper.core.HealthDay(d, stressMin = if (busy) 170 else 30 + Math.floorMod(d * 37, 50).toInt(), recoveryMin = 45, hrv = if (busy) 29 else 40, restingHr = 54, readiness = if (busy) 63 else 79)
+        }
+        Repo.update { app.lifehelper.core.Health.merge(it, days) }
+        val lanes = app.lifehelper.core.Timeline.lanes(Repo.state.value, Repo.byId, app.lifehelper.core.Timeline.Span.WEEKS, today)
+        assertTrue(lanes.body.isNotEmpty() && (today - 1) in lanes.busy)
+        val busyDay = (today - 10..today - 1).first { Math.floorMod(it, 9) < 2 }
+        assertTrue(app.lifehelper.core.Health.dayLine(Repo.state.value, busyDay, lanes.bodyHigh)!!.endsWith("More high stress than most of your days."))
+        Navigation.timelineDay.value = busyDay
+        timeline("timeline-body-1920", 1920, 1040)
+        timeline("timeline-body-1110", 1110, 720)
+        Repo.update { app.lifehelper.core.Health.forget(it) }
+    }
+
     @Test fun eachSpanDraws() {
         timeline("timeline-week", 1920, 1040) { it.click(1205f, 44f) }
         Repo.update { sample(weeks = 30) }

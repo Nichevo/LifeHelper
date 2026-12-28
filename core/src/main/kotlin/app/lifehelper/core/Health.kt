@@ -141,6 +141,19 @@ object Health {
 
     fun on(state: JournalState, day: Long): HealthDay? = state.healthDays.firstOrNull { it.day == day }
 
+    /** Fewest minutes of high stress that count as a high day, whatever the person's usual. */
+    const val HIGH_FLOOR = 60
+
+    /**
+     * Minutes of high stress over which a day is high for this person: the top quarter of their
+     * last eight weeks, and never under [HIGH_FLOOR].
+     */
+    fun highStress(state: JournalState, today: Long): Int {
+        val xs = state.healthDays.filter { it.day in (today - 56)..today }.mapNotNull { it.stressMin }.sorted()
+        if (xs.size < 7) return maxOf(HIGH_FLOOR, 120)
+        return maxOf(HIGH_FLOOR, xs[(xs.size * 3) / 4])
+    }
+
     /** The day in words: "High stress 1 h 35, recovery 40 min, HRV 38 ms, resting heart rate 54, readiness 71." */
     fun words(d: HealthDay): String? {
         val parts = listOfNotNull(
@@ -152,6 +165,14 @@ object Health {
         )
         if (parts.isEmpty()) return null
         return parts.joinToString(", ").replaceFirstChar { it.uppercase() } + "."
+    }
+
+    /** A day's readings for the timeline, with a word when its high stress was more than usual for the person. */
+    fun dayLine(state: JournalState, day: Long, high: Int): String? {
+        val d = on(state, day) ?: return null
+        val words = words(d) ?: return null
+        val more = d.stressMin?.let { it >= high } == true
+        return if (more) "$words More high stress than most of your days." else words
     }
 
     // --- Body stress and how you felt ---
