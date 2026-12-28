@@ -64,6 +64,8 @@ class GpuPauseTest {
         val state = { Json.parseToJsonElement(File(d, "gpu-state.json").readText()).jsonObject }
         assertEquals("lifehelper", state()["app"]!!.jsonPrimitive.content)
         assertFalse(state()["busy"]!!.jsonPrimitive.boolean)
+        // Forge reads calls as the number going now.
+        assertEquals(0, state()["calls"]!!.jsonPrimitive.content.toInt())
 
         File(d, "gpu-pause.json").writeText("""{"by":"Forge","reason":"Game"}""")
         assertNotNull(gpu.check())
