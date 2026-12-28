@@ -10,7 +10,7 @@ import kotlin.math.abs
  */
 object FactorPatterns {
     const val WINDOW_DAYS = 42
-    private const val MIN_DAYS = 3
+    internal const val MIN_DAYS = 3
     private const val SOLID_DAYS = 5
     private const val MIN_DIFF = 0.4
 
@@ -89,7 +89,7 @@ object FactorPatterns {
         }.sortedWith(compareBy<Factor> { it.early }.thenByDescending { abs(it.with - it.without) })
     }
 
-    private fun compare(tag: String, m: Measure, with: List<Double>, without: List<Double>, lowerIsBetter: Boolean): Factor? {
+    internal fun compare(tag: String, m: Measure, with: List<Double>, without: List<Double>, lowerIsBetter: Boolean): Factor? {
         if (with.size < MIN_DAYS || without.size < MIN_DAYS) return null
         val w = with.average()
         val wo = without.average()

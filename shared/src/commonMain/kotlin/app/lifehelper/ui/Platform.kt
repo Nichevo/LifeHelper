@@ -35,6 +35,9 @@ interface Platform {
     /** Links from the person's own journal notes. Only the PC reads them; the phone shows nothing here. */
     @Composable fun NotesCard() {}
 
+    /** Me > Time from LifeData. The PC reads the files; the phone only shows what has come over by sync. */
+    @Composable fun TimeCard() = TimeSpentCard(reader = null)
+
     /** Whether this device has home-screen widgets to set up. */
     val hasWidgets: Boolean get() = true
 

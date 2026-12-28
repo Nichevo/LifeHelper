@@ -95,7 +95,13 @@ class DesktopScreensTest {
             }
         }
         Repo.update { it.copy(feelings = checks) }
-        draw("patterns-over-time", 420, 2000) { androidx.compose.foundation.layout.Column { PatternsTab(Repo.state.value) } }
+        // Time from LifeData for the last three weeks: evenings out on the days that went better.
+        val time = (today - 21..today - 1).map { d ->
+            val out = (app.lifehelper.core.Feelings.dayMood(Repo.state.value, d) ?: 0.0) >= 4.5
+            app.lifehelper.core.TimeDay(d, mapOf("Home" to 720, "Work" to if (d % 7 < 5) 470 else 0, "Social" to if (out) 190 else 25))
+        }
+        Repo.update { app.lifehelper.core.TimeSpent.merge(it, time) }
+        draw("patterns-over-time", 420, 2600) { androidx.compose.foundation.layout.Column { PatternsTab(Repo.state.value) } }
         draw("feelings-over-time", 420, 1700) { androidx.compose.foundation.layout.Column { FeelingsWeekTab(Repo.state.value) } }
     }
 

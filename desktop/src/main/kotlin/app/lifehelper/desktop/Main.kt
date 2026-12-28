@@ -84,6 +84,8 @@ fun startData(protector: Protector = defaultProtector()): Ollama {
     Assistant.model = ollama
     Assistant.start()
     Notes.load()
+    TimeFeed.load()
+    TimeFeed.readIfStale()
     // Windows signing out or shutting down: let the last change finish writing.
     Runtime.getRuntime().addShutdownHook(Thread { Repo.close(timeoutMs = 3_000) })
     return ollama
@@ -173,6 +175,8 @@ fun main(args: Array<String>) {
                 minutes++
                 // Notice when Ollama starts, and sync now and then: a PC app can stay open all day.
                 if (ollama.state.value != Ollama.State.READY) ollama.refresh()
+                // New days from LifeData arrive overnight through Dropbox.
+                TimeFeed.readIfStale()
                 if (minutes % SYNC_EVERY_MIN == 0) SyncManager.syncNow()
             }
         }
