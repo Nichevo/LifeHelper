@@ -81,6 +81,7 @@ fun ProfilesOverview(state: JournalState) {
         CardTitle("Where your profiles agree, where they differ, and what they say together.", Palette.NightText)
         Hint("Open ›", Palette.Mint)
     }
+    if (clues.isNotEmpty()) MovingLately(state, today)
     val columns = if (windowWidth() >= 900.dp) 3 else 2
     shown.chunked(columns).forEach { row ->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -408,7 +409,7 @@ private fun DimRow(dim: Dim, e: Estimate?, clues: List<Clue>, state: JournalStat
     var open by rememberSaveable(dim.id) { mutableStateOf(false) }
     val ink = if (dark) Palette.NightText else Palette.Ink
     val muted = if (dark) Palette.NightMuted else Palette.Muted
-    val then = remember(clues, state.profile.lensEdits, dim.id) { Lenses.history(dim, clues, state.profile.lensEdits, today, months = 4).first().second }
+    val then = remember(clues, state.profile.lensEdits, dim.id) { Lenses.move(dim, clues, state.profile.lensEdits, today)?.then }
     Column(Modifier.fillMaxWidth().clickable { open = !open }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val name = dim.name
         if (name != null) {
@@ -467,7 +468,13 @@ private fun DimDetail(dim: Dim, e: Estimate?, clues: List<Clue>, state: JournalS
         e?.let { Text("Usually ${it.phrase()}.", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink) }
         Lenses.shift(dim, clues, state.profile.lensEdits, today)?.let { Text(it, fontSize = 13.sp, color = if (dark) Palette.Mint else Palette.TealDeep) }
         val hist = Lenses.history(dim, clues, state.profile.lensEdits, today)
-        if (hist.count { it.second != null } >= 2) MonthDots(hist, dark)
+        if (hist.count { it.second != null } >= 3) {
+            MonthDots(hist, dark, "Month by month") { monthName(it) }
+        } else {
+            // A new profile: show it week by week, so early movement is visible.
+            val weeks = Lenses.weekly(dim, clues, state.profile.lensEdits, today)
+            if (weeks.count { it.second != null } >= 2) MonthDots(weeks, dark, "Week by week") { LocalDate.ofEpochDay(it).format(shortDate) }
+        }
         if (clues.isEmpty()) Text("No clues yet.", fontSize = 13.sp, color = muted)
         (if (showAll) clues else clues.take(6)).forEach { c ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -511,20 +518,23 @@ private fun DimDetail(dim: Dim, e: Estimate?, clues: List<Clue>, state: JournalS
 
 /** Where a spectrum sat at the end of each month. */
 @Composable
-private fun MonthDots(hist: List<Pair<Long, Int?>>, dark: Boolean) {
+private fun MonthDots(hist: List<Pair<Long, Int?>>, dark: Boolean, title: String, label: (Long) -> String) {
     val muted = if (dark) Palette.NightMuted else Palette.Muted
-    Canvas(Modifier.fillMaxWidth().height(60.dp).semantics { contentDescription = "Month by month: " + hist.joinToString { (d, v) -> "${monthName(d)} ${v ?: "none"}" } }) {
+    val line = if (dark) Palette.Mint.copy(alpha = 0.5f) else Palette.Teal.copy(alpha = 0.35f)
+    Canvas(Modifier.fillMaxWidth().height(60.dp).semantics { contentDescription = "$title: " + hist.joinToString { (d, v) -> "${label(d)} ${v ?: "none"}" } }) {
         val n = hist.size
         drawLine(if (dark) Color(0xFF2D4E5A) else Palette.Line, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 2f)
+        val point = { i: Int, v: Int -> Offset((i + 0.5f) / n * size.width, (1 - v / 100f) * (size.height - 16f) + 8f) }
+        hist.zipWithNext().forEachIndexed { i, (a, b) ->
+            if (a.second != null && b.second != null) drawLine(line, point(i, a.second!!), point(i + 1, b.second!!), 3f)
+        }
         hist.forEachIndexed { i, (_, v) ->
             if (v == null) return@forEachIndexed
-            val x = (i + 0.5f) / n * size.width
-            val y = (1 - v / 100f) * (size.height - 16f) + 8f
-            drawCircle(if (i == n - 1) (if (dark) Palette.Mint else Palette.Teal) else muted.copy(alpha = 0.6f), if (i == n - 1) 10f else 7f, Offset(x, y))
+            drawCircle(if (i == n - 1) (if (dark) Palette.Mint else Palette.Teal) else muted.copy(alpha = 0.6f), if (i == n - 1) 10f else 7f, point(i, v))
         }
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-        hist.forEach { (d, _) -> Text(monthName(d), fontSize = 11.sp, color = muted) }
+    Row(Modifier.fillMaxWidth()) {
+        hist.forEach { (d, _) -> Text(label(d), fontSize = if (hist.size > 6) 9.5.sp else 11.sp, color = muted, maxLines = 1, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally)) }
     }
     Text("Higher on this chart means further right on the spectrum.", fontSize = 11.sp, color = muted)
 }
@@ -565,5 +575,39 @@ fun AddedCluesCard(state: JournalState, today: Long, onOpen: () -> Unit) {
             PrimaryButton("See how you lean", onOpen, Modifier.weight(1f))
             SecondaryButton("Got it", { Repo.update { app.lifehelper.core.Journal.markShown(it, seenKey, today) } }, Modifier.weight(1f))
         }
+    }
+}
+
+/** Profiles overview: the spectrums that have moved most, from three months ago or their first reading. */
+@Composable
+private fun MovingLately(state: JournalState, today: Long) {
+    val moves = remember(state, today) { Lenses.moves(state, Repo.byId, today) }
+    LhCard {
+        CardTitle("Moving lately")
+        if (moves.isEmpty()) {
+            Hint("Nothing has moved much yet. Once a spectrum has a few clues, this shows when its dot drifts, even in the first weeks.")
+            return@LhCard
+        }
+        Hint("Grey is where it was, teal is now. Tap one to open its profile.")
+        moves.take(4).forEach { m ->
+            Column(Modifier.fillMaxWidth().tappable { Navigation.openMe(MePage.PROFILES, m.dim.lens) }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(m.dim.name?.let { "${m.dim.lens.title}: $it" } ?: m.dim.lens.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Palette.Ink)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(m.dim.left, fontSize = 11.5.sp, color = Palette.Muted)
+                    Text(m.dim.right, fontSize = 11.5.sp, color = Palette.Muted)
+                }
+                Canvas(Modifier.fillMaxWidth().height(20.dp).semantics { contentDescription = "${m.dim.label}: from ${m.then} to ${m.now} of 100" }) {
+                    val cy = size.height / 2
+                    val x = { p: Int -> p / 100f * size.width }
+                    drawRoundRect(Palette.Line, Offset(0f, cy - 6f), Size(size.width, 12f), CornerRadius(6f, 6f))
+                    drawLine(Palette.Teal, Offset(x(m.then), cy), Offset(x(m.now), cy), 5f)
+                    drawCircle(Palette.Muted, 10f, Offset(x(m.then), cy))
+                    drawCircle(Color.White, 14f, Offset(x(m.now), cy))
+                    drawCircle(Palette.Teal, 11f, Offset(x(m.now), cy))
+                }
+                Hint(m.line())
+            }
+        }
+        if (moves.size > 4) Hint("${moves.size - 4} more have moved. See How you've changed.")
     }
 }

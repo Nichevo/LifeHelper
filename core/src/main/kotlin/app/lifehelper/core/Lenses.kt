@@ -516,19 +516,56 @@ object Lenses {
         }
     }
 
-    /** A plain line if a spectrum has moved since about three months ago, else null. */
+    /** Where a spectrum sat at the end of each of the last [weeks] weeks, oldest first, for profiles too new for months. */
+    fun weekly(dim: Dim, clues: List<Clue>, edits: List<LensEdit>, today: Long, weeks: Int = 8): List<Pair<Long, Int?>> =
+        (weeks - 1 downTo 0).map { back -> (today - 7L * back).let { it to estimate(dim, clues, edits, it)?.usual } }
+
+    /** How far a spectrum has to move, out of 100, before it counts as having moved. */
+    const val MOVE_MIN = 10
+
+    /** A spectrum's dot now against where it sat before. */
+    data class Move(val dim: Dim, val then: Int, val now: Int, val since: Long, val fromStart: Boolean) {
+        val diff: Int get() = now - then
+        val moved: Boolean get() = abs(diff) >= MOVE_MIN
+
+        fun line(): String {
+            val toward = Wording.midSentence(if (diff < 0) dim.left else dim.right)
+            val date = LocalDate.ofEpochDay(since).let { "${it.dayOfMonth} ${it.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH)}" }
+            return if (fromStart) "Further toward $toward than when it first took shape ($date)." else "Further toward $toward than three months ago."
+        }
+    }
+
+    /**
+     * Where a spectrum sat before: three months ago if it was known by then, otherwise its first
+     * real reading (once it had three clues of its own), as long as that is at least a week old.
+     * New profiles can show movement this way without waiting months.
+     */
+    fun move(dim: Dim, clues: List<Clue>, edits: List<LensEdit>, today: Long): Move? {
+        val now = estimate(dim, clues, edits, today) ?: return null
+        val old = estimate(dim, clues, edits, today - 90)
+        if (old != null && old.clues >= 3) return Move(dim, old.usual, now.usual, today - 90, fromStart = false)
+        val own = clues.filter { it.dim == dim.id && !it.travelled && it.day <= today }.sortedBy { it.day }
+        val third = own.getOrNull(2)?.day ?: return null
+        if (today - third < 7) return null
+        val first = estimate(dim, clues, edits, third) ?: return null
+        return Move(dim, first.usual, now.usual, third, fromStart = true)
+    }
+
+    /** Spectrums in profiles that are switched on that have moved, biggest move first. */
+    fun moves(state: JournalState, library: Map<String, LibraryItem>, today: Long): List<Move> {
+        val all = clues(state, library)
+        val byDim = all.groupBy { it.dim }
+        return dims.filter { it.lens !in state.profile.lensesOff && it.base == null }
+            .mapNotNull { d -> move(d, byDim[d.id].orEmpty(), state.profile.lensEdits, today)?.takeIf { it.moved } }
+            .sortedByDescending { abs(it.diff) }
+    }
+
+    /** A plain line if a spectrum has moved since three months ago or since its first reading, else null. */
     fun shift(dim: Dim, state: JournalState, library: Map<String, LibraryItem>, today: Long): String? =
         shift(dim, clues(state, library), state.profile.lensEdits, today)
 
-    fun shift(dim: Dim, clues: List<Clue>, edits: List<LensEdit>, today: Long): String? {
-        val then = estimate(dim, clues, edits, today - 90) ?: return null
-        val now = estimate(dim, clues, edits, today) ?: return null
-        if (then.clues < 3) return null
-        val diff = now.usual - then.usual
-        if (abs(diff) < 12) return null
-        val toward = if (diff < 0) dim.left else dim.right
-        return "Further toward ${Wording.midSentence(toward)} than three months ago."
-    }
+    fun shift(dim: Dim, clues: List<Clue>, edits: List<LensEdit>, today: Long): String? =
+        move(dim, clues, edits, today)?.takeIf { it.moved }?.line()
 
     /** Clues that came from one question answer, for "this answer added clues". */
     fun cluesFromAnswer(state: JournalState, library: Map<String, LibraryItem>, questionId: String, day: Long): List<Clue> {

@@ -99,6 +99,17 @@ class DesktopScreensTest {
         draw("feelings-over-time", 420, 1700) { androidx.compose.foundation.layout.Column { FeelingsWeekTab(Repo.state.value) } }
     }
 
+    @Test fun profilesShowMovementOverTheFirstWeeks() {
+        val today = Repo.today()
+        var s = app.lifehelper.core.JournalState()
+        repeat(3) { i -> s = app.lifehelper.core.ProfileLogic.answerSpectrum(s, Repo.byId.getValue("qq-lens-kind-voice"), 20, 20, 20, today - 30 + i) }
+        repeat(6) { i -> s = app.lifehelper.core.ProfileLogic.answerSpectrum(s, Repo.byId.getValue("qq-lens-kind-friend"), 80, 80, 80, today - 12 + 2 * i) }
+        Repo.update { s }
+        Navigation.openMe(MePage.PROFILES)
+        draw("profiles-moving", 420, 1600) { MeScreen(none, {}, Tab.INSIGHTS) }
+        Repo.update { app.lifehelper.core.JournalState() }
+    }
+
     @Test fun eachMePageDrawsOnItsOwn() {
         MePage.entries.forEach { page ->
             Navigation.openMe(page)
