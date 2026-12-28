@@ -36,12 +36,20 @@ object Prefs {
 
 /**
  * Ollama running on this PC. Only ever talks to localhost, so entries never leave the PC.
- * Everything works without it: the app falls back to its built-in rules.
+ * Everything works without it: the app falls back to its built-in rules. While another program
+ * such as Forge has paused it ([gpu]), nothing is sent and the rules are used.
  */
-class Ollama(private val base: String = "http://127.0.0.1:11434", private val http: Http = JvmHttp) : TextModel {
+class Ollama(
+    private val base: String = "http://127.0.0.1:11434",
+    val gpu: GpuPause? = null,
+    private val http: Http = JvmHttp(),
+) : TextModel {
     fun interface Http {
         /** Null [body] means GET. Returns the status code and the body. */
         fun call(url: String, body: String?, timeoutMs: Int): Pair<Int, String>
+
+        /** Stops the call that is running, if any. */
+        fun cancel() {}
     }
 
     enum class State(val label: String) {
@@ -69,7 +77,27 @@ class Ollama(private val base: String = "http://127.0.0.1:11434", private val ht
         Prefs.set(MODEL_KEY, name)
     }
 
-    override fun ready() = _state.value == State.READY && _model.value != null
+    override fun ready() = _state.value == State.READY && _model.value != null && gpu?.paused != true
+
+    /** Models this app has used since it opened, so a pause unloads only those. */
+    private val used = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    @Volatile private var calls = 0
+
+    init {
+        gpu?.onPause = { p ->
+            if (p.now) http.cancel()
+            if (p.unload) unload()
+        }
+    }
+
+    /** Asks Ollama to free the memory of the models this app used. Models anything else loaded are left alone. */
+    fun unload() {
+        used.toList().forEach { m ->
+            runCatching {
+                http.call("$base/api/generate", buildJsonObject { put("model", m); put("keep_alive", 0) }.toString(), 10_000)
+            }.onFailure { Logs.w("Ollama unload failed", it) }
+        }
+    }
 
     override suspend fun refresh() = withContext(Dispatchers.IO) {
         try {
@@ -87,9 +115,14 @@ class Ollama(private val base: String = "http://127.0.0.1:11434", private val ht
 
     override suspend fun generate(prompt: String, maxTokens: Int, temperature: Float): String? {
         val m = _model.value ?: return null
-        if (_state.value != State.READY) return null
+        if (_state.value != State.READY || gpu?.paused == true) return null
         return lock.withLock {
             withContext(Dispatchers.IO) {
+                // A pause may have come while this call waited its turn.
+                if (gpu?.paused == true) return@withContext null
+                used += m
+                calls++
+                gpu?.report(GpuPause.Use(busy = true, busySince = System.currentTimeMillis(), model = m, models = listOf(m), calls = calls))
                 try {
                     val request = buildJsonObject {
                         put("model", m)
@@ -102,19 +135,27 @@ class Ollama(private val base: String = "http://127.0.0.1:11434", private val ht
                     }
                     // A big model's first answer can take a while to load.
                     val (code, body) = http.call("$base/api/generate", request.toString(), 120_000)
-                    if (code != 200) return@withContext null
+                    // Stopped by a pause: whatever came back is dropped.
+                    if (code != 200 || gpu?.paused == true) return@withContext null
                     json.parseToJsonElement(body).jsonObject["response"]?.jsonPrimitive?.content
                 } catch (e: Exception) {
-                    Logs.w("Ollama generate failed", e)
+                    if (gpu?.paused != true) Logs.w("Ollama generate failed", e)
                     null
+                } finally {
+                    gpu?.report(GpuPause.Use(calls = calls))
                 }
             }
         }
     }
 
-    object JvmHttp : Http {
+    class JvmHttp : Http {
+        @Volatile private var current: HttpURLConnection? = null
+
+        override fun cancel() { current?.disconnect() }
+
         override fun call(url: String, body: String?, timeoutMs: Int): Pair<Int, String> {
             val c = URI(url).toURL().openConnection() as HttpURLConnection
+            current = c
             try {
                 c.connectTimeout = 2_000
                 c.readTimeout = timeoutMs
@@ -128,6 +169,7 @@ class Ollama(private val base: String = "http://127.0.0.1:11434", private val ht
                 val stream = if (code in 200..299) c.inputStream else c.errorStream
                 return code to (stream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: "")
             } finally {
+                if (current === c) current = null
                 c.disconnect()
             }
         }

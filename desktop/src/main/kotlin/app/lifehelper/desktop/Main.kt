@@ -76,7 +76,11 @@ fun startData(protector: Protector = defaultProtector()): Ollama {
     Repo.init(DesktopStore(dir, "journal.bin", protector), resource("library/library.json"), resource("library/cards.json"))
     SyncManager.init(DesktopStore(dir, "sync.bin", protector), device = "pc", other = "phone")
     Repo.onEdit = { SyncManager.noteEdit() }
-    val ollama = Ollama()
+    // Forge (or another program) can pause the AI here while it needs the graphics card.
+    val gpu = GpuPause()
+    val ollama = Ollama(gpu = gpu)
+    gpu.onResume = { Notes.refresh() }
+    gpu.start()
     Assistant.model = ollama
     Assistant.start()
     Notes.load()

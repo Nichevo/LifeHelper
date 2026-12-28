@@ -17,4 +17,5 @@ object Logs {
 
     fun e(message: String, error: Throwable? = null) = sink('E', message, error)
     fun w(message: String, error: Throwable? = null) = sink('W', message, error)
+    fun i(message: String) = sink('I', message, null)
 }
